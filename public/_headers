@@ -12,3 +12,6 @@ https://build.carnetsvanille.com/*
 # workers.dev addresses of the Worker (production URL and version previews)
 https://:worker.:subdomain.workers.dev/*
   X-Robots-Tag: noindex
+
+https://2027.carnetsvanille.com/*
+  X-Robots-Tag: noindex

@@ -14,7 +14,8 @@
     "deploy:preview": "CLOUDFLARE_ENV=preview astro build && node scripts/preview-links.mjs https://build.carnetsvanille.com && wrangler deploy",
     "test:unit": "node --test tests-unit/*.test.ts",
     "check:build": "node scripts/check-build.mjs",
-    "check:secrets": "node scripts/check-secrets.mjs"
+    "check:secrets": "node scripts/check-secrets.mjs",
+    "deploy:2027": "CLOUDFLARE_ENV=preview-2027 astro build && node scripts/preview-links.mjs https://2027.carnetsvanille.com && wrangler deploy"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.10",
