@@ -2,49 +2,21 @@
 // Post-purchase download page, rendered by the Worker on each visit (FR: /telechargement/,
 // EN: /en/download/). Replaces the old app.carnetsvanille.com download app.
 // The link carries a Stripe Checkout session id; see src/lib/downloads/purchases.ts.
-import Stripe from 'stripe'
 import { getRelativeLocaleUrl } from 'astro:i18n'
 import LayoutLPProduct from '../../layouts/LayoutLPProduct.astro'
 import SectionTitle from '../products/sectionTitle.astro'
 import Footer from '../Footer/Footer.astro'
 import Logo from '../header/Logo.astro'
 import { useTranslations } from '../../i18n/ui'
-import { env } from '../../lib/env'
-import { findPurchases, firstName } from '../../lib/downloads/purchases'
+import { firstName } from '../../lib/downloads/purchases'
+import type { DownloadPageData } from '../../lib/downloads/page'
 import type { DownloadLang } from '../../lib/downloads/products'
 
 const lang = (Astro.currentLocale === 'en' ? 'en' : 'fr') as DownloadLang
 const t = useTranslations(lang)
 
-// The page is personal: never cache it, never index it, never leak the link to other sites.
-Astro.response.headers.set('Cache-Control', 'private, no-store')
-Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow')
-Astro.response.headers.set('Referrer-Policy', 'no-referrer')
-
-const sessionId = Astro.url.searchParams.get('session_id')
-const stripeKey = env.ASTRO_APP_STRIPE_SECRET_KEY
-if (!stripeKey) throw new Error('ASTRO_APP_STRIPE_SECRET_KEY is not set')
-const stripe = new Stripe(stripeKey)
-
-const purchases = await findPurchases(stripe, sessionId)
-if (purchases.state === 'invalid') Astro.response.status = 404
-
-// Cover pictures come from the Stripe products, like on the old download app.
-const covers = new Map<string, string>()
-if (purchases.state === 'ok') {
-  await Promise.all(
-    purchases.products.map(async (p) => {
-      try {
-        const product = await stripe.products.retrieve(
-          purchases.livemode ? p.stripeId.live : p.stripeId.test
-        )
-        if (product.images[0]) covers.set(p.key, product.images[0])
-      } catch {
-        // No cover is fine.
-      }
-    })
-  )
-}
+const { data } = Astro.props as { data: DownloadPageData }
+const { sessionId, purchases, covers } = data
 
 const products = purchases.state === 'ok' ? purchases.products : []
 const buyerFirstName = purchases.state === 'ok' ? firstName(purchases.name) : null
