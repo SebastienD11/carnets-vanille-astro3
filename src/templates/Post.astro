@@ -1,10 +1,10 @@
 ---
-import '@wordpress/block-library/build-style/common.css'
-import '@wordpress/block-library/build-style/style.css'
-import '@wordpress/block-library/build-style/theme.css'
+import '../styles/wordpress/common.css'
+import '../styles/wordpress/style.css'
+import '../styles/wordpress/theme.css'
 import { Image } from 'astro:assets'
 import { decode } from 'html-entities'
-import { getCommentsForPost } from '../api/comment'
+import { getCommentsFor } from '../api/comment'
 import { parseHtml } from '../utils/parser'
 import { useTranslations } from '../i18n/ui'
 import AuthorCard from '../components/post/authorCard.astro'
@@ -22,20 +22,20 @@ import BannerEbookBuy from '../components/ebook/bannerEbookBuy.astro'
 const lang = Astro.currentLocale as string
 const t = useTranslations(lang)
 const post: Post = Astro.props.node
-const comments = await getCommentsForPost(post.id, lang)
+const comments = await getCommentsFor(post.id, lang)
 ---
 
 <div class="flex flex-col gap-12">
   <div
-    class="relative mx-auto w-full max-w-screen-md after:absolute after:inset-0 after:block after:h-full after:rounded-lg after:bg-stone-900/50"
+    class="relative mx-auto w-full max-w-(--breakpoint-md) after:absolute after:inset-0 after:block after:h-full after:rounded-lg after:bg-stone-900/50"
   >
     {
       post.featured_media_data[0] && (
         <Image
           src={post.featured_media_data[0]}
           alt={
-            post.featured_media_data['alt_text']
-              ? post.featured_media_data['alt_text']
+            post.featured_media_data['alt']
+              ? post.featured_media_data['alt']
               : post.title.rendered
           }
           width={post.featured_media_data[1]}
@@ -51,7 +51,7 @@ const comments = await getCommentsForPost(post.id, lang)
       class="absolute left-1/2 top-1/2 z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-4"
     >
       <h1
-        class="inline-block text-balance text-center text-xl font-extrabold leading-tight text-white drop-shadow-lg md:text-2xl lg:text-3xl xl:text-4xl"
+        class="inline-block text-balance text-center text-xl font-extrabold leading-tight text-white drop-shadow-lg md:text-2xl/(--text-2xl--line-height) lg:text-3xl/(--text-3xl--line-height) xl:text-4xl/(--text-4xl--line-height)"
       >
         {decode(post.title.rendered)}
       </h1>
@@ -69,7 +69,7 @@ const comments = await getCommentsForPost(post.id, lang)
     set:html={parseHtml(post.content.rendered)}
   />
 
-  <div class="mx-auto flex w-full max-w-screen-md flex-col gap-24">
+  <div class="mx-auto flex w-full max-w-(--breakpoint-md) flex-col gap-24">
     <div>
       <SectionTitle as="h3" title={t('post.footer.title')} subtitle={t('post.footer.subtitle')} />
       <div class="flex flex-col gap-4">

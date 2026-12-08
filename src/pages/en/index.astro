@@ -2,8 +2,8 @@
 export const prerender = true
 
 import Layout from '../../layouts/Layout.astro'
-import { getPostBySlug, getPosts, getPostsCount } from '../../api/post'
-import { getSEObyUrl } from '../../api/yoast'
+import { getPostList, getPostsCount } from '../../api/post'
+import { getHomeSeo } from '../../api/yoast'
 import { POSTS_PER_PAGE } from '../../constant'
 import { getThemeOptions } from '../../api/options'
 import { useTranslations } from '../../i18n/ui'
@@ -16,13 +16,10 @@ import { buildIndexAlternates } from '../../utils/seo'
 const lang = Astro.currentLocale as string
 const t = useTranslations(lang)
 const glaceOptions = getThemeOptions(lang)
-const filters = `&orderby=modified&order=desc&per_page=${POSTS_PER_PAGE}&page=1`
 const totalPosts = await getPostsCount(lang)
-const postsBySlug = await getPosts(lang, filters)
-const promises = postsBySlug.map(async (post) => await getPostBySlug(post.slug, lang))
-const posts = await Promise.all(promises)
+const posts = await getPostList(lang)
 
-let yoast = await getSEObyUrl(import.meta.env.BLOG_URL + '/', lang)
+const yoast = await getHomeSeo(lang)
 const seo = {
   yoast,
   alternates: buildIndexAlternates()
@@ -32,14 +29,14 @@ const seo = {
 <Layout seo={seo}>
   <main class="flex flex-col gap-6 lg:gap-12">
     <span
-      class="block text-center text-3xl font-extrabold leading-tight md:text-4xl lg:text-4xl xl:text-5xl"
+      class="block text-center text-3xl font-extrabold leading-tight md:text-4xl/(--text-4xl--line-height) lg:text-4xl/(--text-4xl--line-height) xl:text-5xl/(--text-5xl--line-height)"
     >
       {t('index.title')}
     </span>
     {
       glaceOptions.index.introduction && (
         <div
-          class="prose prose-stone mx-auto !max-w-4xl text-center dark:prose-invert"
+          class="prose prose-stone mx-auto max-w-4xl! text-center dark:prose-invert"
           set:html={replaceUrls(glaceOptions.index.introduction)}
         />
       )
@@ -60,7 +57,7 @@ const seo = {
         <>
           <div class="flex flex-col items-center justify-center md:flex-row">
             <i class="icon-todo mb-2 block text-4xl md:mb-0 md:mr-2" />
-            <h1 class="inline text-center text-2xl font-extrabold leading-tight lg:text-3xl xl:text-4xl">
+            <h1 class="inline text-center text-2xl font-extrabold leading-tight lg:text-3xl/(--text-3xl--line-height) xl:text-4xl/(--text-4xl--line-height)">
               {t('index.posts.title')}
             </h1>
           </div>

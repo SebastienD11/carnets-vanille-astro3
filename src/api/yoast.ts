@@ -1,3 +1,5 @@
+import { copy, getSnapshot } from './wordpress/snapshot'
+
 export type Yoast = {
   author?: string
   title: string
@@ -32,10 +34,7 @@ export type Yoast = {
   schema?: any
 }
 
-export async function getSEObyUrl(url: string, lang: string): Promise<Yoast> {
-  const res = await fetch(
-    import.meta.env.WORDPRESS_REST_API_URL_SHORT + `/yoast/v1/get_head?url=${url}&lang=${lang}`
-  )
-  const seo = await res.json()
-  return seo.json
+// SEO of the home page, from the snapshot.
+export async function getHomeSeo(lang: string): Promise<Yoast> {
+  return copy((await getSnapshot(lang)).home)
 }

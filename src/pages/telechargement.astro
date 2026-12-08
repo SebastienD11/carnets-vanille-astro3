@@ -1,0 +1,12 @@
+---
+// Rendered by the Worker on each visit (a Stripe session id is in the link).
+export const prerender = false
+import DownloadPage from '../components/downloads/DownloadPage.astro'
+import { downloadHeaders, loadDownloadPage } from '../lib/downloads/page'
+
+for (const [name, value] of Object.entries(downloadHeaders)) Astro.response.headers.set(name, value)
+const data = await loadDownloadPage(Astro.url)
+if (data.purchases.state === 'invalid') Astro.response.status = 404
+---
+
+<DownloadPage data={data} />

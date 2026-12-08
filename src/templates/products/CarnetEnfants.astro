@@ -1,7 +1,7 @@
 ---
 import type { Page } from '../../api/page'
 import { Image } from 'astro:assets'
-import { getCommentsForPage } from '../../api/comment'
+import { getCommentsFor } from '../../api/comment'
 import { getRelativeLocaleUrl } from 'astro:i18n'
 import Footer from '../../components/Footer/Footer.astro'
 import { useTranslations } from '../../i18n/ui'
@@ -87,7 +87,7 @@ const author = page.acf.content_author
 const faq = page.acf.content_faq
 
 // Ratings & Testimonials
-const comments = await getCommentsForPage(page.id, lang)
+const comments = await getCommentsFor(page.id, lang)
 // Note: The value below are proper to my Carnets Vanille case. We account for previous reviews received on Gumroad before moving awayt from the plateform.
 let aggregateRating = 0
 let reviewsCount = 0
@@ -149,7 +149,7 @@ const schema = {
 <div class="flex flex-col border-b border-stone-200 lg:flex-row">
   {/* Left column */}
   <div
-    class="w-full px-4 pt-12 md:pt-6 lg:w-1/2 lg:border-r lg:border-stone-200 lg:bg-gradient-to-l lg:from-stone-100 lg:to-stone-100/10 lg:pt-0 dark:lg:border-stone-600 dark:lg:from-stone-800 dark:lg:to-stone-900"
+    class="w-full px-4 pt-12 md:pt-6 lg:w-1/2 lg:border-r lg:border-stone-200 lg:bg-linear-to-l lg:from-stone-100 lg:to-stone-100/10 lg:pt-0 dark:lg:border-stone-600 dark:lg:from-stone-800 dark:lg:to-stone-900"
   >
     <div
       class="mx-auto flex max-w-[460px] shrink-0 flex-col justify-start gap-8 py-8 lg:sticky lg:top-0 lg:h-screen lg:justify-center xl:max-w-[550px]"
@@ -161,7 +161,7 @@ const schema = {
           >
             <span class="mr-2 dark:text-stone-900">{t('product.playbook.digitalProduct')}</span>
             <span
-              class="rounded bg-stone-600 px-1 py-[1px] text-xs font-bold uppercase text-vanille"
+              class="rounded-sm bg-stone-600 px-1 py-px text-xs font-bold uppercase text-vanille"
               >PDF</span
             >
           </div>

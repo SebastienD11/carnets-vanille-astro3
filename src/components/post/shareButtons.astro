@@ -1,5 +1,6 @@
 ---
 import type { Post } from '../../api/post'
+import { decode } from 'html-entities'
 import { useTranslations } from '../../i18n/ui'
 
 type Props = {
@@ -9,12 +10,14 @@ type Props = {
 const { post } = Astro.props
 const lang = Astro.currentLocale as string
 const t = useTranslations(lang)
+// WordPress titles hold HTML entities (&#8211;, &rsquo;) that must not reach the tweet as text.
+const tweetText = encodeURIComponent(`${decode(post.title.rendered)}, ${post.link}`)
 ---
 
 <div class="flex flex-wrap items-center justify-center gap-4">
   <a
     class="flex items-center rounded-lg border border-stone-900 bg-stone-900 px-8 py-2 text-stone-50 transition hover:-translate-y-1 hover:no-underline hover:shadow-lg dark:border-stone-50"
-    href={`https://twitter.com/intent/tweet?text=${post.title.rendered}, ${post.link}&via=carnetsvanille`}
+    href={`https://twitter.com/intent/tweet?text=${tweetText}&via=carnetsvanille`}
     target="_blank"
     rel="noopener"
     data-network="Twitter"

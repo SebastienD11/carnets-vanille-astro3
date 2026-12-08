@@ -131,11 +131,11 @@ function renderSearchResult(
         <img
           src="${result.featured_media_data.url}"
           alt="${result.featured_media_data.alt_text}"
-          class="h-20 w-20 shrink-0 rounded object-cover ${borderWidth} border-black"
+          class="h-20 w-20 shrink-0 rounded-sm object-cover ${borderWidth} border-black"
           loading="lazy"
         />
       `
-          : `<div class="h-20 w-20 shrink-0 rounded ${borderWidth} border-black bg-vanille"></div>`
+          : `<div class="h-20 w-20 shrink-0 rounded-sm ${borderWidth} border-black bg-vanille"></div>`
       }
       <div class="flex min-w-0 flex-1 flex-col gap-1">
         <h3 class="text-sm font-bold text-black line-clamp-2">

@@ -4,3 +4,11 @@ https://carnets-vanille-astro3.pages.dev/*
 
 https://stg.carnetsvanille.com/*
   X-Robots-Tag: noindex 
+
+https://build.carnetsvanille.com/*
+  X-Robots-Tag: noindex
+
+
+# workers.dev addresses of the Worker (production URL and version previews)
+https://:worker.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex

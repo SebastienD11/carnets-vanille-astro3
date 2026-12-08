@@ -7,7 +7,7 @@ const t = useTranslations(lang)
 
 <div
   id="search-drawer-mobile"
-  class="fixed right-0 top-0 z-40 h-screen w-full translate-x-full overflow-y-auto bg-black/90 text-white backdrop-blur data-[state=closed]:animate-responsiveMenuHide data-[state=open]:animate-responsiveMenuShow"
+  class="fixed right-0 top-0 z-40 h-screen w-full translate-x-full overflow-y-auto bg-black/90 text-white backdrop-blur-sm data-[state=closed]:animate-responsiveMenuHide data-[state=open]:animate-responsiveMenuShow"
   tabindex="-1"
   aria-labelledby="search-drawer-mobile"
 >
@@ -27,13 +27,13 @@ const t = useTranslations(lang)
             id="search-input-mobile"
             name="q"
             placeholder={t('search.placeholder')}
-            class="flex-1 rounded border-2 border-black bg-white px-3 py-2 text-sm text-black placeholder:text-black/50 focus:border-black focus:outline-none"
+            class="flex-1 rounded-sm border-2 border-black bg-white px-3 py-2 text-sm text-black placeholder:text-black/50 focus:border-black focus:outline-hidden"
             autocomplete="off"
           />
           <button
             type="submit"
             id="search-submit-btn-mobile"
-            class="relative flex min-w-[100px] items-center justify-center rounded bg-black px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-black/90 disabled:cursor-wait disabled:hover:bg-black"
+            class="relative flex min-w-[100px] items-center justify-center rounded-sm bg-black px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-black/90 disabled:cursor-wait disabled:hover:bg-black"
           >
             <span id="search-submit-text-mobile" class="block">{t('search.submit')}</span>
             <div id="search-submit-spinner-mobile" class="hidden absolute inset-0 flex items-center justify-center">
@@ -48,7 +48,7 @@ const t = useTranslations(lang)
       </div>
     </div>
     <!-- Black scrolling section for results -->
-    <div id="search-results-mobile" class="grow-1 overflow-y-scroll p-8">
+    <div id="search-results-mobile" class="overflow-y-scroll p-8">
       <div id="search-loading-mobile" class="hidden text-center text-sm text-white">
         {t('search.loading')}
       </div>
@@ -69,7 +69,8 @@ const t = useTranslations(lang)
   import type { InstanceOptions } from 'flowbite'
   import { initializeSearch, resetSearchState, type SearchElements } from '../../utils/search'
 
-  const lang = '${lang}'
+  // Client side, the language comes from <html lang>.
+  const lang = document.documentElement.lang || 'fr'
   const $targetEl: HTMLElement = document.getElementById('search-drawer-mobile')
   const searchForm = document.getElementById('search-form-mobile')
   const searchInput = document.getElementById('search-input-mobile')

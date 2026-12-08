@@ -31,8 +31,8 @@ const commentCount = post.yoast_head_json.schema['@graph'].find(
         <Image
           src={post.featured_media_data[0]}
           alt={
-            post.featured_media_data['alt_text']
-              ? post.featured_media_data['alt_text']
+            post.featured_media_data['alt']
+              ? post.featured_media_data['alt']
               : post.title.rendered
           }
           width={post.featured_media_data[1]}

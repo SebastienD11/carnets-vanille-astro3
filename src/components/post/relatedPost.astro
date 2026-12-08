@@ -4,7 +4,9 @@ import Card from './card.astro'
 
 const lang = Astro.currentLocale as string
 const { postId } = Astro.props
-const post = await getPostById(postId, lang)
+// Related posts come from the build-time snapshot. /preview/* renders on request, where loading
+// the whole snapshot is not worth it, so it shows none (as before: its file cache never existed there).
+const post = Astro.isPrerendered ? await getPostById(postId, lang) : null
 ---
 
 {post && <Card post={post} isRelatedPost={true} />}

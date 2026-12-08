@@ -80,11 +80,11 @@ const {
   const initPrice = () => {
     price.textContent = parseInt(range.value, 10).toFixed(2)
     if (range.value === '0') {
-      checkoutButton.classList.add('!hidden')
-      downloadButton.classList.remove('!hidden')
+      checkoutButton.classList.add('hidden!')
+      downloadButton.classList.remove('hidden!')
     } else {
-      checkoutButton.classList.remove('!hidden')
-      downloadButton.classList.add('!hidden')
+      checkoutButton.classList.remove('hidden!')
+      downloadButton.classList.add('hidden!')
     }
   }
 

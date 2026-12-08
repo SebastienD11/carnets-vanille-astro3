@@ -1,6 +1,6 @@
 ---
 import Grid from '../components/post/grid.astro'
-import { getPostBySlug, getPosts } from '../api/post'
+import { getPostList } from '../api/post'
 import type { Category } from '../api/category'
 import { getPageNumberInUrl } from '../utils/pagination'
 import { POSTS_PER_PAGE } from '../constant'
@@ -12,10 +12,7 @@ const category: Category = Astro.props.node
 
 // Handle Pagination & Filters
 const page = getPageNumberInUrl(Astro.url)
-const filters = `&categories=${category?.id}&orderby=modified&order=desc&per_page=${POSTS_PER_PAGE}&page=${page}`
-const postsBySlug = await getPosts(lang, filters)
-const promises = postsBySlug.map(async (post) => await getPostBySlug(post.slug, lang))
-const posts = await Promise.all(promises)
+const posts = await getPostList(lang, { page, category: category.id })
 ---
 
 <div class="flex flex-col gap-8">
