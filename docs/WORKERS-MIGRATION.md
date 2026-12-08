@@ -22,12 +22,18 @@ Nothing visible changes for readers: same pages, same design, same URLs.
 1. In Cloudflare, create a Worker from this repository (Workers Builds), with
    build command `npm run build` and deploy command `npx wrangler deploy`.
    Node 24 (see `.node-version`).
-2. **Build variables:** everything in `.env.example`, with
-   `CUSTOM_ENV=production`. There must be no `.env` file in the build.
-3. **Runtime secrets** (Worker settings, used by `/api/*`). They are no
-   longer compiled into the Worker code, so `/api/*` fails without them: `MAILERLITE_KEY`,
+2. **Build variables** (Workers Builds, used only by `npm run build`):
+   `BLOG_URL`, `WORDPRESS_CMS_URL`, `WORDPRESS_REST_API_URL`,
+   `WORDPRESS_REST_API_URL_SHORT`, `WORDPRESS_APP_USERNAME`, `BUILD_URL` and
+   `CUSTOM_ENV=production` as text, and `WORDPRESS_APP_PASSWORD` as a secret.
+   Leave out the Stripe and MailerLite keys: the build never reads them.
+   There must be no `.env` file in the build.
+3. **Runtime variables** (Worker settings → Variables and secrets, used by
+   `/api/*`). They are no longer compiled into the Worker code, so `/api/*`
+   fails without them. Type **Secret**: `MAILERLITE_KEY`,
    `ASTRO_APP_STRIPE_SECRET_KEY`, `ASTRO_APP_STRIPE_WEBHOOK`,
-   `WORDPRESS_REST_API_URL`, `WORDPRESS_APP_USERNAME`, `WORDPRESS_APP_PASSWORD`.
+   `WORDPRESS_APP_PASSWORD`. Text (or Secret): `WORDPRESS_REST_API_URL`,
+   `WORDPRESS_APP_USERNAME`.
 4. `.github/workflows/nightly-rebuild.yml` calls the Pages deploy hook. Replace
    it with the Workers Builds equivalent, or run `npx wrangler deploy` from the
    action.
