@@ -29,38 +29,6 @@ export async function getPostsCount(lang: string): Promise<number> {
   return (await getSnapshot(lang)).posts.length
 }
 
-// Revisions are only read at request time by /preview/*, so they still query WordPress directly.
-export async function getPostRevisionsPerId(id: number): Promise<any> {
-  const headerAuth = `Basic ${btoa(
-    import.meta.env.WORDPRESS_APP_USERNAME + ':' + import.meta.env.WORDPRESS_APP_PASSWORD
-  )}`
-
-  const res = await fetch(import.meta.env.WORDPRESS_REST_API_URL + `/posts/${id}/revisions`, {
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: headerAuth
-    }
-  })
-  return res.json()
-}
-
-export async function getRevisionsPerId(postId: number, revisionId: number): Promise<any> {
-  const headerAuth = `Basic ${btoa(
-    import.meta.env.WORDPRESS_APP_USERNAME + ':' + import.meta.env.WORDPRESS_APP_PASSWORD
-  )}`
-
-  const res = await fetch(
-    import.meta.env.WORDPRESS_REST_API_URL + `/posts/${postId}/revisions/${revisionId}`,
-    {
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: headerAuth
-      }
-    }
-  )
-  return res.json()
-}
-
 export type Post = {
   id: number
   date: string
