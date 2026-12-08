@@ -69,7 +69,8 @@ const t = useTranslations(lang)
   import type { InstanceOptions } from 'flowbite'
   import { initializeSearch, resetSearchState, type SearchElements } from '../../utils/search'
 
-  const lang = '${lang}'
+  // Client side, the language comes from <html lang>.
+  const lang = document.documentElement.lang || 'fr'
   const $targetEl: HTMLElement = document.getElementById('search-drawer-mobile')
   const searchForm = document.getElementById('search-form-mobile')
   const searchInput = document.getElementById('search-input-mobile')

@@ -90,7 +90,8 @@ const mailerliteGroup = glaceOptions.mailerlite.groups.find(
     }
 
     // Post mailerLite
-    if (form.mailerlite_group_id.checked) {
+    // The checkbox only exists when the article has a MailerLite group.
+    if (form.mailerlite_group_id?.checked) {
       const params = {
         email: form.email.value,
         fields: {

@@ -1,7 +1,7 @@
 ---
 import type { Page } from '../../api/page'
 import { Image } from 'astro:assets'
-import { getCommentsForPage } from '../../api/comment'
+import { getCommentsFor } from '../../api/comment'
 import { getRelativeLocaleUrl } from 'astro:i18n'
 import Footer from '../../components/Footer/Footer.astro'
 import { useTranslations } from '../../i18n/ui'
@@ -87,7 +87,7 @@ const author = page.acf.content_author
 const faq = page.acf.content_faq
 
 // Ratings & Testimonials
-const comments = await getCommentsForPage(page.id, lang)
+const comments = await getCommentsFor(page.id, lang)
 // Note: The value below are proper to my Carnets Vanille case. We account for previous reviews received on Gumroad before moving awayt from the plateform.
 let aggregateRating = 0
 let reviewsCount = 0

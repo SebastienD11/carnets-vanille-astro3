@@ -2,8 +2,8 @@
 export const prerender = true
 
 import Layout from '../../layouts/Layout.astro'
-import { getPostBySlug, getPosts, getPostsCount } from '../../api/post'
-import { getSEObyUrl } from '../../api/yoast'
+import { getPostList, getPostsCount } from '../../api/post'
+import { getHomeSeo } from '../../api/yoast'
 import { POSTS_PER_PAGE } from '../../constant'
 import { getThemeOptions } from '../../api/options'
 import { useTranslations } from '../../i18n/ui'
@@ -16,13 +16,10 @@ import { buildIndexAlternates } from '../../utils/seo'
 const lang = Astro.currentLocale as string
 const t = useTranslations(lang)
 const glaceOptions = getThemeOptions(lang)
-const filters = `&orderby=modified&order=desc&per_page=${POSTS_PER_PAGE}&page=1`
 const totalPosts = await getPostsCount(lang)
-const postsBySlug = await getPosts(lang, filters)
-const promises = postsBySlug.map(async (post) => await getPostBySlug(post.slug, lang))
-const posts = await Promise.all(promises)
+const posts = await getPostList(lang)
 
-let yoast = await getSEObyUrl(import.meta.env.BLOG_URL + '/', lang)
+const yoast = await getHomeSeo(lang)
 const seo = {
   yoast,
   alternates: buildIndexAlternates()

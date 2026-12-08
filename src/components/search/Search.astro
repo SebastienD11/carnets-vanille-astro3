@@ -73,7 +73,8 @@ const t = useTranslations(lang)
 <script>
   import { initializeSearch, resetSearchState, type SearchElements } from '../../utils/search'
 
-  const lang = '${lang}'
+  // Client side, the language comes from <html lang>.
+  const lang = document.documentElement.lang || 'fr'
   const searchContainer = document.getElementById('search-container')
   const searchToggle = document.getElementById('search-toggle')
   const searchDropdown = document.getElementById('search-dropdown')

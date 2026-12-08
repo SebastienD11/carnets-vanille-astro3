@@ -2,8 +2,8 @@
 export const prerender = true
 
 import Layout from '../../../layouts/Layout.astro'
-import { getPostBySlug, getPosts, getPostsCount } from '../../../api/post'
-import { getSEObyUrl } from '../../../api/yoast'
+import { getPostList, getPostsCount } from '../../../api/post'
+import { getHomeSeo } from '../../../api/yoast'
 import { POSTS_PER_PAGE } from '../../../constant'
 import Grid from '../../../components/post/grid.astro'
 import Pagination from '../../../components/pagination.astro'
@@ -23,13 +23,10 @@ export async function getStaticPaths() {
 
 const lang = Astro.currentLocale as string
 const { page } = Astro.params
-const filters = `&orderby=modified&order=desc&per_page=${POSTS_PER_PAGE}&page=${page}`
 const totalPosts = await getPostsCount(lang)
-const postsBySlug = await getPosts(lang, filters)
-const promises = postsBySlug.map(async (post) => await getPostBySlug(post.slug, lang))
-const posts = await Promise.all(promises)
+const posts = await getPostList(lang, { page: Number(page) })
 
-let yoast = await getSEObyUrl(import.meta.env.BLOG_URL + '/', lang)
+const yoast = await getHomeSeo(lang)
 const seo = {
   yoast,
   alternates: []
