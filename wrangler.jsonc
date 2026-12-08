@@ -16,8 +16,10 @@
   "observability": { "enabled": true },
   "env": {
     // Review copy of this branch on its own Worker, deployed with `npm run deploy:preview`.
-    // Only search reaches the Worker, so a form sent from here can never reach the real
-    // MailerLite, WordPress or Stripe. Remove once the live site runs on Workers.
+    // Only search and Stripe checkout reach the Worker. Checkout uses whatever Stripe key is set
+    // as this Worker's secret: set a TEST key (sk_test_...). Newsletter, comments and the Stripe
+    // webhook stay blocked, so nothing reaches the real MailerLite or WordPress.
+    // Remove once the live site runs on Workers.
     "preview": {
       "name": "carnets-vanille-preview",
       "account_id": "419136d25679fe83a1fc15ef6987af48",
@@ -27,7 +29,7 @@
       "assets": {
         "directory": "./dist/client",
         "binding": "ASSETS",
-        "run_worker_first": ["/api/search"],
+        "run_worker_first": ["/api/search", "/api/stripe/checkout"],
         "not_found_handling": "404-page"
       }
     }

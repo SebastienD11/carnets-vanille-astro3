@@ -24,7 +24,8 @@ Nothing visible changes for readers: same pages, same design, same URLs.
    Node 24 (see `.node-version`).
 2. **Build variables:** everything in `.env.example`, with
    `CUSTOM_ENV=production`. There must be no `.env` file in the build.
-3. **Runtime secrets** (Worker settings, used by `/api/*`): `MAILERLITE_KEY`,
+3. **Runtime secrets** (Worker settings, used by `/api/*`). They are no
+   longer compiled into the Worker code, so `/api/*` fails without them: `MAILERLITE_KEY`,
    `ASTRO_APP_STRIPE_SECRET_KEY`, `ASTRO_APP_STRIPE_WEBHOOK`,
    `WORDPRESS_REST_API_URL`, `WORDPRESS_APP_USERNAME`, `WORDPRESS_APP_PASSWORD`.
 4. `.github/workflows/nightly-rebuild.yml` calls the Pages deploy hook. Replace
@@ -63,8 +64,11 @@ reach it).
 `npm run deploy:preview` builds this branch and deploys it to its own Worker,
 `carnets-vanille-preview`, on https://build.carnetsvanille.com (noindex). It
 runs from a machine with the real `.env` and a logged-in `wrangler`. Only
-search reaches the Worker there: forms stop at the 404 page on purpose, so
-they cannot reach the real MailerLite, WordPress or Stripe. Links inside pages
+search and Stripe checkout reach the Worker there. Checkout needs a Stripe
+**test** key set once as a secret of that Worker:
+`npx wrangler secret put ASTRO_APP_STRIPE_SECRET_KEY --env preview`.
+Newsletter, comments and the Stripe webhook stop at the 404 page on purpose,
+so they cannot reach the real MailerLite or WordPress. Links inside pages
 are rewritten to stay on the review host; canonicals still point at
 carnetsvanille.com.
 

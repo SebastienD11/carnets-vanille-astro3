@@ -9,7 +9,6 @@ import { useTranslations } from '../i18n/ui'
 import AuthorCard from '../components/post/authorCard.astro'
 import BannerEbookSample from '../components/ebook/bannerEbookSample.astro'
 import FormattedDate from '../components/formatedDate.astro'
-import RelatedPost from '../components/post/relatedPost.astro'
 import SectionTitle from '../components/ui/sectionTitle.astro'
 import ShareButtons from '../components/post/shareButtons.astro'
 import type { Post } from '../api/post'
@@ -71,18 +70,7 @@ const post: Post = Astro.props.node
 
     <AuthorCard />
 
-    {
-      post.acf.related_posts?.length > 0 && (
-        <div>
-          <SectionTitle as="h3" title={t('post.relatedPost.title')} />
-          <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
-            {post.acf.related_posts.map((postId) => (
-              <RelatedPost postId={postId} />
-            ))}
-          </div>
-        </div>
-      )
-    }
+    {/* Related posts come from the build-time snapshot, which stays out of the Worker. */}
 
     {post.acf.display_banner && <BannerEbookBuy />}
   </div>

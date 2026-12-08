@@ -1,5 +1,7 @@
 import { env } from '../../lib/env'
 // SSR API used client side at runtime.
+// Secrets come only from the Worker's runtime secrets, never from the build, so they are not
+// compiled into the Worker code.
 
 import type { APIRoute } from 'astro'
 
@@ -10,11 +12,9 @@ export const POST: APIRoute = async (context) => {
     env.WORDPRESS_REST_API_URL ||
     import.meta.env.WORDPRESS_REST_API_URL
   const wpUsername =
-    env.WORDPRESS_APP_USERNAME ||
-    import.meta.env.WORDPRESS_APP_USERNAME
+    env.WORDPRESS_APP_USERNAME
   const wpPassword =
-    env.WORDPRESS_APP_PASSWORD ||
-    import.meta.env.WORDPRESS_APP_PASSWORD
+    env.WORDPRESS_APP_PASSWORD
 
   const wpCommentRoute = wpApiUrl + '/comments'
 

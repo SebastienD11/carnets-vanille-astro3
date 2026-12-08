@@ -3,7 +3,7 @@ export const prerender = false
 
 import PreviewLayout from '../../layouts/Preview.astro'
 import Preview from '../../templates/Preview.astro'
-import { getPostRevisionsPerId, getRevisionsPerId } from '../../api/post'
+import { getPostRevisionsPerId, getRevisionsPerId } from '../../api/revisions'
 
 // For the current URI, return the corresponding node from the CMS.
 const id: number = parseInt(Astro.params.id, 10)
