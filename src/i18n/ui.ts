@@ -11,6 +11,45 @@ export function useTranslations(lang: keyof typeof ui = defaultLocale) {
 
 export const ui = {
   en: {
+    'download.seo.title': 'Your downloads - Carnets Vanille',
+    'download.paid': 'Payment received, thank you {name}!',
+    'download.paid.noName': 'Payment received, thank you!',
+    'download.title.many': 'Your Carnets Vanille downloads',
+    'download.intro.one':
+      'Download it now and keep it on your phone during your trip. I also emailed you this link, so you can find it again whenever you like.',
+    'download.intro.many':
+      'Everything you bought with {email}, in one place. I also emailed you this link.',
+    'download.button': 'Download the PDF',
+    'download.button.short': 'Download',
+    'download.phoneTip':
+      '<strong>On a phone:</strong> the PDF opens in your browser. Tap “Share”, then “Save to Files” or “Books” to keep it offline.',
+    'download.help':
+      'Trouble downloading? Email me at <a href="mailto:sarah@carnetsvanille.com">sarah@carnetsvanille.com</a>, I reply quickly.',
+    'download.back': '← Back to the blog',
+    'download.review.title': 'What did you think?',
+    'download.review.intro':
+      'Come back here once you have read it. Your review will appear on the product page, and it is the best way to support the blog!',
+    'download.review.name': 'Your name',
+    'download.review.email': 'Your email (never shown)',
+    'download.review.rating': 'Your rating',
+    'download.review.star': 'out of 5',
+    'download.review.comment': 'Your comment',
+    'download.review.placeholder': 'If you enjoyed it, leave me a short note. I will show it on the site.',
+    'download.review.submit': 'Send my review',
+    'download.review.sending': 'Sending…',
+    'download.review.thanks.title': 'Thank you for your review!',
+    'download.review.thanks.text': 'It will appear on the product page within a few hours.',
+    'download.review.error':
+      'Oops, your review could not be sent. You can email it to me at <a href="mailto:sarah@carnetsvanille.com">sarah@carnetsvanille.com</a>.',
+    'download.invalid.title': 'This link does not work',
+    'download.invalid.text':
+      'I cannot find a purchase for this link. Open the full link from your confirmation email, or write to me and I will send your ebook again.',
+    'download.invalid.button': 'Write to Sarah',
+    'download.pending.title': 'Just a moment',
+    'download.pending.text':
+      'Your bank has not confirmed the payment yet. Reload this page in a few minutes: the download button will appear here, and you will also get an email.',
+    'download.pending.button': 'Reload the page',
+    'download.pending.help': 'A problem? sarah@carnetsvanille.com',
     'card.date.modified': 'Last modified on: ',
     'category.grid.title': 'Category: ',
     'ebook.banner.buy.subtitle':
@@ -105,6 +144,45 @@ export const ui = {
     'tag.grid.title': 'Tag: '
   },
   fr: {
+    'download.seo.title': 'Vos téléchargements - Carnets Vanille',
+    'download.paid': 'Paiement reçu, merci {name} !',
+    'download.paid.noName': 'Paiement reçu, merci !',
+    'download.title.many': 'Vos téléchargements Carnets Vanille',
+    'download.intro.one':
+      'Téléchargez-le maintenant et gardez-le sur votre téléphone pendant le séjour. Je vous ai aussi envoyé ce lien par e-mail, pour le retrouver quand vous voulez.',
+    'download.intro.many':
+      'Tout ce que vous avez acheté avec {email}, au même endroit. Je vous ai aussi envoyé ce lien par e-mail.',
+    'download.button': 'Télécharger le PDF',
+    'download.button.short': 'Télécharger',
+    'download.phoneTip':
+      '<strong>Sur téléphone :</strong> le PDF s’ouvre dans le navigateur. Touchez « Partager », puis « Enregistrer dans Fichiers » ou « Livres » pour le garder hors connexion.',
+    'download.help':
+      'Un souci avec le téléchargement ? Écrivez-moi à <a href="mailto:sarah@carnetsvanille.com">sarah@carnetsvanille.com</a>, je réponds vite.',
+    'download.back': '← Retour au blog',
+    'download.review.title': 'Qu’en avez-vous pensé ?',
+    'download.review.intro':
+      'Revenez ici quand vous l’aurez lu. Votre avis s’affichera sur la page du produit, et c’est la meilleure manière de soutenir le blog !',
+    'download.review.name': 'Votre nom',
+    'download.review.email': 'Votre e-mail (jamais affiché)',
+    'download.review.rating': 'Votre note',
+    'download.review.star': 'sur 5',
+    'download.review.comment': 'Votre commentaire',
+    'download.review.placeholder': 'Si ça vous a plu, laissez-moi un petit mot. Je l’afficherai sur le site.',
+    'download.review.submit': 'Envoyer mon avis',
+    'download.review.sending': 'Envoi…',
+    'download.review.thanks.title': 'Merci pour votre avis !',
+    'download.review.thanks.text': 'Il s’affichera sur la page du produit dans les prochaines heures.',
+    'download.review.error':
+      'Oups, l’avis n’a pas pu être envoyé. Vous pouvez me l’écrire à <a href="mailto:sarah@carnetsvanille.com">sarah@carnetsvanille.com</a>.',
+    'download.invalid.title': 'Ce lien ne fonctionne pas',
+    'download.invalid.text':
+      'Je ne retrouve pas d’achat avec ce lien. Ouvrez le lien complet depuis l’e-mail de confirmation, ou écrivez-moi : je vous renvoie votre ebook.',
+    'download.invalid.button': 'Écrire à Sarah',
+    'download.pending.title': 'Encore un instant',
+    'download.pending.text':
+      'Votre banque n’a pas encore confirmé le paiement. Rechargez la page dans quelques minutes : le bouton de téléchargement apparaîtra ici, et vous recevrez aussi un e-mail.',
+    'download.pending.button': 'Recharger la page',
+    'download.pending.help': 'Un souci ? sarah@carnetsvanille.com',
     'card.date.modified': 'Mise à jour le ',
     'category.grid.title': 'Catégorie : ',
     'ebook.banner.buy.subtitle':

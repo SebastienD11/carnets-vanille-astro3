@@ -41,14 +41,21 @@ export const POST: APIRoute = async (context) => {
       ]
     }
 
+    // After paying, buyers go straight to the download page on this same site, in the language
+    // of the product page they bought from. The origin comes from the request, not the browser.
+    const origin = new URL(context.request.url).origin
+    const pathname = String(body.page?.pathname ?? '/')
+    const productPath = pathname.startsWith('/') ? pathname : '/'
+    const downloadPath = productPath.startsWith('/en/') ? '/en/download/' : '/telechargement/'
+
     const session = await stripe.checkout.sessions.create({
       line_items: lineItems,
       allow_promotion_codes: true,
       mode: 'payment',
-      success_url: `${body.page.origin + body.page.pathname}?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: body.page.origin + body.page.pathname,
+      success_url: `${origin}${downloadPath}?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: origin + productPath,
       metadata: {
-        ml_source: body.page.origin + body.page.pathname,
+        ml_source: origin + productPath,
         ml_group: body.mlGroup
       }
     })

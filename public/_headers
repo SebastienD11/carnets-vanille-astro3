@@ -7,3 +7,8 @@ https://stg.carnetsvanille.com/*
 
 https://build.carnetsvanille.com/*
   X-Robots-Tag: noindex
+
+
+# workers.dev addresses of the Worker (production URL and version previews)
+https://:worker.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex

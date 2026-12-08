@@ -52,11 +52,14 @@ Order matters: a push to `master` still deploys on Pages until step 1 is done.
    `www` keeps redirecting to the apex.
 8. **Check live:** run the smoke tests (`BASE_URL=https://carnetsvanille.com
    npx playwright test`), and in Stripe → Webhooks check that the next
-   delivery to `/api/stripe/fullfillment` succeeds.
+   delivery to `/api/stripe/fullfillment` succeeds. Then follow the "After the
+   switch" steps in `docs/DOWNLOADS.md` (MailerLite link, redirect of
+   app.carnetsvanille.com, retiring the Vercel app).
 9. **Nightly rebuild:** Worker → Settings → Builds → Deploy Hooks → create
    one for `master`, and put its URL in the GitHub secret
    `CLOUDFLARE_DEPLOY_HOOK`. `.github/workflows/nightly-rebuild.yml` stays as
-   it is.
+   it is. Do this the same night: until then the 03:00 UTC run still calls the
+   Pages deploy hook, which would build the new code on Pages.
 10. **Afterwards**, in a small PR: add the domain to `wrangler.jsonc`
     (`"routes": [{ "pattern": "carnetsvanille.com", "custom_domain": true }]`)
     so a deploy never drops it, and `"workers_dev": false`,
@@ -93,7 +96,8 @@ reach it).
 `npm run deploy:preview` builds this branch and deploys it to its own Worker,
 `carnets-vanille-preview`, on https://build.carnetsvanille.com (noindex). It
 runs from a machine with the real `.env` and a logged-in `wrangler`. Only
-search and Stripe checkout reach the Worker there. Checkout needs a Stripe
+search, Stripe checkout and the download page (`/telechargement/`,
+`/en/download/`) reach the Worker there. Checkout needs a Stripe
 **test** key set once as a secret of that Worker:
 `npx wrangler secret put ASTRO_APP_STRIPE_SECRET_KEY --env preview`.
 Newsletter, comments and the Stripe webhook stop at the 404 page on purpose,
