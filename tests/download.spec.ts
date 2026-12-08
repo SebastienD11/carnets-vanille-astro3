@@ -38,7 +38,8 @@ test.describe('Download page after purchase', () => {
         comment: 'Test'
       }
     })
-    // 403 on the live site; the preview Worker does not route reviews (404).
-    expect([403, 404]).toContain(response.status())
+    // 403 on the live site. The preview Worker does not route reviews, so the static
+    // assets layer answers instead: 405 for a POST.
+    expect([403, 404, 405]).toContain(response.status())
   })
 })

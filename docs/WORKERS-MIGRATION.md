@@ -40,8 +40,9 @@ Order matters: a push to `master` still deploys on Pages until step 1 is done.
    `/api/*`). They are no longer compiled into the Worker code, so `/api/*`
    fails without them. Type **Secret**: `MAILERLITE_KEY`,
    `ASTRO_APP_STRIPE_SECRET_KEY` (live key), `ASTRO_APP_STRIPE_WEBHOOK`
-   (the live endpoint's `whsec_…`), `WORDPRESS_APP_PASSWORD`. Text (or
-   Secret): `WORDPRESS_REST_API_URL`, `WORDPRESS_APP_USERNAME`.
+   (the live endpoint's `whsec_…`), `WORDPRESS_APP_PASSWORD`, and also
+   `WORDPRESS_REST_API_URL`, `WORDPRESS_APP_USERNAME` (not Text: a deploy
+   deletes Text variables set only in the dashboard).
 6. **Build** (Deployments → retry, or push). Check the `workers.dev` URL:
    home, an article, `/en/`, search, the ebook page (button only, no
    purchase). No STG badge on the logo means `CUSTOM_ENV` is right.
@@ -63,7 +64,11 @@ Order matters: a push to `master` still deploys on Pages until step 1 is done.
 10. **Afterwards**, in a small PR: add the domain to `wrangler.jsonc`
     (`"routes": [{ "pattern": "carnetsvanille.com", "custom_domain": true }]`)
     so a deploy never drops it, and `"workers_dev": false`,
-    `"preview_urls": false` so the site is only on its own domain. Keep the
+    `"preview_urls": false` so the site is only on its own domain. Every runtime
+    value stays a Worker **Secret** (all six, including `WORDPRESS_REST_API_URL`
+    and `WORDPRESS_APP_USERNAME`): a deploy deletes dashboard-only plain
+    variables but never touches secrets, and a name declared both in `"vars"`
+    and as a secret makes the deploy fail. Keep the
     Pages project a week or two as a rollback (to roll back: remove the
     Worker's custom domain and add it back on Pages), then delete it, the
     `carnets-vanille-preview` Worker and `build.carnetsvanille.com`.
