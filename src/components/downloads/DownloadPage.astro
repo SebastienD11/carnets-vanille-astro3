@@ -1,0 +1,390 @@
+---
+// Post-purchase download page, rendered by the Worker on each visit (FR: /telechargement/,
+// EN: /en/download/). Replaces the old app.carnetsvanille.com download app.
+// The link carries a Stripe Checkout session id; see src/lib/downloads/purchases.ts.
+import Stripe from 'stripe'
+import { getRelativeLocaleUrl } from 'astro:i18n'
+import LayoutLPProduct from '../../layouts/LayoutLPProduct.astro'
+import SectionTitle from '../products/sectionTitle.astro'
+import Footer from '../Footer/Footer.astro'
+import Logo from '../header/Logo.astro'
+import { useTranslations } from '../../i18n/ui'
+import { env } from '../../lib/env'
+import { findPurchases, firstName } from '../../lib/downloads/purchases'
+import type { DownloadLang } from '../../lib/downloads/products'
+
+const lang = (Astro.currentLocale === 'en' ? 'en' : 'fr') as DownloadLang
+const t = useTranslations(lang)
+
+// The page is personal: never cache it, never index it, never leak the link to other sites.
+Astro.response.headers.set('Cache-Control', 'private, no-store')
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow')
+Astro.response.headers.set('Referrer-Policy', 'no-referrer')
+
+const sessionId = Astro.url.searchParams.get('session_id')
+const stripeKey = env.ASTRO_APP_STRIPE_SECRET_KEY
+if (!stripeKey) throw new Error('ASTRO_APP_STRIPE_SECRET_KEY is not set')
+const stripe = new Stripe(stripeKey)
+
+const purchases = await findPurchases(stripe, sessionId)
+if (purchases.state === 'invalid') Astro.response.status = 404
+
+// Cover pictures come from the Stripe products, like on the old download app.
+const covers = new Map<string, string>()
+if (purchases.state === 'ok') {
+  await Promise.all(
+    purchases.products.map(async (p) => {
+      try {
+        const product = await stripe.products.retrieve(
+          purchases.livemode ? p.stripeId.live : p.stripeId.test
+        )
+        if (product.images[0]) covers.set(p.key, product.images[0])
+      } catch {
+        // No cover is fine.
+      }
+    })
+  )
+}
+
+const products = purchases.state === 'ok' ? purchases.products : []
+const buyerFirstName = purchases.state === 'ok' ? firstName(purchases.name) : null
+const single = products.length === 1
+const blogUrl = getRelativeLocaleUrl(lang, '/')
+
+// The FR/EN switch in the footer keeps the session id, so the link still works.
+const query = sessionId ? `?session_id=${encodeURIComponent(sessionId)}` : ''
+const alternates = [
+  { hrefLang: 'fr', href: `/telechargement/${query}` },
+  { hrefLang: 'en', href: `/en/download/${query}` }
+]
+
+const seo = {
+  yoast: { title: t('download.seo.title'), robots: { index: 'noindex', follow: 'nofollow' } },
+  alternates: []
+} as any
+
+const bigButton =
+  'flex w-full items-center justify-center gap-2 rounded-lg border-b border-vanille/80 bg-vanille p-4 text-lg font-extrabold uppercase text-stone-900 transition-all duration-150 [box-shadow:0_5px_0_0_#c1a724,0_8px_0_0_#4e430841] hover:bg-vanille/80 active:translate-y-2 active:[box-shadow:0_0px_0_0_#c1a724,0_0px_0_0_#4e430841]'
+const smallButton =
+  'flex shrink-0 items-center gap-2 rounded-lg bg-vanille px-4 py-2 text-sm font-extrabold uppercase text-stone-900 transition-all duration-150 [box-shadow:0_3px_0_0_#c1a724,0_5px_0_0_#4e430841] hover:bg-vanille/80 active:translate-y-1 active:[box-shadow:0_0px_0_0_#c1a724]'
+const darkButton =
+  'flex w-full items-center justify-center rounded-lg bg-stone-700 p-3.5 font-extrabold text-white hover:bg-stone-800 dark:bg-stone-200 dark:text-stone-900'
+const card = 'rounded-lg border border-stone-200 bg-white dark:border-stone-600 dark:bg-stone-800'
+const field =
+  'w-full rounded-lg border border-stone-300 bg-stone-50 px-3 py-2.5 text-base text-stone-900 dark:border-stone-600 dark:bg-stone-900 dark:text-white'
+---
+
+<LayoutLPProduct seo={seo}>
+  {purchases.state !== 'ok' && (
+    <main class="flex min-h-screen flex-col items-center justify-center gap-8 bg-stone-100 px-4 py-12 dark:bg-stone-900">
+      <Logo />
+      <div
+        class:list={[
+          card,
+          'flex w-full max-w-md flex-col items-center gap-4 px-6 py-8 text-center'
+        ]}
+      >
+        <h1 class="text-2xl font-extrabold">
+          {purchases.state === 'pending'
+            ? t('download.pending.title')
+            : t('download.invalid.title')}
+        </h1>
+        <p class="leading-7 text-stone-700 dark:text-stone-300">
+          {purchases.state === 'pending' ? t('download.pending.text') : t('download.invalid.text')}
+        </p>
+        {purchases.state === 'pending' ? (
+          <a href={Astro.url.pathname + Astro.url.search} class={darkButton}>
+            {t('download.pending.button')}
+          </a>
+        ) : (
+          <a href="mailto:sarah@carnetsvanille.com" class={darkButton}>
+            {t('download.invalid.button')}
+          </a>
+        )}
+        {purchases.state === 'pending' ? (
+          <a
+            href="mailto:sarah@carnetsvanille.com"
+            class="text-sm text-stone-600 hover:underline dark:text-stone-400"
+          >
+            {t('download.pending.help')}
+          </a>
+        ) : (
+          <a href={blogUrl} class="text-sm text-stone-600 hover:underline dark:text-stone-400">
+            {t('download.back')}
+          </a>
+        )}
+      </div>
+      <Footer alternates={alternates} />
+    </main>
+  )}
+  {purchases.state === 'ok' && (
+    <main class="flex flex-col lg:min-h-screen lg:flex-row">
+      {/* Left column: downloads */}
+      <div class="w-full border-b border-stone-200 px-4 lg:w-1/2 lg:border-b-0 lg:border-r lg:bg-linear-to-l lg:from-stone-100 lg:to-stone-100/10 dark:border-stone-600 dark:lg:from-stone-800 dark:lg:to-stone-900">
+        <div class="mx-auto flex max-w-[460px] flex-col justify-center gap-6 py-10 lg:min-h-screen lg:gap-8 xl:max-w-[550px]">
+          <div class="flex justify-center lg:justify-start">
+            <Logo />
+          </div>
+          <div class="flex items-center gap-1.5 self-start rounded-full border border-vanille bg-vanille/60 px-4 py-1 text-sm font-medium dark:bg-vanille dark:text-stone-900">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12l5 5 9-10" />
+            </svg>
+            {buyerFirstName
+              ? t('download.paid').replace('{name}', buyerFirstName)
+              : t('download.paid.noName')}
+          </div>
+          <div class="flex flex-col gap-2">
+            <h1 class="text-2xl font-extrabold dark:text-vanille">
+              {single ? products[0].readyTitle[lang] : t('download.title.many')}
+            </h1>
+            <p class="leading-7 text-stone-700 dark:text-stone-300">
+              {single
+                ? t('download.intro.one')
+                : t('download.intro.many').replace('{email}', purchases.email)}
+            </p>
+          </div>
+
+          {products.length === 0 && <p class="leading-7" set:html={t('download.help')} />}
+
+          {products.map((product) => (
+            <div class:list={[card, 'flex items-center gap-4 p-4']}>
+              {covers.get(product.key) ? (
+                <img
+                  src={covers.get(product.key)}
+                  alt=""
+                  width="72"
+                  height="101"
+                  class="h-[101px] w-[72px] shrink-0 rounded-sm object-contain"
+                />
+              ) : null}
+              <div class="flex min-w-0 grow flex-col gap-1">
+                <h2 class="text-lg font-extrabold">{product.title[lang]}</h2>
+                <p class="text-sm text-stone-600 dark:text-stone-400">{product.format[lang]}</p>
+              </div>
+              {!single && (
+                <a
+                  href={product.pdfUrl}
+                  download={product.fileName}
+                  data-download={product.key}
+                  class={smallButton}
+                >
+                  <i class="icon-download" aria-hidden="true"></i>
+                  {t('download.button.short')}
+                </a>
+              )}
+            </div>
+          ))}
+
+          {single && (
+            <a
+              href={products[0].pdfUrl}
+              download={products[0].fileName}
+              data-download={products[0].key}
+              class={bigButton}
+            >
+              <i class="icon-download" aria-hidden="true"></i>
+              {t('download.button')}
+            </a>
+          )}
+
+          {products.length > 0 && (
+            <p
+              class="text-[15px] leading-7 text-stone-700 dark:text-stone-300"
+              set:html={t('download.phoneTip')}
+            />
+          )}
+          {products.length > 0 && (
+            <p
+              class="text-[15px] leading-7 text-stone-700 dark:text-stone-300 [&_a]:font-bold [&_a]:underline"
+              set:html={t('download.help')}
+            />
+          )}
+          <a href={blogUrl} class="text-sm text-stone-600 hover:underline dark:text-stone-400">
+            {t('download.back')}
+          </a>
+        </div>
+      </div>
+
+      {/* Right column: review */}
+      {products.length > 0 && (
+        <div class="w-full px-4 lg:w-1/2">
+          <div class="mx-auto flex max-w-[460px] flex-col justify-center gap-6 py-10 lg:min-h-screen xl:max-w-[550px]">
+            <div class="flex flex-col items-center gap-3 text-center">
+              <SectionTitle>{t('download.review.title')}</SectionTitle>
+              <p class="leading-7 text-stone-700 dark:text-stone-300">
+                {t('download.review.intro')}
+              </p>
+            </div>
+
+            <form data-review-form class:list={[card, 'flex flex-col gap-4 p-4 md:p-6']}>
+              <input type="hidden" name="session_id" value={sessionId} />
+              <input type="hidden" name="lang" value={lang} />
+              {single ? (
+                <input type="hidden" name="product" value={products[0].key} />
+              ) : (
+                <fieldset class="flex flex-wrap gap-2">
+                  <legend class="sr-only">{t('download.review.title')}</legend>
+                  {products.map((product, i) => (
+                    <label class="cursor-pointer rounded-full border border-stone-300 px-3 py-1.5 text-sm font-bold has-checked:border-stone-700 has-checked:bg-stone-700 has-checked:text-white dark:border-stone-600">
+                      <input
+                        type="radio"
+                        name="product"
+                        value={product.key}
+                        checked={i === 0}
+                        class="sr-only"
+                      />
+                      {product.title[lang]}
+                    </label>
+                  ))}
+                </fieldset>
+              )}
+              <div class="flex flex-col gap-4 md:flex-row md:gap-3">
+                <label class="flex grow basis-0 flex-col gap-1.5 text-sm font-bold">
+                  {t('download.review.name')}
+                  <input
+                    name="name"
+                    required
+                    maxlength="100"
+                    autocomplete="name"
+                    value={purchases.name ?? ''}
+                    class={field}
+                  />
+                </label>
+                <label class="flex grow basis-0 flex-col gap-1.5 text-sm font-bold">
+                  {t('download.review.email')}
+                  <input value={purchases.email} readonly class:list={[field, 'text-stone-600']} />
+                </label>
+              </div>
+              <fieldset class="flex flex-col gap-1.5">
+                <legend class="mb-1.5 text-sm font-bold">{t('download.review.rating')}</legend>
+                <div class="flex gap-1" data-rating>
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <label
+                      class="cursor-pointer text-3xl leading-none text-vanille has-focus-visible:outline-2"
+                      data-star={n}
+                    >
+                      <input
+                        type="radio"
+                        name="rating"
+                        value={n}
+                        checked={n === 5}
+                        class="sr-only"
+                      />
+                      <span aria-hidden="true">★</span>
+                      <span class="sr-only">
+                        {n} {t('download.review.star')}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <label class="flex flex-col gap-1.5 text-sm font-bold">
+                {t('download.review.comment')}
+                <textarea
+                  name="comment"
+                  rows="4"
+                  required
+                  maxlength="5000"
+                  placeholder={t('download.review.placeholder')}
+                  class:list={[field, 'resize-y font-normal']}
+                ></textarea>
+              </label>
+              <p
+                data-review-error
+                hidden
+                class="rounded-lg bg-rose-50 p-3 text-sm text-rose-900 [&_a]:underline"
+                set:html={t('download.review.error')}
+              />
+              <button type="submit" class={darkButton} data-sending={t('download.review.sending')}>
+                {t('download.review.submit')}
+              </button>
+            </form>
+
+            <div
+              data-review-thanks
+              hidden
+              class:list={[card, 'flex flex-col items-center gap-2 p-6 text-center']}
+            >
+              <SectionTitle>{t('download.review.thanks.title')}</SectionTitle>
+              <p class="leading-7 text-stone-700 dark:text-stone-300">
+                {t('download.review.thanks.text')}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+    </main>
+  )}
+  {purchases.state === 'ok' && (
+    <div class="border-t border-stone-200 pb-12 dark:border-stone-600 [&>footer]:mt-12">
+      <Footer alternates={alternates} />
+    </div>
+  )}
+</LayoutLPProduct>
+
+<script>
+  // Plausible: count downloads per product (no personal data).
+  document.querySelectorAll<HTMLAnchorElement>('[data-download]').forEach((link) => {
+    link.addEventListener('click', () => {
+      window.plausible?.(`${link.dataset.download}-downloaded`)
+    })
+  })
+
+  // Stars: colour every star up to the chosen rating.
+  const stars = document.querySelectorAll<HTMLLabelElement>('[data-star]')
+  const paintStars = () => {
+    const checked = document.querySelector<HTMLInputElement>('[data-rating] input:checked')
+    const value = Number(checked?.value ?? 5)
+    stars.forEach((star) => {
+      const on = Number(star.dataset.star) <= value
+      star.classList.toggle('text-vanille', on)
+      star.classList.toggle('text-stone-300', !on)
+    })
+  }
+  stars.forEach((star) => star.addEventListener('change', paintStars))
+
+  const form = document.querySelector<HTMLFormElement>('[data-review-form]')
+  const thanks = document.querySelector<HTMLElement>('[data-review-thanks]')
+  const error = document.querySelector<HTMLElement>('[data-review-error]')
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault()
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!
+    const label = button.textContent
+    button.disabled = true
+    button.textContent = button.dataset.sending ?? label
+    if (error) error.hidden = true
+
+    const data = new FormData(form)
+    try {
+      const response = await fetch('/api/downloads/review', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          session_id: data.get('session_id'),
+          product: data.get('product'),
+          name: data.get('name'),
+          rating: Number(data.get('rating')),
+          comment: data.get('comment')
+        })
+      })
+      if (!response.ok) throw new Error(`Review failed: ${response.status}`)
+      form.hidden = true
+      if (thanks) thanks.hidden = false
+    } catch {
+      if (error) error.hidden = false
+      button.disabled = false
+      button.textContent = label
+    }
+  })
+</script>
