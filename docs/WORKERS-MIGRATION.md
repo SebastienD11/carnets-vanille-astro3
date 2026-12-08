@@ -63,7 +63,11 @@ Order matters: a push to `master` still deploys on Pages until step 1 is done.
 10. **Afterwards**, in a small PR: add the domain to `wrangler.jsonc`
     (`"routes": [{ "pattern": "carnetsvanille.com", "custom_domain": true }]`)
     so a deploy never drops it, and `"workers_dev": false`,
-    `"preview_urls": false` so the site is only on its own domain. Keep the
+    `"preview_urls": false` so the site is only on its own domain. Also move
+    the two plain runtime variables (`WORDPRESS_REST_API_URL`,
+    `WORDPRESS_APP_USERNAME`) into `"vars"`: wrangler treats the file as the
+    source of truth and would delete dashboard-only variables on the next
+    deploy. Secrets are not touched by deploys. Keep the
     Pages project a week or two as a rollback (to roll back: remove the
     Worker's custom domain and add it back on Pages), then delete it, the
     `carnets-vanille-preview` Worker and `build.carnetsvanille.com`.

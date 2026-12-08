@@ -1,6 +1,5 @@
 {
-  // Nothing deploys from this file until the Cloudflare project is switched
-  // from Pages to Workers. See docs/WORKERS-MIGRATION.md.
+  // Production Worker for carnetsvanille.com, deployed by Workers Builds on every push to master.
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "carnets-vanille",
   "main": "@astrojs/cloudflare/entrypoints/server",
@@ -14,6 +13,16 @@
     "not_found_handling": "404-page"
   },
   "observability": { "enabled": true },
+  // The site answers only on its own domain. Declared here so a deploy never drops it.
+  "routes": [{ "pattern": "carnetsvanille.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+  // Runtime values for /api/* that are not secret. Without them here, every deploy would delete the
+  // ones set in the dashboard. The four keys stay Worker secrets (Settings → Variables and secrets).
+  "vars": {
+    "WORDPRESS_REST_API_URL": "https://content.carnetsvanille.com/wp-json/wp/v2",
+    "WORDPRESS_APP_USERNAME": "sebastien"
+  },
   "env": {
     // Review copy of this branch on its own Worker, deployed with `npm run deploy:preview`.
     // Only search, Stripe checkout and the download page reach the Worker (reviews stay blocked). Checkout uses whatever Stripe key is set
@@ -26,6 +35,11 @@
       "workers_dev": false,
       "preview_urls": false,
       "routes": [{ "pattern": "build.carnetsvanille.com", "custom_domain": true }],
+      // vars are not inherited by environments: repeat them, or a preview deploy would drop them.
+      "vars": {
+        "WORDPRESS_REST_API_URL": "https://content.carnetsvanille.com/wp-json/wp/v2",
+        "WORDPRESS_APP_USERNAME": "sebastien"
+      },
       "assets": {
         "directory": "./dist/client",
         "binding": "ASSETS",
