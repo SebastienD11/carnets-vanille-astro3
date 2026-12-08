@@ -39,9 +39,11 @@ the WordPress variables already listed in `WORKERS-MIGRATION.md` step 5.
 
 - `npm run test:unit`: purchase lookup and review validation (Node's test runner).
 - `tests/download.spec.ts`: smoke tests for the public states, with `BASE_URL`.
-- On build.carnetsvanille.com (Stripe test key): buy the ebook with card
-  `4242 4242 4242 4242`; checkout lands on the download page. Reviews are not
-  routed on the preview, so they cannot reach the real WordPress.
+- `tests/purchase-flow.spec.ts`: the whole purchase, from the ebook page through
+  Stripe Checkout (card `4242 4242 4242 4242`) to the download page. Only against
+  a test-mode site, and it refuses to pay a live session:
+  `STRIPE_TEST_PURCHASE=1 BASE_URL=https://build.carnetsvanille.com npx playwright test purchase-flow`.
+  Reviews are not routed on the preview, so they cannot reach the real WordPress.
 
 ## After the switch to Workers (each step needs Seb's OK)
 
