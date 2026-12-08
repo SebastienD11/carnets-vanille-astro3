@@ -34,13 +34,18 @@ Nothing visible changes for readers: same pages, same design, same URLs.
    `ASTRO_APP_STRIPE_SECRET_KEY`, `ASTRO_APP_STRIPE_WEBHOOK`,
    `WORDPRESS_APP_PASSWORD`. Text (or Secret): `WORDPRESS_REST_API_URL`,
    `WORDPRESS_APP_USERNAME`.
-4. `.github/workflows/nightly-rebuild.yml` calls the Pages deploy hook. Replace
-   it with the Workers Builds equivalent, or run `npx wrangler deploy` from the
-   action.
-5. `public/_headers` sets noindex on the `pages.dev` and `stg` hosts. Add the
-   new `workers.dev` host.
-6. Check the preview URL, then move the custom domain last, and check the
-   Stripe webhook still reaches `/api/stripe/fullfillment`.
+4. Nightly rebuild: `.github/workflows/nightly-rebuild.yml` POSTs to the URL in
+   the `CLOUDFLARE_DEPLOY_HOOK` repository secret. Create a Workers Builds deploy
+   hook for `master` (Worker, Settings, Builds, Deploy Hooks) and replace the
+   secret's value with it. No code change needed.
+5. `public/_headers` already sets noindex on `build.carnetsvanille.com`, the
+   `pages.dev` and `stg` hosts, and every `*.workers.dev` address of the Worker.
+6. Check the workers.dev URL (pages, search, the 17 Playwright tests with
+   `BASE_URL`), then move the custom domain last. Afterwards check one real
+   newsletter signup and that the live Stripe webhook still reaches
+   `/api/stripe/fullfillment`. Rolling back means moving the domain back to Pages.
+7. Before merging this PR into `master`, turn off automatic production deploys in
+   the Pages project, otherwise the merge triggers a Pages build that fails.
 
 ## Small behaviour changes to expect
 

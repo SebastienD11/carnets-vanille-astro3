@@ -11,7 +11,9 @@ jobs:
   trigger-deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Trigger Cloudflare Pages Deploy
+      # CLOUDFLARE_DEPLOY_HOOK holds a deploy hook URL: Pages today, the Workers
+      # Builds deploy hook (Worker > Settings > Builds > Deploy Hooks) after the switch.
+      - name: Trigger Cloudflare deploy hook
         run: |
           curl -X POST "${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}"
 
