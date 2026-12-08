@@ -57,3 +57,18 @@ data and compared them:
 Not checked: real Cloudflare, Stripe checkout, MailerLite and comment
 submission (no keys), and live WordPress (the cloud test environment cannot
 reach it).
+
+## Review copy before the switch
+
+`npm run deploy:preview` builds this branch and deploys it to its own Worker,
+`carnets-vanille-preview`, on https://build.carnetsvanille.com (noindex). It
+runs from a machine with the real `.env` and a logged-in `wrangler`. Only
+search reaches the Worker there: forms stop at the 404 page on purpose, so
+they cannot reach the real MailerLite, WordPress or Stripe. Links inside pages
+are rewritten to stay on the review host; canonicals still point at
+carnetsvanille.com.
+
+Remove before or after the switch: the `carnets-vanille-preview` Worker and
+its domain in Cloudflare, the `preview` environment in `wrangler.jsonc`, the
+`deploy:preview` script, `scripts/preview-links.mjs` and its line in
+`public/_headers`.

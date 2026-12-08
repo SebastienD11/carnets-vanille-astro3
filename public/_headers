@@ -4,3 +4,6 @@ https://carnets-vanille-astro3.pages.dev/*
 
 https://stg.carnetsvanille.com/*
   X-Robots-Tag: noindex 
+
+https://build.carnetsvanille.com/*
+  X-Robots-Tag: noindex

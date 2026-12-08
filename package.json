@@ -10,7 +10,8 @@
     "astro": "astro",
     "test": "npx playwright test",
     "test:headed": "npx playwright test --headed --workers=1",
-    "test:ui": "npx playwright test --ui"
+    "test:ui": "npx playwright test --ui",
+    "deploy:preview": "CLOUDFLARE_ENV=preview astro build && node scripts/preview-links.mjs https://build.carnetsvanille.com && wrangler deploy"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.10",
