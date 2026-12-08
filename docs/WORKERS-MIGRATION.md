@@ -19,33 +19,52 @@ Nothing visible changes for readers: same pages, same design, same URLs.
 
 ## Switching, step by step
 
-1. In Cloudflare, create a Worker from this repository (Workers Builds), with
-   build command `npm run build` and deploy command `npx wrangler deploy`.
-   Node 24 (see `.node-version`).
-2. **Build variables** (Workers Builds, used only by `npm run build`):
-   `BLOG_URL`, `WORDPRESS_CMS_URL`, `WORDPRESS_REST_API_URL`,
-   `WORDPRESS_REST_API_URL_SHORT`, `WORDPRESS_APP_USERNAME`, `BUILD_URL` and
-   `CUSTOM_ENV=production` as text, and `WORDPRESS_APP_PASSWORD` as a secret.
-   Leave out the Stripe and MailerLite keys: the build never reads them.
-   There must be no `.env` file in the build.
-3. **Runtime variables** (Worker settings → Variables and secrets, used by
+Order matters: a push to `master` still deploys on Pages until step 1 is done.
+
+1. **Pause Pages.** Pages project → Settings → Builds → Branch control: turn
+   off automatic production deployments. The live site keeps serving the
+   current Pages deployment.
+2. **Merge this PR into `master`.** Nothing changes on carnetsvanille.com yet.
+3. **Create the Worker** from this repository (Workers & Pages → Create →
+   Import a repository), named `carnets-vanille` like `wrangler.jsonc`,
+   production branch `master`, build command `npm run build`, deploy command
+   `npx wrangler deploy`, Node 24 (see `.node-version`).
+4. **Build variables** (Settings → Builds → Variables, used only by
+   `npm run build`): `BLOG_URL`, `WORDPRESS_CMS_URL`, `WORDPRESS_REST_API_URL`,
+   `WORDPRESS_REST_API_URL_SHORT`, `WORDPRESS_APP_USERNAME`,
+   `BUILD_URL=https://carnetsvanille.com` and `CUSTOM_ENV=production` as
+   text, and `WORDPRESS_APP_PASSWORD` as a secret. Copy the values from the
+   Pages project. Leave out the Stripe and MailerLite keys: the build never
+   reads them. There must be no `.env` file in the build.
+5. **Runtime variables** (Settings → Variables and secrets, used by
    `/api/*`). They are no longer compiled into the Worker code, so `/api/*`
    fails without them. Type **Secret**: `MAILERLITE_KEY`,
-   `ASTRO_APP_STRIPE_SECRET_KEY`, `ASTRO_APP_STRIPE_WEBHOOK`,
-   `WORDPRESS_APP_PASSWORD`. Text (or Secret): `WORDPRESS_REST_API_URL`,
-   `WORDPRESS_APP_USERNAME`.
-4. Nightly rebuild: `.github/workflows/nightly-rebuild.yml` POSTs to the URL in
-   the `CLOUDFLARE_DEPLOY_HOOK` repository secret. Create a Workers Builds deploy
-   hook for `master` (Worker, Settings, Builds, Deploy Hooks) and replace the
-   secret's value with it. No code change needed.
-5. `public/_headers` already sets noindex on `build.carnetsvanille.com`, the
-   `pages.dev` and `stg` hosts, and every `*.workers.dev` address of the Worker.
-6. Check the workers.dev URL (pages, search, the 17 Playwright tests with
-   `BASE_URL`), then move the custom domain last. Afterwards check one real
-   newsletter signup and that the live Stripe webhook still reaches
-   `/api/stripe/fullfillment`. Rolling back means moving the domain back to Pages.
-7. Before merging this PR into `master`, turn off automatic production deploys in
-   the Pages project, otherwise the merge triggers a Pages build that fails.
+   `ASTRO_APP_STRIPE_SECRET_KEY` (live key), `ASTRO_APP_STRIPE_WEBHOOK`
+   (the live endpoint's `whsec_…`), `WORDPRESS_APP_PASSWORD`. Text (or
+   Secret): `WORDPRESS_REST_API_URL`, `WORDPRESS_APP_USERNAME`.
+6. **Build** (Deployments → retry, or push). Check the `workers.dev` URL:
+   home, an article, `/en/`, search, the ebook page (button only, no
+   purchase). No STG badge on the logo means `CUSTOM_ENV` is right.
+7. **Move the domain.** In DNS, delete the `carnetsvanille.com` CNAME that
+   points to Pages, then in the Pages project remove the custom domain. At
+   once, in the Worker → Settings → Domains & Routes → Add → Custom domain:
+   `carnetsvanille.com`. The site is down for the minute in between.
+   `www` keeps redirecting to the apex.
+8. **Check live:** run the smoke tests (`BASE_URL=https://carnetsvanille.com
+   npx playwright test`), and in Stripe → Webhooks check that the next
+   delivery to `/api/stripe/fullfillment` succeeds.
+9. **Nightly rebuild:** Worker → Settings → Builds → Deploy Hooks → create
+   one for `master`, and put its URL in the GitHub secret
+   `CLOUDFLARE_DEPLOY_HOOK`. `.github/workflows/nightly-rebuild.yml` stays as
+   it is. Do this the same night: until then the 03:00 UTC run still calls the
+   Pages deploy hook, which would build the new code on Pages.
+10. **Afterwards**, in a small PR: add the domain to `wrangler.jsonc`
+    (`"routes": [{ "pattern": "carnetsvanille.com", "custom_domain": true }]`)
+    so a deploy never drops it, and `"workers_dev": false`,
+    `"preview_urls": false` so the site is only on its own domain. Keep the
+    Pages project a week or two as a rollback (to roll back: remove the
+    Worker's custom domain and add it back on Pages), then delete it, the
+    `carnets-vanille-preview` Worker and `build.carnetsvanille.com`.
 
 ## Small behaviour changes to expect
 
