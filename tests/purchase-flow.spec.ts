@@ -28,10 +28,6 @@ test.describe('Purchase flow (Stripe test mode)', () => {
     // Stripe's hosted page now renders the form inside Elements iframes (Dec 2026), and loads
     // several of them. Older layouts used ids on the page itself; try the iframes first.
     const frames = page.locator('iframe[src*="elements-inner"]')
-    await frames
-      .first()
-      .waitFor({ timeout: 20_000 })
-      .catch(() => {})
     const frameWith = async (selector: string) => {
       for (let i = 0; i < (await frames.count()); i++) {
         const frame = frames.nth(i).contentFrame()
@@ -39,6 +35,11 @@ test.describe('Purchase flow (Stripe test mode)', () => {
       }
       return null
     }
+    // The iframes appear before Stripe draws the form inside them: wait for the card field.
+    await expect
+      .poll(async () => (await frameWith('#payment-numberInput')) !== null, { timeout: 30_000 })
+      .toBe(true)
+      .catch(() => {})
     const cardNumber = await frameWith('#payment-numberInput')
 
     if (cardNumber) {
