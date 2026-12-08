@@ -22,12 +22,19 @@ Nothing visible changes for readers: same pages, same design, same URLs.
 1. In Cloudflare, create a Worker from this repository (Workers Builds), with
    build command `npm run build` and deploy command `npx wrangler deploy`.
    Node 24 (see `.node-version`).
-2. **Build variables:** everything in `.env.example`, with
-   `CUSTOM_ENV=production`. There must be no `.env` file in the build.
-3. **Runtime secrets** (Worker settings, used by `/api/*`). They are no
-   longer compiled into the Worker code, so `/api/*` fails without them: `MAILERLITE_KEY`,
-   `ASTRO_APP_STRIPE_SECRET_KEY`, `ASTRO_APP_STRIPE_WEBHOOK`,
-   `WORDPRESS_REST_API_URL`, `WORDPRESS_APP_USERNAME`, `WORDPRESS_APP_PASSWORD`.
+2. **Build variables** (Workers Builds settings, used only by `npm run build`):
+   `BLOG_URL`, `BUILD_URL`, `CUSTOM_ENV=production`, `WORDPRESS_CMS_URL`,
+   `WORDPRESS_REST_API_URL`, `WORDPRESS_REST_API_URL_SHORT`,
+   `WORDPRESS_APP_USERNAME`, and `WORDPRESS_APP_PASSWORD` marked secret (the
+   build signs in to WordPress to read pages). Stripe and MailerLite keys don't
+   belong here. There must be no `.env` file in the build.
+3. **Runtime secrets** (Worker, Settings, Variables and Secrets, type Secret),
+   read by `/api/*`. They are not compiled into the Worker code, so `/api/*`
+   fails without them: `ASTRO_APP_STRIPE_SECRET_KEY`,
+   `ASTRO_APP_STRIPE_WEBHOOK`, `MAILERLITE_KEY`, `WORDPRESS_APP_USERNAME`,
+   `WORDPRESS_APP_PASSWORD`, `WORDPRESS_REST_API_URL`. Workers does not share
+   build and runtime variables the way Pages does, so the WordPress ones are
+   set in both places.
 4. `.github/workflows/nightly-rebuild.yml` calls the Pages deploy hook. Replace
    it with the Workers Builds equivalent, or run `npx wrangler deploy` from the
    action.
