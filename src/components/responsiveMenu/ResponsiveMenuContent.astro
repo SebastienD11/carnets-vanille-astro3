@@ -40,14 +40,14 @@ const t = useTranslations(lang)
       </div>
     </div>
   </div>
-  <div id="off-canvas-bottom" class="grow-1 overflow-y-scroll p-8">
+  <div id="off-canvas-bottom" class="overflow-y-scroll p-8">
     <div class="flex flex-col items-start gap-8">
       {
         primaryMenuForLang?.map((item) => {
           return (
             <a
               href={getRelativeLocaleUrl(lang, item.slug)}
-              class="group relative flex gap-2 text-xl focus:outline-none"
+              class="group relative flex gap-2 text-xl focus:outline-hidden"
             >
               <span class="absolute -right-2 -top-2 hidden h-2 w-2 rounded-full bg-vanille group-hover:block group-focus:block" />
               <i class={`icon-${item.icon}`} />

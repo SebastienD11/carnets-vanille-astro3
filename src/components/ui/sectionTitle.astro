@@ -10,7 +10,7 @@ const HeadingTag = as || 'span'
 >
   {
     title && (
-      <HeadingTag class="block text-xl font-extrabold leading-tight lg:text-2xl xl:text-3xl">
+      <HeadingTag class="block text-xl font-extrabold leading-tight lg:text-2xl/(--text-2xl--line-height) xl:text-3xl/(--text-3xl--line-height)">
         {title}
       </HeadingTag>
     )

@@ -7,27 +7,27 @@ const { scrollable = false } = Astro.props
 ---
 
 <div
-  class="ipad-frame relative mx-auto w-[91%] max-w-[328px] rounded-[1.5rem] border-[10px] border-gray-800 bg-gray-800 dark:border-gray-800 min-[360px]:w-auto min-[360px]:rounded-[2.5rem] min-[360px]:border-[14px] md:max-w-[448px]"
+  class="ipad-frame relative mx-auto w-[91%] max-w-[328px] rounded-3xl border-10 border-gray-800 bg-gray-800 dark:border-gray-800 min-[360px]:w-auto min-[360px]:rounded-[2.5rem] min-[360px]:border-14 md:max-w-[448px]"
 >
   <div
-    class="absolute -start-[13px] top-[16%] h-[7%] w-[3px] rounded-s-lg bg-gray-800 dark:bg-gray-800 min-[360px]:-start-[17px]"
+    class="absolute inset-s-[-13px] top-[16%] h-[7%] w-[3px] rounded-s-lg bg-gray-800 dark:bg-gray-800 min-[360px]:inset-s-[-17px]"
   >
   </div>
   <div
-    class="absolute -start-[13px] top-[26%] h-[10%] w-[3px] rounded-s-lg bg-gray-800 dark:bg-gray-800 min-[360px]:-start-[17px]"
+    class="absolute inset-s-[-13px] top-[26%] h-[10%] w-[3px] rounded-s-lg bg-gray-800 dark:bg-gray-800 min-[360px]:inset-s-[-17px]"
   >
   </div>
   <div
-    class="absolute -start-[13px] top-[39%] h-[10%] w-[3px] rounded-s-lg bg-gray-800 dark:bg-gray-800 min-[360px]:-start-[17px]"
+    class="absolute inset-s-[-13px] top-[39%] h-[10%] w-[3px] rounded-s-lg bg-gray-800 dark:bg-gray-800 min-[360px]:inset-s-[-17px]"
   >
   </div>
   <div
-    class="absolute -end-[13px] top-[31%] h-[14%] w-[3px] rounded-e-lg bg-gray-800 dark:bg-gray-800 min-[360px]:-end-[17px]"
+    class="absolute inset-e-[-13px] top-[31%] h-[14%] w-[3px] rounded-e-lg bg-gray-800 dark:bg-gray-800 min-[360px]:inset-e-[-17px]"
   >
   </div>
   <div
     class:list={[
-      'ipad-screen rounded-[1rem] bg-gray-800 min-[360px]:rounded-[2rem]',
+      'ipad-screen rounded-2xl bg-gray-800 min-[360px]:rounded-4xl',
       scrollable
         ? 'ipad-scroll-container snap-y snap-mandatory overflow-y-auto scroll-smooth'
         : 'overflow-hidden'

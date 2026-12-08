@@ -31,13 +31,13 @@ const t = useTranslations(lang)
           id="search-input"
           name="q"
           placeholder={t('search.placeholder')}
-          class="flex-1 rounded border border-black bg-white px-3 py-2 text-sm text-black placeholder:text-black/50 focus:border-black focus:outline-none"
+          class="flex-1 rounded-sm border border-black bg-white px-3 py-2 text-sm text-black placeholder:text-black/50 focus:border-black focus:outline-hidden"
           autocomplete="off"
         />
         <button
           type="submit"
           id="search-submit-btn"
-          class="relative flex min-w-[100px] items-center justify-center rounded bg-black px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-black/90 disabled:cursor-wait disabled:hover:bg-black"
+          class="relative flex min-w-[100px] items-center justify-center rounded-sm bg-black px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-black/90 disabled:cursor-wait disabled:hover:bg-black"
         >
           <span id="search-submit-text" class="block">{t('search.submit')}</span>
           <div id="search-submit-spinner" class="hidden absolute inset-0 flex items-center justify-center">

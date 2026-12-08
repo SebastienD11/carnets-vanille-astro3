@@ -1,7 +1,7 @@
 import { copy, getSnapshot } from './wordpress/snapshot'
-import type { Node } from './node'
 
-export async function getResourceByUri(uri: string, lang: string): Promise<Node | null> {
+// Typed `any` like before: templates read fields that differ by node type.
+export async function getResourceByUri(uri: string, lang: string): Promise<any> {
   const snapshot = await getSnapshot(lang)
   // We retrieve only the part of the URL that we care about: the resource's slug
   const urlSplitByPage = uri.split('/page/')

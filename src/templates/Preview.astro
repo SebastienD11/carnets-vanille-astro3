@@ -1,7 +1,7 @@
 ---
-import '@wordpress/block-library/build-style/common.css'
-import '@wordpress/block-library/build-style/style.css'
-import '@wordpress/block-library/build-style/theme.css'
+import '../styles/wordpress/common.css'
+import '../styles/wordpress/style.css'
+import '../styles/wordpress/theme.css'
 import { Image } from 'astro:assets'
 import { decode } from 'html-entities'
 import { parseHtml } from '../utils/parser'
@@ -22,7 +22,7 @@ const post: Post = Astro.props.node
 
 <div class="flex flex-col gap-12">
   <div
-    class="relative mx-auto w-full max-w-screen-md after:absolute after:inset-0 after:block after:h-full after:rounded-lg after:bg-stone-900/50"
+    class="relative mx-auto w-full max-w-(--breakpoint-md) after:absolute after:inset-0 after:block after:h-full after:rounded-lg after:bg-stone-900/50"
   >
     <!-- No featured media in preview -->
     <div class="h-96 bg-vanille"></div>
@@ -30,7 +30,7 @@ const post: Post = Astro.props.node
       class="absolute left-1/2 top-1/2 z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-4"
     >
       <h1
-        class="inline-block text-balance text-center text-xl font-extrabold leading-tight text-white drop-shadow-lg md:text-2xl lg:text-3xl xl:text-4xl"
+        class="inline-block text-balance text-center text-xl font-extrabold leading-tight text-white drop-shadow-lg md:text-2xl/(--text-2xl--line-height) lg:text-3xl/(--text-3xl--line-height) xl:text-4xl/(--text-4xl--line-height)"
       >
         [Preview]<br />{decode(post.title.rendered)}
       </h1>
@@ -49,7 +49,7 @@ const post: Post = Astro.props.node
     set:html={parseHtml(post.content.rendered)}
   />
 
-  <div class="mx-auto flex w-full max-w-screen-md flex-col gap-24">
+  <div class="mx-auto flex w-full max-w-(--breakpoint-md) flex-col gap-24">
     <div>
       <SectionTitle as="h3" title={t('post.footer.title')} subtitle={t('post.footer.subtitle')} />
       <div class="flex flex-col gap-4">
