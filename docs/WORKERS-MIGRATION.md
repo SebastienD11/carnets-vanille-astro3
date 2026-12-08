@@ -63,8 +63,13 @@ reach it).
 `npm run deploy:preview` builds this branch and deploys it to its own Worker,
 `carnets-vanille-preview`, on https://build.carnetsvanille.com (noindex). It
 runs from a machine with the real `.env` and a logged-in `wrangler`. Only
-search reaches the Worker there: forms stop at the 404 page on purpose, so
-they cannot reach the real MailerLite, WordPress or Stripe. Links inside pages
+search and `/api/stripe/checkout` reach the Worker there. Other forms stop at
+the 404 page on purpose, so they cannot reach the real MailerLite or
+WordPress. Checkout uses the test price IDs (the build is not
+`CUSTOM_ENV=production`) and needs a Stripe test key on the Worker, set once
+with `npx wrangler secret put ASTRO_APP_STRIPE_SECRET_KEY --env preview`. The
+fulfilment webhook is not routed, so a test purchase sends no MailerLite
+email. Links inside pages
 are rewritten to stay on the review host; canonicals still point at
 carnetsvanille.com.
 

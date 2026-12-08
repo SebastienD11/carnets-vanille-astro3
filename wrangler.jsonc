@@ -16,8 +16,11 @@
   "observability": { "enabled": true },
   "env": {
     // Review copy of this branch on its own Worker, deployed with `npm run deploy:preview`.
-    // Only search reaches the Worker, so a form sent from here can never reach the real
-    // MailerLite, WordPress or Stripe. Remove once the live site runs on Workers.
+    // Only search and Stripe checkout reach the Worker, so a form sent from here can never
+    // reach the real MailerLite or WordPress. Checkout uses the test price IDs (CUSTOM_ENV is
+    // not "production" in this build) and needs a Stripe TEST key set as a Worker secret:
+    // `npx wrangler secret put ASTRO_APP_STRIPE_SECRET_KEY --env preview`.
+    // The fulfilment webhook is not routed here. Remove once the live site runs on Workers.
     "preview": {
       "name": "carnets-vanille-preview",
       "account_id": "419136d25679fe83a1fc15ef6987af48",
@@ -27,7 +30,7 @@
       "assets": {
         "directory": "./dist/client",
         "binding": "ASSETS",
-        "run_worker_first": ["/api/search"],
+        "run_worker_first": ["/api/search", "/api/stripe/checkout"],
         "not_found_handling": "404-page"
       }
     }
