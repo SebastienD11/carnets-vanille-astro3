@@ -78,11 +78,13 @@ async function writeDiskCache(lang: string, data: RawData) {
 
 async function fetchRaw(lang: string): Promise<RawData> {
   const isProduction = import.meta.env.CUSTOM_ENV === 'production'
+  // Drafts need WordPress to accept the login. WORDPRESS_DRAFTS=false leaves them out of a review build.
+  const withDrafts = !isProduction && import.meta.env.WORDPRESS_DRAFTS !== 'false'
   return Promise.all([
     // Full posts cost about 0.4s each on the server, and per_page=100 hits a 504. 20 is safe.
     wpGetAll<Post>(`/posts?lang=${lang}&orderby=modified&order=desc`, { perPage: 20 }),
     // Pages carry ACF fields that need the application password. Drafts only exist outside production.
-    wpGetAll<Page>(`/pages?lang=${lang}&acf_format=standard${isProduction ? '' : '&status=publish,draft'}`, {
+    wpGetAll<Page>(`/pages?lang=${lang}&acf_format=standard${withDrafts ? '&status=publish,draft' : ''}`, {
       auth: true
     }),
     wpGetAll<Category>(`/categories?lang=${lang}`),
