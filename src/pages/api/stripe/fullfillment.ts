@@ -7,11 +7,11 @@ export const prerender = false
 
 export const POST: APIRoute = async (context) => {
   const stripeSecretKey =
-    env.ASTRO_APP_STRIPE_SECRET_KEY
+    env.ASTRO_APP_STRIPE_SECRET_KEY as string
   const endpointSecret =
-    env.ASTRO_APP_STRIPE_WEBHOOK
+    env.ASTRO_APP_STRIPE_WEBHOOK as string
   const mailerLiteKey =
-    env.MAILERLITE_KEY
+    env.MAILERLITE_KEY as string
 
   const stripe = new Stripe(stripeSecretKey)
   const sig = context.request.headers.get('stripe-signature')

@@ -44,6 +44,22 @@
         ],
         "not_found_handling": "404-page"
       }
+    },
+    // 2027 redesign review copy for Sarah, on its own Worker, deployed with `npm run deploy:2027`.
+    // Only search reaches the Worker, so a form sent from here can never reach the real
+    // MailerLite, WordPress or Stripe (the download page is not served there either).
+    "preview-2027": {
+      "name": "carnets-vanille-2027",
+      "account_id": "419136d25679fe83a1fc15ef6987af48",
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [{ "pattern": "2027.carnetsvanille.com", "custom_domain": true }],
+      "assets": {
+        "directory": "./dist/client",
+        "binding": "ASSETS",
+        "run_worker_first": ["/api/search"],
+        "not_found_handling": "404-page"
+      }
     }
   }
 }
