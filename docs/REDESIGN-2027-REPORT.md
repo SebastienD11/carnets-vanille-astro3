@@ -135,22 +135,16 @@ All of this comes from the Paper boards, not from her:
 - The WordPress password is compiled into the Worker bundle, because the code reads
   `import.meta.env`. It is not public, but runtime secrets would be cleaner.
 
-## Switching hosting, when you merge
+## Hosting
 
-Your adapter version has dropped Pages support, so this is required.
+Done on master on 2026-12-08: carnetsvanille.com runs on the `carnets-vanille` Worker (Workers Builds
+from `master`), with the nightly Workers deploy hook, noindex on workers.dev and all runtime values as
+Worker secrets. See `docs/WORKERS-MIGRATION.md`. Merging this branch needs no hosting change: the
+Worker rebuilds from master as usual.
 
-1. Create a Worker from the repo in Cloudflare, with build `npm run build` and deploy `npx wrangler deploy`.
-2. **Build variables:** everything in `.env.example`, plus `CUSTOM_ENV=production`. There must be no
-   `.env` in the build. A local `.env` overrides shell variables, so a local build always says development.
-3. **Runtime secrets:** `MAILERLITE_KEY`, `ASTRO_APP_STRIPE_SECRET_KEY`, `ASTRO_APP_STRIPE_WEBHOOK`,
-   `WORDPRESS_REST_API_URL`, `WORDPRESS_APP_USERNAME`, `WORDPRESS_APP_PASSWORD`.
-4. `.github/workflows/nightly-rebuild.yml` calls a Pages deploy hook. It needs replacing. I have not
-   confirmed the Workers equivalent, and running `wrangler deploy` from the action is the fallback.
-5. `public/_headers` has noindex rules for the `pages.dev` host. Add your new `workers.dev` host.
-6. Move the custom domain last, and check the Stripe webhook still reaches `/api/stripe/fullfillment`.
-7. Keep `node_modules/.astro` between builds if you can. It saves regenerating images every night.
-
-One small change to expect: URLs without a trailing slash now redirect with a 307. Canonicals are not affected.
+The download page (`/telechargement/`, `/en/download/`) moved into the blog on master the same week.
+On this branch it uses the 2027 look (`src/components/downloads/DownloadPage.astro`). It is not served
+on the 2027 review copy, which has no Stripe key.
 
 ## Remove before launch
 

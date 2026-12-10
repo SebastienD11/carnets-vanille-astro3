@@ -11,7 +11,7 @@ export const prerender = false
 export const POST: APIRoute = async (context) => {
   if (context.request.headers.get('Content-Type') === 'application/json') {
     const stripeSecretKey =
-      env.ASTRO_APP_STRIPE_SECRET_KEY
+      env.ASTRO_APP_STRIPE_SECRET_KEY as string
     const stripe = new Stripe(stripeSecretKey)
     const body = await context.request.json()
 
