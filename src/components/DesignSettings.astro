@@ -222,6 +222,21 @@ const groups = [
     }
   }
 
+  /* How far each logo is raised to centre its letters. The default is in global.css. */
+  html[data-cv-font='fraunces'] {
+    --cv-logo-lift: 6%;
+  }
+
+  html[data-cv-logo='a'],
+  html[data-cv-logo='d'] {
+    --cv-logo-lift: 0%;
+  }
+
+  html[data-cv-font='fraunces'][data-cv-logo='a'],
+  html[data-cv-font='fraunces'][data-cv-logo='d'] {
+    --cv-logo-lift: 4.5%;
+  }
+
   /* Two-line logos are sized by height, because their width changes with the font. */
   html[data-cv-logo='a'] .cv-header-logo,
   html[data-cv-logo='d'] .cv-header-logo {

@@ -78,6 +78,7 @@ const designSettings = FEATURES.designSettings && import.meta.env.CUSTOM_ENV !==
 
             function applyFont() {
               var font = FONTS[state.font]
+              document.documentElement.setAttribute('data-cv-font', state.font)
               document.documentElement.style.setProperty('--font-display', font.css)
               if (font.google && !document.querySelector('link[data-design-font="' + state.font + '"]')) {
                 var link = document.createElement('link')

@@ -327,8 +327,11 @@
     padding-inline: 16px;
   }
 
+  /* The ice cream rises above the letters, so centring the image leaves the word too low. The lift
+     is a share of the logo's height, so it holds at every size. Set for the one-line logo. */
   .cv-header-logo {
     width: 178px;
+    transform: translateY(calc(-1 * var(--cv-logo-lift, 10%)));
     transition: width 220ms;
   }
 
