@@ -1,8 +1,8 @@
 ---
 import { useTranslations } from '../i18n/ui'
 import { featuredPhoto } from '../lib/content'
-import { getSite } from '../lib/site'
-import { getEbookPrice, getPostsBySlugs } from '../lib/wordpress'
+import { getLinkedSite } from '../lib/linkedSite'
+import { getEbookPrice } from '../lib/wordpress'
 import type { Alternate } from '../lib/content'
 import Icon from './Icon.astro'
 import Logo from './Logo.astro'
@@ -14,14 +14,9 @@ type Props = { alternates?: Alternate[] }
 const { alternates } = Astro.props
 const lang = Astro.currentLocale as string
 const t = useTranslations(lang as 'fr')
-const site = getSite(lang)
-const prefix = lang === 'en' ? '/en' : ''
+const site = await getLinkedSite(lang)
 const price = site.ebook ? await getEbookPrice() : null
-const aroundPosts = await getPostsBySlugs(site.around.map((place) => place.slug), lang)
-const around = site.around.flatMap((place) => {
-  const post = aroundPosts.find((candidate) => candidate.slug === place.slug)
-  return post ? { ...place, photo: featuredPhoto(post) } : []
-})
+const around = site.around.map((place) => ({ ...place, photo: place.post && featuredPhoto(place.post) }))
 const firstAfterNav = 2 + site.nav.length
 ---
 
@@ -75,7 +70,7 @@ const firstAfterNav = 2 + site.nav.length
         {
           around.map((place) => (
             <li class="w-[118px] shrink-0 snap-start">
-              <a href={`${prefix}/${place.slug}/`} class="relative block overflow-hidden rounded-md bg-sunken">
+              <a href={place.href} class="relative block overflow-hidden rounded-md bg-sunken">
                 {place.photo && <Photo photo={place.photo} budget="thumb" class="aspect-[4/5] w-full object-cover" />}
                 <span class="absolute inset-0 bg-linear-to-t from-black/70 to-transparent to-60%"></span>
                 <span class="absolute inset-x-2 bottom-2 text-sm leading-tight font-extrabold text-white">{place.label}</span>

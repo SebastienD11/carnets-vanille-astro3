@@ -1,4 +1,5 @@
 import { POSTS_PER_PAGE } from '../../constant'
+import { EBOOK_PAGE_ID } from '../site'
 import { getSnapshot, type Snapshot } from './snapshot'
 import type { Category, Comment, Node, Page, Post, Tag } from './types'
 
@@ -92,11 +93,6 @@ export async function getPostBySlug(slug: string, lang: string): Promise<Post | 
   return (await getSnapshot(lang)).postsBySlug.get(slug) ?? null
 }
 
-export async function getPostsBySlugs(slugs: string[], lang: string): Promise<Post[]> {
-  const snapshot = await getSnapshot(lang)
-  return slugs.flatMap((slug) => snapshot.postsBySlug.get(slug) ?? [])
-}
-
 export async function getCommentsFor(id: number, lang: string): Promise<Comment[]> {
   return (await getSnapshot(lang)).commentsByPost.get(id) ?? []
 }
@@ -117,7 +113,7 @@ export async function pageExists(slug: string, lang: string): Promise<boolean> {
 
 // "14,90 €", from the ebook page's ACF price. Null if the page or price is missing.
 export async function getEbookPrice(): Promise<string | null> {
-  const page = (await getSnapshot('fr')).pagesBySlug.get('ebook-saint-malo')
+  const page = (await getSnapshot('fr')).pagesById.get(EBOOK_PAGE_ID)
   const price = Number(page?.acf?.product_display_informations?.content_product_price)
   if (!price) return null
   return `${price.toFixed(2).replace('.', ',')} €`

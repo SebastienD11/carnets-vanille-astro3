@@ -6,9 +6,9 @@ import { decode } from 'html-entities'
 import { getRelativeLocaleUrl } from 'astro:i18n'
 import { useTranslations } from '../i18n/ui'
 import Layout from '../layouts/Layout.astro'
-import { getSite } from '../lib/site'
+import { getLinkedSite } from '../lib/linkedSite'
 import { featuredPhoto, formatMonth } from '../lib/content'
-import { getLatestPosts, getPostsBySlugs } from '../lib/wordpress'
+import { getLatestPosts } from '../lib/wordpress'
 import EbookCard from '../components/EbookCard.astro'
 import Icon from '../components/Icon.astro'
 import Pagination from '../components/Pagination.astro'
@@ -19,15 +19,11 @@ const TILE_COLORS = ['bg-vanille', 'bg-framboise', 'bg-pistache', 'bg-[#aeb8f2]'
 
 const lang = Astro.currentLocale as string
 const t = useTranslations(lang as 'fr')
-const site = getSite(lang)
+const site = await getLinkedSite(lang)
 const list = await getLatestPosts(lang, 1)
 const [feature, ...rest] = list.posts
 const featurePhoto = feature ? featuredPhoto(feature) : null
-const aroundPosts = await getPostsBySlugs(site.around.map((place) => place.slug), lang)
-const around = site.around.flatMap((place) => {
-  const post = aroundPosts.find((candidate) => candidate.slug === place.slug)
-  return post ? { ...place, post, photo: featuredPhoto(post) } : []
-})
+const around = site.around.map((place) => ({ ...place, photo: place.post && featuredPhoto(place.post) }))
 ---
 
 <Layout>
@@ -106,7 +102,7 @@ const around = site.around.flatMap((place) => {
           {
             around.map((place) => (
               <li>
-                <a href={getRelativeLocaleUrl(lang, `/${place.slug}`)} class="cv-chip">{place.label}</a>
+                <a href={place.href} class="cv-chip">{place.label}</a>
               </li>
             ))
           }
@@ -115,7 +111,7 @@ const around = site.around.flatMap((place) => {
           {
             around.slice(0, 4).map((place) => (
               <li>
-                <a href={getRelativeLocaleUrl(lang, `/${place.slug}`)} class="group flex flex-col gap-2">
+                <a href={place.href} class="group flex flex-col gap-2">
                   {place.photo && <Photo photo={place.photo} budget="card" class="aspect-[4/3] w-full rounded-lg object-cover" />}
                   <span class="font-display text-xl font-extrabold tracking-tight group-hover:underline">{place.label}</span>
                 </a>

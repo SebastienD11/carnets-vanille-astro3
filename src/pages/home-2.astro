@@ -12,23 +12,19 @@ import PostGrid from '../components/PostGrid.astro'
 import { useTranslations } from '../i18n/ui'
 import Layout from '../layouts/Layout.astro'
 import { featuredPhoto, formatMonth } from '../lib/content'
-import { getSite } from '../lib/site'
-import { getLatestPosts, getPostsBySlugs } from '../lib/wordpress'
+import { getLinkedSite } from '../lib/linkedSite'
+import { getLatestPosts } from '../lib/wordpress'
 
 const COLORS = ['bg-vanille', 'bg-framboise', 'bg-pistache', 'bg-[#aeb8f2]']
 
 const lang = Astro.currentLocale as string
 const t = useTranslations(lang as 'fr')
-const site = getSite(lang)
+const site = await getLinkedSite(lang)
 const list = await getLatestPosts(lang, 1)
 const [feature, ...rest] = list.posts
 const featurePhoto = featuredPhoto(feature)
 const side = rest.slice(0, 3)
-const aroundPosts = await getPostsBySlugs(site.around.map((place) => place.slug), lang)
-const around = site.around.flatMap((place) => {
-  const post = aroundPosts.find((candidate) => candidate.slug === place.slug)
-  return post ? { ...place, photo: featuredPhoto(post) } : []
-})
+const around = site.around.map((place) => ({ ...place, photo: place.post && featuredPhoto(place.post) }))
 const postUrl = (slug: string) => getRelativeLocaleUrl(lang, `/${slug}`)
 ---
 
@@ -108,7 +104,7 @@ const postUrl = (slug: string) => getRelativeLocaleUrl(lang, `/${slug}`)
           {
             around.map((place) => (
               <li class="w-[58vw] max-w-[240px] shrink-0 snap-start lg:w-auto lg:max-w-none">
-                <a href={postUrl(place.slug)} class="group relative block overflow-hidden rounded-lg">
+                <a href={place.href} class="group relative block overflow-hidden rounded-lg">
                   {place.photo && <Photo photo={place.photo} budget="card" class="aspect-[3/4] w-full object-cover transition-transform duration-300 group-hover:scale-105" />}
                   <span class="absolute inset-0 bg-linear-to-t from-black/65 to-transparent to-55%"></span>
                   <span class="absolute inset-x-3 bottom-3 font-display text-lg leading-tight font-extrabold tracking-tight text-white">{place.label}</span>

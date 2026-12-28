@@ -2,14 +2,14 @@
 import { getRelativeLocaleUrl } from 'astro:i18n'
 import { useTranslations } from '../i18n/ui'
 import { replaceUrls } from '../lib/content'
-import { getSite } from '../lib/site'
+import { getLinkedSite } from '../lib/linkedSite'
 import { getEbookPrice, type Page } from '../lib/wordpress'
 
 type Props = { node: Page }
 
 const { node: page } = Astro.props
 const lang = Astro.currentLocale as string
-const site = getSite(lang)
+const site = await getLinkedSite(lang)
 const t = useTranslations(lang as 'fr')
 const price = site.ebook ? await getEbookPrice() : null
 const sections = page.acf.sections || []

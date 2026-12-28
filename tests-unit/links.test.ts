@@ -1,0 +1,68 @@
+// Unit tests for the links to WordPress content by id. Run with `npm run test:unit`.
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { linkSite, type Library, type WpRef } from '../src/lib/links.ts'
+import { getSite, type Site } from '../src/lib/site.ts'
+
+// Every WordPress id in a site's data.
+function refsIn(value: unknown, refs: WpRef[] = []): WpRef[] {
+  if (value && typeof value === 'object') {
+    if ('id' in value && 'type' in value) refs.push(value as WpRef)
+    else Object.values(value).forEach((child) => refsIn(child, refs))
+  }
+  return refs
+}
+
+// A WordPress that holds everything the site links to, under made-up slugs.
+function libraryFor(site: Site, lang: string): Library {
+  const library: any = { lang, postsById: new Map(), pagesById: new Map(), categoriesById: new Map() }
+  const maps: any = { post: library.postsById, page: library.pagesById, category: library.categoriesById }
+  for (const { type, id } of refsIn(site)) maps[type].set(id, { id, slug: `${type}-${id}`, status: 'publish' })
+  return library
+}
+
+const fr = getSite('fr')
+const en = getSite('en')
+const cancale = fr.coast.places[0].to
+
+test('every link is built from the current slug, in both languages', () => {
+  const french = linkSite(fr, libraryFor(fr, 'fr'))
+  const english = linkSite(en, libraryFor(en, 'en'))
+  assert.deepEqual([...french.problems, ...english.problems], [])
+  assert.equal(french.site.coast.places[0].href, `/post-${cancale.id}/`)
+  assert.equal(english.site.nav[0].href, `/en/post-${refsIn(en.nav[0])[0].id}/`)
+  assert.equal(french.site.legal[1].href, 'mailto:sarah@carnetsvanille.com')
+})
+
+test('a new slug in WordPress changes the link everywhere, with the same id', () => {
+  const library = libraryFor(fr, 'fr')
+  library.postsById.get(cancale.id)!.slug = 'cancale-autrement'
+  const { site, problems } = linkSite(fr, library)
+  assert.deepEqual(problems, [])
+  assert.equal(site.coast.places[0].href, '/cancale-autrement/')
+  assert.equal(site.around.find((place) => place.label === 'Cancale')?.href, '/cancale-autrement/')
+})
+
+test('a missing id is reported with the name of each card', () => {
+  const library = libraryFor(fr, 'fr')
+  library.postsById.delete(cancale.id)
+  const { problems } = linkSite(fr, library)
+  assert.ok(problems.length >= 2)
+  assert.match(problems[0], /La Côte d'Émeraude.*"Cancale": WordPress post 6337 does not exist in French/)
+})
+
+test('a draft page and an id from the other language are reported', () => {
+  const library = libraryFor(fr, 'fr')
+  library.pagesById.get(fr.ebook!.to.id)!.status = 'draft'
+  assert.ok(linkSite(fr, library).problems.some((line) => /^Ebook button: .*not published \(draft\)/.test(line)))
+
+  const wrong = { ...en, coast: { ...en.coast, to: cancale } }
+  const { problems } = linkSite(wrong, libraryFor(en, 'en'), libraryFor(fr, 'fr'))
+  assert.match(problems.join(), /"The Emerald Coast": WordPress post 6337 is in French, not in English/)
+})
+
+test('a post and a category can share an id', () => {
+  const library = libraryFor(fr, 'fr')
+  library.categoriesById.set(cancale.id, { id: cancale.id, slug: 'une-categorie' } as any)
+  assert.equal(linkSite(fr, library).site.coast.places[0].href, `/post-${cancale.id}/`)
+})

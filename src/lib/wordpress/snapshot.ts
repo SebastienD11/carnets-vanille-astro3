@@ -18,6 +18,7 @@ export type Snapshot = {
   commentsByPost: Map<number, Comment[]>
   postsById: Map<number, Post>
   postsBySlug: Map<string, Post>
+  pagesById: Map<number, Page>
   pagesBySlug: Map<string, Page>
   categoriesBySlug: Map<string, Category>
   categoriesById: Map<number, Category>
@@ -119,6 +120,7 @@ async function loadSnapshot(lang: string): Promise<Snapshot> {
     commentsByPost: buildCommentTrees(comments),
     postsById: new Map(posts.map((post) => [post.id, post])),
     postsBySlug: new Map(posts.map((post) => [post.slug, post])),
+    pagesById: new Map(pages.map((page) => [page.id, page])),
     pagesBySlug: new Map(pages.map((page) => [page.slug, page])),
     categoriesBySlug: new Map(categories.map((category) => [category.slug, category])),
     categoriesById: new Map(categories.map((category) => [category.id, category])),

@@ -12,7 +12,7 @@ type Props = { node: Page }
 const { node: page } = Astro.props
 const lang = Astro.currentLocale as string
 const site = getSite(lang)
-const hero = site.landingHero[page.slug]
+const hero = site.landingHero.find(({ to }) => to.id === page.id)
 const sections: PageSection[] = page.acf.sections || []
 
 const anchor = (index: number) => `section-${index + 1}`

@@ -1,6 +1,6 @@
 ---
 import { useTranslations } from '../i18n/ui'
-import { getSite } from '../lib/site'
+import { getLinkedSite } from '../lib/linkedSite'
 import type { Alternate } from '../lib/content'
 import Logo from './Logo.astro'
 import LanguagePicker from './LanguagePicker.astro'
@@ -10,7 +10,7 @@ type Props = { alternates?: Alternate[] }
 const { alternates } = Astro.props
 const lang = Astro.currentLocale as string
 const t = useTranslations(lang as 'fr')
-const site = getSite(lang)
+const site = await getLinkedSite(lang)
 ---
 
 <footer class="bg-foot text-white">

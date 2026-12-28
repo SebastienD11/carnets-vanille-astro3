@@ -1,5 +1,9 @@
 // Everything about the site that is not stored in WordPress: navigation, identity copy, switches.
-// Only link to pages that exist in the language. `npm run check:build` verifies this after a build.
+// WordPress content is linked by id, never by address, so a new slug in WordPress needs no change
+// here. A card that points to nothing fails the build. To add one, put its id in FR or EN below:
+// WordPress shows it in the address of the edit screen (post=6723).
+import { page, post, type WpRef } from './links.ts'
+import type { Post } from './wordpress/types.ts'
 
 export const FEATURES = {
   /**
@@ -20,33 +24,36 @@ const HERO_SAINT_MALO =
 const HERO_QUEBEC =
   'https://content.carnetsvanille.com/wp-content/uploads/2025/02/patinoire-parc-molson-montreal.jpg'
 
-export type NavLink = { label: string; href: string }
+/** WordPress content by id (see links.ts), or an address outside WordPress. */
+export type LinkTo = WpRef | string
+export type NavLink = { label: string; to: LinkTo }
 /** `crop` moves the photo inside its card, when the subject is not in the middle. */
-export type AroundLink = { label: string; slug: string; crop?: string }
+export type PlaceLink = { label: string; to: WpRef; crop?: string }
 
 type TileIcon = 'compass' | 'utensils' | 'bed' | 'parking' | 'waves' | 'calendar' | 'castle' | 'pin'
 
-type Site = {
+export type Site = {
   hero: { title: string; bio: string; image: string; imageAlt: string }
   /** Main navigation, shown in the desktop header and at the top of the mobile menu. */
   nav: NavLink[]
   /** Photo tiles at the top of the home page. Each photo comes from the post it links to. */
-  tiles: (NavLink & { icon: TileIcon; crop?: string })[]
+  tiles: (PlaceLink & { icon: TileIcon })[]
   /** Côte d'Émeraude block on the home page: the article on the whole coast, then 3 or 5 places. */
-  coast: { title: string; intro: string; slug: string; places: AroundLink[] }
+  coast: { title: string; intro: string; to: WpRef; places: PlaceLink[] }
   /** "Autour de Saint-Malo" on the home page, without the places already in `coast` or `tiles`. */
-  nearby: AroundLink[]
+  nearby: PlaceLink[]
   /** "Autour de Saint-Malo" in the mobile menu. */
-  around: AroundLink[]
+  around: PlaceLink[]
   /** Secondary links on the home page and in the mobile menu. */
   more: NavLink[]
   footer: { title: string; links: NavLink[] }[]
-  socials: NavLink[]
+  socials: Link[]
   legal: NavLink[]
-  ebook: { href: string; title: string; text: string; points: string[]; cta: string } | null
-  sarah: { title: string; text: string; link: NavLink }
+  ebook: { to: WpRef; title: string; text: string; points: string[]; cta: string } | null
+  sarah: { title: string; text: string; link: Link }
   byline: string
-  landingHero: Record<string, { image: string; alt: string }>
+  /** Photo at the top of a destination page. */
+  landingHero: { to: WpRef; image: string; alt: string }[]
   mailerlite: {
     groups: { id: string; label: string }[]
     groupCommentEbook: string
@@ -54,7 +61,23 @@ type Site = {
   }
 }
 
-const socials: NavLink[] = [
+export type Link = { label: string; href: string }
+export type Place = PlaceLink & { href: string; post: Post | null }
+
+/** The site with its links built, from getLinkedSite(). */
+export type LinkedSite = Omit<Site, 'nav' | 'tiles' | 'coast' | 'nearby' | 'around' | 'more' | 'footer' | 'legal' | 'ebook'> & {
+  nav: Link[]
+  tiles: (Place & { icon: TileIcon })[]
+  coast: Omit<Site['coast'], 'places'> & { href: string; post: Post | null; places: Place[] }
+  nearby: Place[]
+  around: Place[]
+  more: Link[]
+  footer: { title: string; links: Link[] }[]
+  legal: Link[]
+  ebook: (NonNullable<Site['ebook']> & { href: string }) | null
+}
+
+const socials: Link[] = [
   { label: 'Instagram', href: 'https://www.instagram.com/carnetsvanille/' },
   { label: 'Facebook', href: 'https://www.facebook.com/carnetsvanille' },
   { label: 'Pinterest', href: 'https://www.pinterest.ca/carnetsvanille/' },
@@ -67,6 +90,33 @@ export const homeSocials = socials.filter((social) => HOME_SOCIALS.includes(soci
 
 const CONTACT = 'mailto:sarah@carnetsvanille.com'
 
+// French content. The comment is the slug when the id was added, only as a reminder.
+const FR = {
+  queFaire: post(6723), // visiter-saint-malo-intra-muros
+  restaurants: post(7408), // restaurants-saint-malo
+  hebergements: post(11990), // hebergements-saint-malo
+  parking: post(13229), // se-garer-saint-malo
+  marees: post(10204), // grandes-marees-saint-malo
+  evenements: post(10600), // evenements-saint-malo
+  coteDEmeraude: post(7776), // cote-demeraude
+  cancale: post(6337), // visiter-cancale
+  dinard: post(9593), // visiter-dinard
+  capFrehel: post(10058), // cap-frehel
+  pointeDuGrouin: post(10002), // pointe-du-grouin-cancale
+  gr34: post(9842), // gr34-cote-demeraude
+  dinan: post(9478), // visiter-dinan
+  montSaintMichel: post(6041), // visite-mont-saint-michel-conseils
+  saintSuliac: post(10016), // visiter-saint-suliac
+  dolDeBretagne: post(12088), // dol-de-bretagne
+  boutique: post(13658), // ma-boutique-saint-malo-maree-haute-maree-basse
+  saintMalo: page(9323), // saint-malo
+  quebec: page(9349), // quebec
+  monde: page(9398), // decouvrir-le-monde
+  ebook: page(10826), // ebook-saint-malo
+  mentionsLegales: page(3) // mentions-legales
+}
+export const EBOOK_PAGE_ID = FR.ebook.id
+
 const fr: Site = {
   hero: {
     title: 'De retour à Saint-Malo',
@@ -75,79 +125,79 @@ const fr: Site = {
     imageAlt: 'Les remparts de Saint-Malo vus depuis la plage'
   },
   nav: [
-    { label: 'Que faire', href: '/visiter-saint-malo-intra-muros/' },
-    { label: 'Où manger', href: '/restaurants-saint-malo/' },
-    { label: 'Où dormir', href: '/hebergements-saint-malo/' },
-    { label: 'Se garer', href: '/se-garer-saint-malo/' },
-    { label: 'Saint-Malo', href: '/saint-malo/' },
-    { label: 'Au Québec', href: '/quebec/' }
+    { label: 'Que faire', to: FR.queFaire },
+    { label: 'Où manger', to: FR.restaurants },
+    { label: 'Où dormir', to: FR.hebergements },
+    { label: 'Se garer', to: FR.parking },
+    { label: 'Saint-Malo', to: FR.saintMalo },
+    { label: 'Au Québec', to: FR.quebec }
   ],
   tiles: [
-    { label: 'Que faire', href: '/visiter-saint-malo-intra-muros/', icon: 'compass' },
-    { label: 'Où manger', href: '/restaurants-saint-malo/', icon: 'utensils' },
-    { label: 'Où dormir', href: '/hebergements-saint-malo/', icon: 'bed' },
-    { label: 'Où se garer', href: '/se-garer-saint-malo/', icon: 'parking' },
-    { label: 'Les marées', href: '/grandes-marees-saint-malo/', icon: 'waves' },
-    { label: 'Les événements', href: '/evenements-saint-malo/', icon: 'calendar' }
+    { label: 'Que faire', to: FR.queFaire, icon: 'compass' },
+    { label: 'Où manger', to: FR.restaurants, icon: 'utensils' },
+    { label: 'Où dormir', to: FR.hebergements, icon: 'bed' },
+    { label: 'Où se garer', to: FR.parking, icon: 'parking' },
+    { label: 'Les marées', to: FR.marees, icon: 'waves' },
+    { label: 'Les événements', to: FR.evenements, icon: 'calendar' }
   ],
   coast: {
     title: "La Côte d'Émeraude",
     intro: 'De Cancale au Cap Fréhel, le vert de la mer me charme à chaque fois.',
-    slug: 'cote-demeraude',
+    to: FR.coteDEmeraude,
     places: [
-      { label: 'Cancale', slug: 'visiter-cancale' },
-      { label: 'Dinard', slug: 'visiter-dinard', crop: 'object-left' },
-      { label: 'Cap Fréhel', slug: 'cap-frehel' },
-      { label: 'Pointe du Grouin', slug: 'pointe-du-grouin-cancale' },
-      { label: 'Le GR34 à pied', slug: 'gr34-cote-demeraude' }
+      { label: 'Cancale', to: FR.cancale },
+      { label: 'Dinard', to: FR.dinard, crop: 'object-left' },
+      { label: 'Cap Fréhel', to: FR.capFrehel },
+      { label: 'Pointe du Grouin', to: FR.pointeDuGrouin },
+      { label: 'Le GR34 à pied', to: FR.gr34 }
     ]
   },
   nearby: [
-    { label: 'Dinan', slug: 'visiter-dinan' },
-    { label: 'Mont-Saint-Michel', slug: 'visite-mont-saint-michel-conseils' },
-    { label: 'Saint-Suliac', slug: 'visiter-saint-suliac' },
-    { label: 'Dol-de-Bretagne', slug: 'dol-de-bretagne' }
+    { label: 'Dinan', to: FR.dinan },
+    { label: 'Mont-Saint-Michel', to: FR.montSaintMichel },
+    { label: 'Saint-Suliac', to: FR.saintSuliac },
+    { label: 'Dol-de-Bretagne', to: FR.dolDeBretagne }
   ],
   around: [
-    { label: 'Dinard', slug: 'visiter-dinard' },
-    { label: 'Cancale', slug: 'visiter-cancale' },
-    { label: 'Dinan', slug: 'visiter-dinan' },
-    { label: 'Mont-Saint-Michel', slug: 'visite-mont-saint-michel-conseils' },
-    { label: 'Cap Fréhel', slug: 'cap-frehel' },
-    { label: 'Saint-Suliac', slug: 'visiter-saint-suliac' }
+    { label: 'Dinard', to: FR.dinard },
+    { label: 'Cancale', to: FR.cancale },
+    { label: 'Dinan', to: FR.dinan },
+    { label: 'Mont-Saint-Michel', to: FR.montSaintMichel },
+    { label: 'Cap Fréhel', to: FR.capFrehel },
+    { label: 'Saint-Suliac', to: FR.saintSuliac }
   ],
   more: [
-    { label: 'Ma boutique, Marée Haute Marée Basse', href: '/ma-boutique-saint-malo-maree-haute-maree-basse/' },
-    { label: 'Mes 10 ans au Québec', href: '/quebec/' },
-    { label: "Et d'ailleurs", href: '/decouvrir-le-monde/' }
+    { label: 'Ma boutique, Marée Haute Marée Basse', to: FR.boutique },
+    { label: 'Mes 10 ans au Québec', to: FR.quebec },
+    { label: "Et d'ailleurs", to: FR.monde }
   ],
   footer: [
     {
       title: 'Préparer votre visite à Saint-Malo',
       links: [
-        { label: 'Que faire', href: '/visiter-saint-malo-intra-muros/' },
-        { label: 'Où manger', href: '/restaurants-saint-malo/' },
-        { label: 'Où dormir', href: '/hebergements-saint-malo/' },
-        { label: 'Où se garer', href: '/se-garer-saint-malo/' }
+        { label: 'Que faire', to: FR.queFaire },
+        { label: 'Où manger', to: FR.restaurants },
+        { label: 'Où dormir', to: FR.hebergements },
+        { label: 'Où se garer', to: FR.parking }
       ]
     },
     {
       title: 'Carnets Vanille',
       links: [
-        { label: "L'ebook", href: '/ebook-saint-malo/' },
-        { label: 'Ma boutique', href: '/ma-boutique-saint-malo-maree-haute-maree-basse/' },
-        { label: "Québec, et d'ailleurs", href: '/quebec/' },
-        { label: 'Partenariat', href: CONTACT }
+        { label: "L'ebook", to: FR.ebook },
+        { label: 'Ma boutique', to: FR.boutique },
+        { label: "Québec, et d'ailleurs", to: FR.quebec },
+        { label: 'Partenariat', to: CONTACT }
       ]
     }
   ],
   socials,
   legal: [
-    { label: 'Mentions légales', href: '/mentions-legales/' },
-    { label: 'Contact', href: CONTACT }
+    { label: 'Mentions légales', to: FR.mentionsLegales },
+    { label: 'Contact', to: CONTACT }
   ],
   ebook: {
-    href: '/ebook-saint-malo/',
+    to: FR.ebook,
     title: 'Tout mon Saint-Malo dans votre poche',
     text: "Mon ebook sur Saint-Malo et la Côte d'Émeraude, à garder sur votre téléphone pendant le séjour.",
     points: ['Mes conseils de visite', "Des suggestions d'itinéraires", 'Des anecdotes sur la ville'],
@@ -159,10 +209,10 @@ const fr: Site = {
     link: { label: 'Me suivre sur Instagram', href: 'https://www.instagram.com/carnetsvanille/' }
   },
   byline: 'Par Sarah, Malouine',
-  landingHero: {
-    'saint-malo': { image: HERO_SAINT_MALO, alt: 'Les remparts de Saint-Malo vus depuis la plage' },
-    quebec: { image: HERO_QUEBEC, alt: 'Patinoire du parc Molson à Montréal' }
-  },
+  landingHero: [
+    { to: FR.saintMalo, image: HERO_SAINT_MALO, alt: 'Les remparts de Saint-Malo vus depuis la plage' },
+    { to: FR.quebec, image: HERO_QUEBEC, alt: 'Patinoire du parc Molson à Montréal' }
+  ],
   mailerlite: {
     groups: [
       { id: '88968404275299938', label: 'Saint-Malo et la Bretagne' }
@@ -170,6 +220,26 @@ const fr: Site = {
     groupCommentEbook: '88968404275299938',
     groupSampleEbook: '88968404289980009'
   }
+}
+
+// English content. Translations have their own ids.
+const EN = {
+  thingsToDo: post(11680), // things-to-do-in-st-malo
+  placesToStay: post(12010), // st-malo-places-to-stay
+  parking: post(13418), // parking-saint-malo
+  tides: post(13415), // saint-malo-tides
+  forts: post(11812), // saint-malo-forts
+  emeraldCoast: post(11733), // emerald-coast-brittany-france
+  cancale: post(11716), // visit-cancale-france
+  dinard: post(11729), // visit-dinard-france
+  capFrehel: post(11739), // cap-frehel-france
+  dinan: post(11723), // visit-dinan-brittany
+  montSaintMichel: post(11686), // things-to-do-mont-saint-michel
+  dolDeBretagne: post(12114), // visit-dol-de-bretagne
+  saintMalo: page(11641), // saint-malo
+  quebec: page(11648), // quebec
+  world: page(11658), // discovering-the-world
+  legal: page(11640) // legal-information
 }
 
 // English shows only what exists in English: no ebook, no restaurant guide, no shop.
@@ -181,70 +251,70 @@ const en: Site = {
     imageAlt: 'The ramparts of Saint-Malo seen from the beach'
   },
   nav: [
-    { label: 'Things to do', href: '/en/things-to-do-in-st-malo/' },
-    { label: 'Where to stay', href: '/en/st-malo-places-to-stay/' },
-    { label: 'Parking', href: '/en/parking-saint-malo/' },
-    { label: 'Tides', href: '/en/saint-malo-tides/' },
-    { label: 'Saint-Malo', href: '/en/saint-malo/' },
-    { label: 'Québec', href: '/en/quebec/' }
+    { label: 'Things to do', to: EN.thingsToDo },
+    { label: 'Where to stay', to: EN.placesToStay },
+    { label: 'Parking', to: EN.parking },
+    { label: 'Tides', to: EN.tides },
+    { label: 'Saint-Malo', to: EN.saintMalo },
+    { label: 'Québec', to: EN.quebec }
   ],
   tiles: [
-    { label: 'Things to do', href: '/en/things-to-do-in-st-malo/', icon: 'compass' },
-    { label: 'Where to stay', href: '/en/st-malo-places-to-stay/', icon: 'bed' },
-    { label: 'Parking', href: '/en/parking-saint-malo/', icon: 'parking' },
-    { label: 'Tides', href: '/en/saint-malo-tides/', icon: 'waves' },
-    { label: 'The forts', href: '/en/saint-malo-forts/', icon: 'castle' },
-    { label: 'Mont-Saint-Michel', href: '/en/things-to-do-mont-saint-michel/', icon: 'pin', crop: 'lg:object-[50%_38%]' }
+    { label: 'Things to do', to: EN.thingsToDo, icon: 'compass' },
+    { label: 'Where to stay', to: EN.placesToStay, icon: 'bed' },
+    { label: 'Parking', to: EN.parking, icon: 'parking' },
+    { label: 'Tides', to: EN.tides, icon: 'waves' },
+    { label: 'The forts', to: EN.forts, icon: 'castle' },
+    { label: 'Mont-Saint-Michel', to: EN.montSaintMichel, icon: 'pin', crop: 'lg:object-[50%_38%]' }
   ],
   coast: {
     title: 'The Emerald Coast',
     intro: 'From Cancale to Cap Fréhel, the green of the sea charms me every time.',
-    slug: 'emerald-coast-brittany-france',
+    to: EN.emeraldCoast,
     places: [
-      { label: 'Cancale', slug: 'visit-cancale-france' },
-      { label: 'Dinard', slug: 'visit-dinard-france', crop: 'object-left' },
-      { label: 'Cap Fréhel', slug: 'cap-frehel-france' }
+      { label: 'Cancale', to: EN.cancale },
+      { label: 'Dinard', to: EN.dinard, crop: 'object-left' },
+      { label: 'Cap Fréhel', to: EN.capFrehel }
     ]
   },
   nearby: [
-    { label: 'Dinan', slug: 'visit-dinan-brittany' },
-    { label: 'Dol-de-Bretagne', slug: 'visit-dol-de-bretagne' }
+    { label: 'Dinan', to: EN.dinan },
+    { label: 'Dol-de-Bretagne', to: EN.dolDeBretagne }
   ],
   around: [
-    { label: 'Dinard', slug: 'visit-dinard-france' },
-    { label: 'Cancale', slug: 'visit-cancale-france' },
-    { label: 'Dinan', slug: 'visit-dinan-brittany' },
-    { label: 'Mont-Saint-Michel', slug: 'things-to-do-mont-saint-michel' },
-    { label: 'Cap Fréhel', slug: 'cap-frehel-france' }
+    { label: 'Dinard', to: EN.dinard },
+    { label: 'Cancale', to: EN.cancale },
+    { label: 'Dinan', to: EN.dinan },
+    { label: 'Mont-Saint-Michel', to: EN.montSaintMichel },
+    { label: 'Cap Fréhel', to: EN.capFrehel }
   ],
   more: [
-    { label: 'To Québec', href: '/en/quebec/' },
-    { label: 'Further afield', href: '/en/discovering-the-world/' }
+    { label: 'To Québec', to: EN.quebec },
+    { label: 'Further afield', to: EN.world }
   ],
   footer: [
     {
       title: 'Plan your visit to Saint-Malo',
       links: [
-        { label: 'Things to do', href: '/en/things-to-do-in-st-malo/' },
-        { label: 'Where to stay', href: '/en/st-malo-places-to-stay/' },
-        { label: 'Parking', href: '/en/parking-saint-malo/' },
-        { label: 'Tides', href: '/en/saint-malo-tides/' }
+        { label: 'Things to do', to: EN.thingsToDo },
+        { label: 'Where to stay', to: EN.placesToStay },
+        { label: 'Parking', to: EN.parking },
+        { label: 'Tides', to: EN.tides }
       ]
     },
     {
       title: 'Carnets Vanille',
       links: [
-        { label: 'Saint-Malo', href: '/en/saint-malo/' },
-        { label: 'Québec', href: '/en/quebec/' },
-        { label: 'Further afield', href: '/en/discovering-the-world/' },
-        { label: 'Partnership', href: CONTACT }
+        { label: 'Saint-Malo', to: EN.saintMalo },
+        { label: 'Québec', to: EN.quebec },
+        { label: 'Further afield', to: EN.world },
+        { label: 'Partnership', to: CONTACT }
       ]
     }
   ],
   socials,
   legal: [
-    { label: 'Legal information', href: '/en/legal-information/' },
-    { label: 'Contact', href: CONTACT }
+    { label: 'Legal information', to: EN.legal },
+    { label: 'Contact', to: CONTACT }
   ],
   ebook: null,
   sarah: {
@@ -253,7 +323,7 @@ const en: Site = {
     link: { label: 'Follow me on Instagram', href: 'https://www.instagram.com/carnetsvanille/' }
   },
   byline: 'By Sarah, from Saint-Malo',
-  landingHero: {},
+  landingHero: [],
   mailerlite: {
     groups: [
       { id: '88968404275299938', label: 'Saint-Malo and Brittany' }

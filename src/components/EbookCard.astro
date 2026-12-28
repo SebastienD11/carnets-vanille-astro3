@@ -2,14 +2,14 @@
 // The price is read from the ebook page's ACF field, so it can never disagree with the checkout.
 import { Image } from 'astro:assets'
 import mockup from '../images/banner-ebook-image.png'
-import { getSite } from '../lib/site'
+import { getLinkedSite } from '../lib/linkedSite'
 import { getEbookPrice } from '../lib/wordpress'
 import Icon from './Icon.astro'
 
 type Props = { compact?: boolean; class?: string }
 
 const { compact, class: className } = Astro.props
-const site = getSite(Astro.currentLocale as string)
+const site = await getLinkedSite(Astro.currentLocale as string)
 const ebook = site.ebook
 const price = ebook ? await getEbookPrice() : null
 const cta = ebook && price ? `${ebook.cta} · ${price}` : ebook?.cta

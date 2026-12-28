@@ -1,7 +1,6 @@
 ---
 // A short vanilla intro, then the guide itself as a grid of real photos.
 import { Image } from 'astro:assets'
-import { getRelativeLocaleUrl } from 'astro:i18n'
 import { decode } from 'html-entities'
 import Icon from '../components/Icon.astro'
 import Pagination from '../components/Pagination.astro'
@@ -11,32 +10,22 @@ import { useTranslations } from '../i18n/ui'
 import mockup from '../images/banner-ebook-image.png'
 import portrait from '../images/sarah.webp'
 import { featuredPhoto } from '../lib/content'
-import { AUTHOR_PHOTO_ALT, getSite, homeSocials, type AroundLink } from '../lib/site'
-import { getEbookPrice, getPostsBySlugs, type PostList } from '../lib/wordpress'
+import { AUTHOR_PHOTO_ALT, homeSocials, type Place } from '../lib/site'
+import { getLinkedSite } from '../lib/linkedSite'
+import { getEbookPrice, type PostList } from '../lib/wordpress'
 
 type Props = { list: PostList }
 
 const { list } = Astro.props
 const lang = Astro.currentLocale as string
 const t = useTranslations(lang as 'fr')
-const site = getSite(lang)
-const slugOf = (href: string) => href.replace(/^\/(en\/)?|\/$/g, '')
-const tilePosts = await getPostsBySlugs(site.tiles.map((tile) => slugOf(tile.href)), lang)
-const tiles = site.tiles.map((tile) => {
-  const post = tilePosts.find((candidate) => candidate.slug === slugOf(tile.href))
-  return { ...tile, photo: post ? featuredPhoto(post) : null }
-})
-const postUrl = (slug: string) => getRelativeLocaleUrl(lang, `/${slug}`)
-const withPhotos = async (places: AroundLink[]) => {
-  const posts = await getPostsBySlugs(places.map((place) => place.slug), lang)
-  return places.flatMap((place) => {
-    const post = posts.find((candidate) => candidate.slug === place.slug)
-    return post ? { ...place, photo: featuredPhoto(post) } : []
-  })
-}
-const [coastPost] = await getPostsBySlugs([site.coast.slug], lang)
-const coastPlaces = await withPhotos(site.coast.places)
-const nearby = await withPhotos(site.nearby)
+const site = await getLinkedSite(lang)
+const withPhotos = <T extends Place>(places: T[]) =>
+  places.map((place) => ({ ...place, photo: place.post && featuredPhoto(place.post) }))
+const tiles = withPhotos(site.tiles)
+const coastPost = site.coast.post
+const coastPlaces = withPhotos(site.coast.places)
+const nearby = withPhotos(site.nearby)
 // Two places fill the row with wide cards. Three or more scroll sideways on phones.
 const nearbyPair = nearby.length <= 2
 // Beside the big photo on desktop: the last two places share the bottom row, the others the top one.
@@ -135,7 +124,7 @@ const fullRow = (index: number) => !site.ebook && index === tiles.length - 1
         {
           coastPost && (
             <PhotoTile
-              href={postUrl(coastPost.slug)}
+              href={site.coast.href}
               label={decode(coastPost.title.rendered)}
               photo={featuredPhoto(coastPost)}
               icon="pin"
@@ -148,7 +137,7 @@ const fullRow = (index: number) => !site.ebook && index === tiles.length - 1
           {
             coastPlaces.map((place, index) => (
               <li class:list={['w-[150px] shrink-0 snap-start md:w-auto', coastSpanOf(index)]}>
-                <PhotoTile href={postUrl(place.slug)} label={place.label} photo={place.photo} crop={place.crop} class="aspect-[4/5] lg:aspect-auto lg:h-full" />
+                <PhotoTile href={place.href} label={place.label} photo={place.photo} crop={place.crop} class="aspect-[4/5] lg:aspect-auto lg:h-full" />
               </li>
             ))
           }
@@ -163,7 +152,7 @@ const fullRow = (index: number) => !site.ebook && index === tiles.length - 1
           nearby.map((place) => (
             <li class:list={[nearbyPair ? 'flex-1' : 'w-[150px] shrink-0', 'snap-start md:w-auto']}>
               <PhotoTile
-                href={postUrl(place.slug)}
+                href={place.href}
                 label={place.label}
                 photo={place.photo}
                 budget={nearbyPair ? 'feature' : undefined}
