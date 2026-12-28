@@ -442,6 +442,12 @@
     overscroll-behavior: contain;
   }
 
+  /* In the dark theme these panels have the colour of recessed fields, which would vanish on them. */
+  .dark .cv-dialog-sheet,
+  .dark .cv-dialog-modal {
+    --cv-sunken: var(--cv-page);
+  }
+
   /* The menu opens as a circle growing from the button that was tapped. Layout.astro sets the
      origin. Browsers without @starting-style simply open it straight away. */
   #cv-menu {
