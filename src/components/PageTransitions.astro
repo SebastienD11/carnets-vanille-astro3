@@ -114,9 +114,8 @@ const { hero } = Astro.props
     if (!('onpagereveal' in window) || !('onpageswap' in window)) return
     // A trackpad or edge swipe goes back with the browser's own animation, and ours on top of it can leave a
     // blank page: Chromium stops drawing until its transition ends, for up to 4 seconds. It does not tell the
-    // page a swipe from the back button, so there our transition is for clicks on links, and for going back or
-    // forward only when it cannot be a swipe (see `meant`). Safari skips it during a swipe by itself, so it
-    // needs none of this (a WebKit with the Navigation API is recent enough).
+    // page a swipe from the back button, so there our transition is for clicks on links only. Safari skips it
+    // during a swipe by itself, so its back button keeps it (a WebKit with the Navigation API is recent enough).
     var swipeSafe = 'GestureEvent' in window && 'navigation' in window
     var rule = document.createElement('style')
     rule.textContent = '@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }'
@@ -131,64 +130,9 @@ const { hero } = Astro.props
     // On while this page arrives, off as soon as its transition starts.
     document.head.appendChild(rule)
     var allowForLink = function (event) {
-      meant = ''
       var link = event.target.closest && event.target.closest('a[href]')
       allow(!!link && link.origin === location.origin && !link.target)
     }
-
-    // Desktop Chromium: how we know that going back is not a swipe. A swipe needs the pointer over the page,
-    // and the back button needs it outside. So the transition is allowed when the pointer has moved out of the
-    // page, or for the keyboard shortcut, and withdrawn as soon as the page sees the pointer or a wheel again.
-    // Anything unclear means no transition.
-    var OUTSIDE = 'cv-pointer-outside'
-    var desktop = !swipeSafe && navigator.userAgentData && !navigator.userAgentData.mobile
-    var meant = '' // '', 'button' or 'keyboard'
-    var carried = '' // the same, from the page we came from, until this one has arrived
-    var allowBack = function (how) {
-      meant = how
-      allow(true)
-    }
-    var withdraw = function () {
-      carried = ''
-      if (!meant) return
-      meant = ''
-      allow(false)
-    }
-    if (desktop) {
-      var moved = false
-      var at = ''
-      addEventListener('wheel', function () {
-        moved = false
-        withdraw()
-      }, { passive: true, capture: true })
-      addEventListener('pointermove', function (event) {
-        // The browser repeats the last position after a scroll. That is not a movement.
-        var now = event.screenX + ' ' + event.screenY
-        if (at && now !== at) moved = true
-        at = now
-        withdraw()
-      }, { passive: true, capture: true })
-      document.documentElement.addEventListener('pointerleave', function (event) {
-        var x = event.clientX
-        var y = event.clientY
-        // Entering an embedded map or video also counts as leaving, but not over the edge of the window.
-        var over = x <= 0 || y <= 0 || x >= innerWidth - 1 || y >= innerHeight - 1
-        if (event.pointerType === 'mouse' && moved && over) allowBack('button')
-      })
-      addEventListener('keydown', function (event) {
-        var key = /^(\[|\]|ArrowLeft|ArrowRight)$/.test(event.key) || /^Bracket/.test(event.code)
-        if (key && (event.metaKey || event.altKey)) allowBack('keyboard')
-        else withdraw()
-      }, true)
-      addEventListener('blur', function () {
-        if (meant === 'keyboard') withdraw()
-      })
-    }
-    // A page kept for the back button is ready to receive a transition. It is settled again on arrival.
-    addEventListener('pagehide', function () {
-      meant = ''
-      allow(true)
-    })
 
     var KEY = 'cv-photo'
     var root = document.documentElement
@@ -306,22 +250,19 @@ const { hero } = Astro.props
     var arriving = false
     addEventListener('pageshow', function (event) {
       stay()
-      if (event.persisted && !arriving) tidy()
+      if (!event.persisted || arriving) return
+      allow(false)
+      tidy()
     })
     addEventListener('pageswap', function (event) {
       try {
         sessionStorage.removeItem(KEY)
       } catch (e) {}
       if (!event.viewTransition || !event.activation) return
+      // A link was pressed but not followed, and then came a swipe.
       if (!swipeSafe && event.activation.navigationType === 'traverse') {
-        // A link was pressed but not followed, and then came a swipe.
-        if (!meant) {
-          event.viewTransition.ready.catch(function () {})
-          return event.viewTransition.skipTransition()
-        }
-        try {
-          sessionStorage.setItem(OUTSIDE, meant)
-        } catch (e) {}
+        event.viewTransition.ready.catch(function () {})
+        return event.viewTransition.skipTransition()
       }
       var to = event.activation.entry.url
       var photo
@@ -344,25 +285,18 @@ const { hero } = Astro.props
         sessionStorage.removeItem(KEY)
       } catch (e) {}
       tidy()
-      carried = ''
-      try {
-        carried = sessionStorage.getItem(OUTSIDE)
-        sessionStorage.removeItem(OUTSIDE)
-      } catch (e) {}
-      // After the back button, the pointer is still on it: a second click is not a swipe either.
-      var settle = function () {
-        if (carried === 'button') allowBack(carried)
-        else allow(false)
-      }
       var transition = event.viewTransition
       if (!transition) return allow(false)
       arriving = true
       var arrived = function () {
         arriving = false
       }
+      var started = function () {
+        allow(false)
+      }
       transition.finished.then(arrived, arrived)
-      transition.ready.then(settle, settle)
-      if (!swipeSafe && !carried && window.navigation && navigation.activation && navigation.activation.navigationType === 'traverse') {
+      transition.ready.then(started, started)
+      if (!swipeSafe && window.navigation && navigation.activation && navigation.activation.navigationType === 'traverse') {
         return transition.skipTransition()
       }
       var activation = window.navigation && navigation.activation
