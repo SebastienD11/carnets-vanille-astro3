@@ -128,7 +128,7 @@ export const ui = {
       'Thank you for your comment! Your comment has been sent and will be displayed after validation.',
     'post.comments.form.title': 'Add your own comment :)',
     'post.comments.form.website': 'Website',
-    'post.comments.subtitle': "Leave me a comment, i'll reply as soon as possible!",
+    'post.comments.subtitle': "Leave me a comment, I'll reply as soon as possible!",
     'post.comments.title': 'Comments',
     'post.footer.comment': 'Leave a comment',
     'post.footer.date_modified': 'Last modified on',

@@ -5,6 +5,7 @@ import mockup from '../images/banner-ebook-image.png'
 import { getLinkedSite } from '../lib/linkedSite'
 import { getEbookPrice } from '../lib/wordpress'
 import Icon from './Icon.astro'
+import PlaceText from './PlaceText.astro'
 
 type Props = { compact?: boolean; class?: string }
 
@@ -20,14 +21,14 @@ const cta = ebook && price ? `${ebook.cta} · ${price}` : ebook?.cta
     (compact ? (
       <aside class:list={['cv-embed flex flex-col gap-3 rounded-lg bg-card-dark p-4 text-white', className]}>
         <Image src={mockup} alt="" widths={[260, 520]} sizes="260px" quality={78} class="mx-auto h-auto w-[180px]" />
-        <h3 class="text-lg">{ebook.title}</h3>
+        <h3 class="text-lg"><PlaceText text={ebook.title} /></h3>
         <a href={ebook.href} class="cv-btn cv-btn-primary w-full">{cta}</a>
       </aside>
     ) : (
       <aside class:list={['cv-embed group @container overflow-hidden rounded-lg bg-card-dark text-white', className]}>
         <div class="flex flex-col @xl:flex-row @xl:items-center">
           <div class="flex flex-1 flex-col gap-4 p-5 @xl:py-8 @xl:pr-2 @xl:pl-8">
-            <h3 class="text-[28px] leading-[1.08] @xl:text-[34px]">{ebook.title}</h3>
+            <h3 class="text-[28px] leading-[1.08] @xl:text-[34px]"><PlaceText text={ebook.title} /></h3>
             <p class="text-[15px] leading-snug text-white/85">{ebook.text}</p>
             <ul class="flex flex-col gap-1.5 text-[15px] font-bold">
               {ebook.points.map((point) => (

@@ -4,6 +4,7 @@ import type { ComponentProps } from 'astro/types'
 import type { Photo as PhotoData } from '../lib/content'
 import Icon from './Icon.astro'
 import Photo from './Photo.astro'
+import PlaceText from './PlaceText.astro'
 
 type Props = {
   href: string
@@ -39,7 +40,7 @@ const { href, label, photo, icon, large, priority, crop, budget = large ? 'featu
       </span>
     )}
     <span class:list={['font-display leading-tight font-extrabold tracking-tight', large ? 'text-2xl lg:text-4xl' : icon ? 'text-lg lg:text-xl' : 'lg:text-lg']}>
-      {label}
+      <PlaceText text={label} />
     </span>
   </span>
 </a>

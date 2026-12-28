@@ -14,6 +14,7 @@ import EbookCard from '../components/EbookCard.astro'
 import Icon from '../components/Icon.astro'
 import NewsletterCard from '../components/NewsletterCard.astro'
 import Photo from '../components/Photo.astro'
+import PlaceText from '../components/PlaceText.astro'
 import PostCard from '../components/PostCard.astro'
 import SarahCard from '../components/SarahCard.astro'
 
@@ -68,7 +69,7 @@ const TOC_PREVIEW = 3
             </p>
           )
         }
-        <h1 class="text-[2rem] leading-[1.08] tracking-[-0.03em] lg:text-[3.5rem]">{title}</h1>
+        <h1 class="text-[2rem] leading-[1.08] tracking-[-0.03em] lg:text-[3.5rem]"><PlaceText text={title} /></h1>
         <div class="flex items-center gap-3">
           <Image src={portrait} alt={AUTHOR_PHOTO_ALT} width={44} height={44} densities={[1, 2]} class="h-11 w-11 shrink-0 rounded-full object-cover" />
           <p class="text-sm leading-tight lg:text-[15px]">
@@ -133,6 +134,31 @@ const TOC_PREVIEW = 3
         }
         <ArticleBody segments={segments} />
         {post.acf?.display_banner && <EbookCard class="mt-8" />}
+        <footer data-article-end class="mt-10 flex flex-col gap-3 lg:mt-12 lg:gap-4 lg:border-t lg:border-line lg:pt-8">
+          <h2 class="text-2xl">{t('article.helpful')}</h2>
+          <div class="flex flex-wrap gap-2">
+            {
+              shares.map((share) => (
+                <a href={share.href} target="_blank" rel="noopener" class="cv-btn cv-btn-dark !min-h-10 rounded-full !px-4 !py-2 text-sm">{share.label}</a>
+              ))
+            }
+            <button type="button" data-copy-link={shareUrl} data-copied={t('article.copied')} class="cv-btn cv-btn-soft !min-h-10 rounded-full !px-4 !py-2 text-sm">{t('article.copy')}</button>
+            {commentsOpen && <a href="#comments" class="cv-btn cv-btn-soft !min-h-10 rounded-full !px-4 !py-2 text-sm">{t('post.footer.comment')}</a>}
+          </div>
+          <p class="text-sm text-muted">
+            {t('article.published')} {formatDate(post.date, lang)}
+            {post.modified.slice(0, 10) !== post.date.slice(0, 10) && <> · {t('article.updated')} {formatDate(post.modified, lang)}</>}
+          </p>
+          {
+            tags.length > 0 && (
+              <ul class="flex flex-wrap gap-2">
+                {tags.map((tag) => (
+                  <li><a href={getRelativeLocaleUrl(lang, `/tag/${tag.slug}`)} class="cv-chip">{decode(tag.name)}</a></li>
+                ))}
+              </ul>
+            )
+          }
+        </footer>
       </div>
     </div>
   </article>
@@ -159,35 +185,11 @@ const TOC_PREVIEW = 3
     )
   }
 
-  <div class="cv-container flex flex-col gap-10 py-10 lg:gap-14 lg:py-16">
-    <section class="grid gap-8 lg:grid-cols-[1.6fr_1fr] lg:items-center lg:gap-10">
-      <div class="order-last lg:order-first"><SarahCard /></div>
-      <div class="flex flex-col gap-3">
-        <h2 class="text-2xl">{t('article.helpful')}</h2>
-        <div class="flex flex-wrap gap-2">
-          {
-            shares.map((share) => (
-              <a href={share.href} target="_blank" rel="noopener" class="cv-btn cv-btn-dark !min-h-10 rounded-full !px-4 !py-2 text-sm">{share.label}</a>
-            ))
-          }
-          <button type="button" data-copy-link={shareUrl} data-copied={t('article.copied')} class="cv-btn cv-btn-soft !min-h-10 rounded-full !px-4 !py-2 text-sm">{t('article.copy')}</button>
-          {commentsOpen && <a href="#comments" class="cv-btn cv-btn-soft !min-h-10 rounded-full !px-4 !py-2 text-sm">{t('post.footer.comment')}</a>}
-        </div>
-        <p class="text-sm text-muted">
-          {t('article.published')} {formatDate(post.date, lang)}
-          {post.modified.slice(0, 10) !== post.date.slice(0, 10) && <> · {t('article.updated')} {formatDate(post.modified, lang)}</>}
-        </p>
-        {
-          tags.length > 0 && (
-            <ul class="flex flex-wrap gap-2">
-              {tags.map((tag) => (
-                <li><a href={getRelativeLocaleUrl(lang, `/tag/${tag.slug}`)} class="cv-chip">{decode(tag.name)}</a></li>
-              ))}
-            </ul>
-          )
-        }
-      </div>
-    </section>
+  <div class="cv-container flex flex-col gap-10 pt-8 pb-10 lg:gap-14 lg:pt-14 lg:pb-16">
+    <div class="grid lg:grid-cols-2 lg:gap-6">
+      <SarahCard paired />
+      <NewsletterCard wide class="hidden lg:block" />
+    </div>
 
     {
       related.length > 0 && (
@@ -203,13 +205,14 @@ const TOC_PREVIEW = 3
       )
     }
 
-    <NewsletterCard />
+    {/* Phones and tablets keep the newsletter after the related articles. */}
+    <NewsletterCard wide class="lg:hidden" />
 
     {
-      (commentsOpen || comments.length > 0) && (
-        <section id="comments" class="grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:gap-12">
+      comments.length > 0 && (
+        <section id="comments" class="grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-start lg:gap-12">
           <div class="flex flex-col gap-5">
-            <h2 class="cv-h2">{t('post.comments.title')} {comments.length > 0 && <span class="text-muted">({comments.length})</span>}</h2>
+            <h2 class="cv-h2">{t('post.comments.title')} <span class="text-muted">({comments.length})</span></h2>
             {commentsPreview.map((comment) => <CommentItem comment={comment} />)}
             {
               commentsRest.length > 0 && (
@@ -226,12 +229,23 @@ const TOC_PREVIEW = 3
           </div>
           {
             commentsOpen && (
-              <div class="flex h-fit flex-col gap-4 lg:rounded-lg lg:bg-sunken lg:p-6">
+              <div class="flex flex-col gap-4 lg:sticky lg:top-[96px] lg:rounded-lg lg:bg-sunken lg:p-6">
                 <h2 class="text-2xl">{t('post.comments.form.title')}</h2>
                 <CommentForm postId={post.id} newsletterGroupId={post.acf?.mailerlite} />
               </div>
             )
           }
+        </section>
+      )
+    }
+    {
+      comments.length === 0 && commentsOpen && (
+        <section id="comments" class="grid gap-6 lg:grid-cols-[1fr_1.6fr] lg:gap-12 lg:rounded-lg lg:bg-sunken lg:p-10">
+          <div class="flex flex-col gap-2 lg:gap-3">
+            <h2 class="cv-h2">{t('post.comments.title')}</h2>
+            <p class="text-muted">{t('post.comments.subtitle')}</p>
+          </div>
+          <CommentForm postId={post.id} newsletterGroupId={post.acf?.mailerlite} />
         </section>
       )
     }
