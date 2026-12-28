@@ -40,7 +40,7 @@ test('a new slug in WordPress changes the link everywhere, with the same id', ()
   const { site, problems } = linkSite(fr, library)
   assert.deepEqual(problems, [])
   assert.equal(site.coast.places[0].href, '/cancale-autrement/')
-  assert.equal(site.around.find((place) => place.label === 'Cancale')?.href, '/cancale-autrement/')
+  assert.equal(site.menu.coast.places.find((place) => place.label === 'Cancale')?.href, '/cancale-autrement/')
 })
 
 test('a missing id is reported with the name of each card', () => {
