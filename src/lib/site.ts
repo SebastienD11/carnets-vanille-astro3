@@ -141,8 +141,7 @@ const fr: Site = {
   },
   mailerlite: {
     groups: [
-      { id: '88968404275299938', label: 'Saint-Malo et la Bretagne' },
-      { id: '88968404285785703', label: "Le Québec et la vie d'expat' à Montréal" }
+      { id: '88968404275299938', label: 'Saint-Malo et la Bretagne' }
     ],
     groupCommentEbook: '88968404275299938',
     groupSampleEbook: '88968404289980009'
@@ -219,8 +218,7 @@ const en: Site = {
   landingHero: {},
   mailerlite: {
     groups: [
-      { id: '88968404275299938', label: 'Saint-Malo and Brittany' },
-      { id: '88968404285785703', label: 'Québec and expat life in Montréal' }
+      { id: '88968404275299938', label: 'Saint-Malo and Brittany' }
     ],
     groupCommentEbook: '88968404275299938',
     groupSampleEbook: '88968404289980009'

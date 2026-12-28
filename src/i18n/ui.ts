@@ -99,7 +99,7 @@ export const ui = {
     'index.title': 'Welcome',
     'newsletter.card.label': 'Subscribe now!',
     'newsletter.card.subtitle': 'I regularly send out my good tips and discoveries!',
-    'newsletter.card.title': 'Would you like to receive information about Saint-Malo or Quebec?',
+    'newsletter.card.title': 'Do you love Saint-Malo and Brittany?',
     'newsletter.footer.copy':
       'By subscribing to my Saint-Malo newsletters, you will receive a <strong>free</strong> extract from my ebook on Saint-Malo! You can unsubscribe at any time, with one click.',
     'newsletter.form.email': 'Your email address',
@@ -109,7 +109,7 @@ export const ui = {
     'newsletter.form.submit': 'Subscribe',
     'newsletter.form.success': 'Thank you :) Be sure to monitor your inbox to not miss anything!',
     'newsletter.header.subtitle':
-      'Are you interested in Brittany?<br />Or do you want to find out more about Quebec?<br />Maybe both? The choice is yours!',
+      'From Saint-Malo, I share my favorite places, walks and discoveries in Brittany with you.',
     'newsletter.header.title': 'Subscribe to my newsletters!',
     'offCanvas.socialLinks.title': 'Follow me on ',
     'post.comments.form.comment': 'Write a comment',
@@ -262,8 +262,7 @@ export const ui = {
     'index.title': 'Bienvenue',
     'newsletter.card.label': 'Abonnez-vous !',
     'newsletter.card.subtitle': 'J’envoie régulièrement mes bons plans et découvertes !',
-    'newsletter.card.title':
-      'Vous souhaitez recevoir des informations sur Saint-Malo ou sur le Québec ?',
+    'newsletter.card.title': 'Vous aimez Saint-Malo et la Bretagne ?',
     'newsletter.footer.copy':
       'En vous abonnant à mes carnets d’actualités sur Saint-Malo, vous recevrez <strong>gratuitement</strong> un extrait de mon ebook sur Saint-Malo ! Vous pouvez vous désabonner à tout moment, en un clic.',
     'newsletter.form.email': 'Votre adresse mail',
@@ -274,7 +273,7 @@ export const ui = {
     'newsletter.form.success':
       'Merci :) Surveillez votre boîte de réception pour ne rien manquer !',
     'newsletter.header.subtitle':
-      'C’est la Bretagne qui vous intéresse ?<br />Ou au contraire, vous voulez en savoir plus sur le Québec ?<br />Les 2 peut-être ? À vous de choisir !',
+      'Depuis Saint-Malo, je vous partage mes bonnes adresses, mes balades et mes découvertes en Bretagne.',
     'newsletter.header.title': 'Abonnez-vous à mes carnets d’actualités !',
     'offCanvas.socialLinks.title': 'Suivez-moi sur :',
     'post.comments.form.comment': 'Ecrire un commentaire',

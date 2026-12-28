@@ -9,7 +9,8 @@ import Icon from './Icon.astro'
 
 const lang = Astro.currentLocale as string
 const t = useTranslations(lang as 'fr')
-const { groups } = getSite(lang).mailerlite
+// There is one newsletter, so everyone who signs up here joins it.
+const [group] = getSite(lang).mailerlite.groups
 ---
 
 <dialog id="cv-newsletter" class="cv-dialog cv-dialog-modal" aria-label={t('newsletter.header.title')}>
@@ -22,6 +23,7 @@ const { groups } = getSite(lang).mailerlite
     </div>
     <p class="text-[15px]" set:html={t('newsletter.header.subtitle')} />
     <form onsubmit="formSubmit(event, postMailerlite)" class="flex flex-col gap-4" novalidate>
+      <input type="hidden" name="mailerLiteGroupId" value={group.id} />
       <Messages
         requiredError={t('newsletter.form.error.fields')}
         callbackError={t('form.error.generic') + ADMIN_EMAIL}
@@ -31,16 +33,6 @@ const { groups } = getSite(lang).mailerlite
         <Field required id="nl-firstName" name="firstName" label={t('newsletter.form.firstName')} autocomplete="given-name" />
         <Field required id="nl-email" name="email" type="email" label={t('newsletter.form.email')} autocomplete="email" />
       </div>
-      <fieldset class="flex flex-col gap-2">
-        {
-          groups.map((group) => (
-            <label class="flex min-h-6 cursor-pointer items-start gap-2 text-[15px]">
-              <input type="checkbox" name="groups" value={group.id} class="mt-1 h-4 w-4 accent-ink dark:accent-vanille" />
-              {group.label}
-            </label>
-          ))
-        }
-      </fieldset>
       <Submit label={t('newsletter.form.submit')} />
     </form>
     <p class="text-sm text-muted" set:html={t('newsletter.footer.copy')} />

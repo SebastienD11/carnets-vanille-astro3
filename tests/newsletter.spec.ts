@@ -2,10 +2,8 @@ import { test, expect } from '@playwright/test'
 
 const HOME_URL = '/'
 
-const MAILERLITE_GROUPS = {
-  saintMalo: '88968404275299938',
-  quebec: '88968404285785703',
-}
+// "Saint-Malo et la Bretagne", the only newsletter.
+const SAINT_MALO_GROUP = '88968404275299938'
 
 test.describe('Newsletter subscription modal', () => {
   test('newsletter modal opens when toggle is clicked', async ({ page }) => {
@@ -19,100 +17,46 @@ test.describe('Newsletter subscription modal', () => {
     await expect(modal).toBeVisible()
   })
 
-  test('newsletter form has required fields and group checkboxes', async ({ page }) => {
-    await page.goto(HOME_URL)
+  for (const url of [HOME_URL, '/en/']) {
+    test(`newsletter form asks for a name and an email, with no group to pick, on ${url}`, async ({
+      page,
+    }) => {
+      await page.goto(url)
 
-    await page.locator('[data-dialog-open="cv-newsletter"]').first().click()
-    const modal = page.locator('#cv-newsletter')
-    await expect(modal).toBeVisible()
-
-    const form = modal.locator('form')
-    await expect(form.locator('input[name="firstName"]')).toBeVisible()
-    await expect(form.locator('input[name="email"]')).toBeVisible()
-
-    const groupCheckboxes = form.locator('input[name="groups"]')
-    await expect(groupCheckboxes).toHaveCount(2)
-
-    await expect(groupCheckboxes.nth(0)).toHaveValue(MAILERLITE_GROUPS.saintMalo)
-    await expect(groupCheckboxes.nth(1)).toHaveValue(MAILERLITE_GROUPS.quebec)
-  })
-
-  test('submitting with checked groups sends correct payload to /api/mailerlite', async ({
-    page,
-  }) => {
-    await page.goto(HOME_URL)
-
-    await page.locator('[data-dialog-open="cv-newsletter"]').first().click()
-    const modal = page.locator('#cv-newsletter')
-    await expect(modal).toBeVisible()
-
-    const form = modal.locator('form')
-    await form.locator('input[name="firstName"]').fill('TestUser')
-    await form.locator('input[name="email"]').fill('test@example.com')
-
-    const saintMaloCheckbox = form.locator(`input[name="groups"][value="${MAILERLITE_GROUPS.saintMalo}"]`)
-    await saintMaloCheckbox.check()
-
-    const mailerliteRequest = page.waitForRequest((req) => {
-      return req.url().includes('/api/mailerlite') && req.method() === 'POST'
+      await page.locator('[data-dialog-open="cv-newsletter"]').first().click()
+      const form = page.locator('#cv-newsletter form')
+      await expect(form.locator('input[name="firstName"]')).toBeVisible()
+      await expect(form.locator('input[name="email"]')).toBeVisible()
+      await expect(form.locator('input[type="checkbox"]')).toHaveCount(0)
     })
 
-    await page.route('**/api/mailerlite', async (route) => {
-      const body = route.request().postDataJSON()
+    test(`submitting signs up to the Saint-Malo group on ${url}`, async ({ page }) => {
+      // Mocked: nothing may reach the real MailerLite.
+      await page.route('**/api/mailerlite', (route) =>
+        route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ data: { id: 'fake-subscriber' } }),
+        })
+      )
+      await page.goto(url)
 
-      expect(body.email).toBe('test@example.com')
-      expect(body.fields.name).toBe('TestUser')
-      expect(body.fields.cv_source).toBe('newsletterModal')
-      expect(body.groups).toContain(MAILERLITE_GROUPS.saintMalo)
+      await page.locator('[data-dialog-open="cv-newsletter"]').first().click()
+      const form = page.locator('#cv-newsletter form')
+      await form.locator('input[name="firstName"]').fill('TestUser')
+      await form.locator('input[name="email"]').fill('test@example.com')
 
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({ data: { id: 'fake-subscriber' } }),
+      const mailerliteRequest = page.waitForRequest((req) => {
+        return req.url().includes('/api/mailerlite') && req.method() === 'POST'
       })
-    })
+      await form.locator('button[type="submit"]').click()
 
-    await form.locator('button[type="submit"]').click()
-
-    const req = await mailerliteRequest
-    const payload = req.postDataJSON()
-
-    expect(payload.groups).toEqual([MAILERLITE_GROUPS.saintMalo])
-  })
-
-  test('submitting with both groups checked sends both group IDs', async ({ page }) => {
-    await page.goto(HOME_URL)
-
-    await page.locator('[data-dialog-open="cv-newsletter"]').first().click()
-    const modal = page.locator('#cv-newsletter')
-    await expect(modal).toBeVisible()
-
-    const form = modal.locator('form')
-    await form.locator('input[name="firstName"]').fill('TestUser')
-    await form.locator('input[name="email"]').fill('test@example.com')
-
-    await form.locator(`input[name="groups"][value="${MAILERLITE_GROUPS.saintMalo}"]`).check()
-    await form.locator(`input[name="groups"][value="${MAILERLITE_GROUPS.quebec}"]`).check()
-
-    await page.route('**/api/mailerlite', async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({ data: { id: 'fake-subscriber' } }),
+      expect((await mailerliteRequest).postDataJSON()).toEqual({
+        email: 'test@example.com',
+        fields: { cv_source: 'newsletterModal', name: 'TestUser' },
+        groups: [SAINT_MALO_GROUP],
       })
+      await expect(form.locator('[data-form-success]')).toBeVisible()
     })
-
-    const mailerliteRequest = page.waitForRequest((req) => {
-      return req.url().includes('/api/mailerlite') && req.method() === 'POST'
-    })
-
-    await form.locator('button[type="submit"]').click()
-
-    const req = await mailerliteRequest
-    const payload = req.postDataJSON()
-
-    expect(payload.groups).toContain(MAILERLITE_GROUPS.saintMalo)
-    expect(payload.groups).toContain(MAILERLITE_GROUPS.quebec)
-    expect(payload.groups).toHaveLength(2)
-  })
+  }
 })

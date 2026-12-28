@@ -76,11 +76,10 @@
   }
 
   function postMailerlite(form) {
-    const groups = Array.from(form.querySelectorAll('[name="groups"]:checked')).map((el) => el.value)
     return postJson('/api/mailerlite', {
       email: form.email.value,
       fields: { cv_source: 'newsletterModal', name: form.firstName.value },
-      groups
+      groups: [form.mailerLiteGroupId.value]
     })
   }
 
