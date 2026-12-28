@@ -31,10 +31,10 @@ type Site = {
   /** Main navigation, shown in the desktop header and at the top of the mobile menu. */
   nav: NavLink[]
   /** Photo tiles at the top of the home page. Each photo comes from the post it links to. */
-  tiles: (NavLink & { icon: TileIcon })[]
+  tiles: (NavLink & { icon: TileIcon; crop?: string })[]
   /** Côte d'Émeraude block on the home page: the article on the whole coast, then 3 or 5 places. */
   coast: { title: string; intro: string; slug: string; places: AroundLink[] }
-  /** "Autour de Saint-Malo" on the home page, without the places already in `coast`. */
+  /** "Autour de Saint-Malo" on the home page, without the places already in `coast` or `tiles`. */
   nearby: AroundLink[]
   /** "Autour de Saint-Malo" in the mobile menu. */
   around: AroundLink[]
@@ -194,7 +194,7 @@ const en: Site = {
     { label: 'Parking', href: '/en/parking-saint-malo/', icon: 'parking' },
     { label: 'Tides', href: '/en/saint-malo-tides/', icon: 'waves' },
     { label: 'The forts', href: '/en/saint-malo-forts/', icon: 'castle' },
-    { label: 'Emerald Coast', href: '/en/emerald-coast-brittany-france/', icon: 'pin' }
+    { label: 'Mont-Saint-Michel', href: '/en/things-to-do-mont-saint-michel/', icon: 'pin', crop: 'lg:object-[50%_38%]' }
   ],
   coast: {
     title: 'The Emerald Coast',
@@ -208,7 +208,6 @@ const en: Site = {
   },
   nearby: [
     { label: 'Dinan', slug: 'visit-dinan-brittany' },
-    { label: 'Mont-Saint-Michel', slug: 'things-to-do-mont-saint-michel' },
     { label: 'Dol-de-Bretagne', slug: 'visit-dol-de-bretagne' }
   ],
   around: [

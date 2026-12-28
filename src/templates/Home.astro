@@ -37,6 +37,8 @@ const withPhotos = async (places: AroundLink[]) => {
 const [coastPost] = await getPostsBySlugs([site.coast.slug], lang)
 const coastPlaces = await withPhotos(site.coast.places)
 const nearby = await withPhotos(site.nearby)
+// Two places fill the row with wide cards. Three or more scroll sideways on phones.
+const nearbyPair = nearby.length <= 2
 // Beside the big photo on desktop: the last two places share the bottom row, the others the top one.
 const coastSpanOf = (index: number) => {
   if (index >= coastPlaces.length - 2) return 'lg:col-span-3'
@@ -50,6 +52,7 @@ const spanOf = (index: number) => {
   if (index < tiles.length - 1) return 'aspect-square lg:aspect-auto'
   return ['col-span-2 aspect-[16/9] lg:aspect-auto', !site.ebook && 'lg:col-span-4']
 }
+const fullRow = (index: number) => !site.ebook && index === tiles.length - 1
 ---
 
 <main>
@@ -91,7 +94,17 @@ const spanOf = (index: number) => {
         {
           tiles.map((tile, index) => (
             <li class:list={[spanOf(index)]}>
-              <PhotoTile href={tile.href} label={tile.label} photo={tile.photo} icon={tile.icon} large={index === 0} priority={index === 0} class="h-full" />
+              <PhotoTile
+                href={tile.href}
+                label={tile.label}
+                photo={tile.photo}
+                icon={tile.icon}
+                crop={tile.crop}
+                large={index === 0}
+                priority={index === 0}
+                budget={fullRow(index) ? 'hero' : undefined}
+                class="h-full"
+              />
             </li>
           ))
         }
@@ -148,8 +161,14 @@ const spanOf = (index: number) => {
       <ul class="-mx-4 flex snap-x scroll-pl-4 gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:grid md:auto-cols-fr md:grid-flow-col md:overflow-visible md:px-0 lg:gap-3">
         {
           nearby.map((place) => (
-            <li class="w-[150px] shrink-0 snap-start md:w-auto">
-              <PhotoTile href={postUrl(place.slug)} label={place.label} photo={place.photo} class="aspect-[4/5] lg:aspect-[4/3]" />
+            <li class:list={[nearbyPair ? 'flex-1' : 'w-[150px] shrink-0', 'snap-start md:w-auto']}>
+              <PhotoTile
+                href={postUrl(place.slug)}
+                label={place.label}
+                photo={place.photo}
+                budget={nearbyPair ? 'feature' : undefined}
+                class={nearbyPair ? 'aspect-square md:aspect-[3/2] lg:aspect-[2/1]' : 'aspect-[4/5] lg:aspect-[4/3]'}
+              />
             </li>
           ))
         }

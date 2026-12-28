@@ -12,19 +12,21 @@ type Props = {
   icon?: ComponentProps<typeof Icon>['name']
   large?: boolean
   priority?: boolean
+  /** Photo size to load, when the tile is wider than a card. */
+  budget?: ComponentProps<typeof Photo>['budget']
   /** Object position class. */
   crop?: string
   class?: string
 }
 
-const { href, label, photo, icon, large, priority, crop, class: className } = Astro.props
+const { href, label, photo, icon, large, priority, crop, budget = large ? 'feature' : 'card', class: className } = Astro.props
 ---
 
 <a href={href} class:list={['group relative block overflow-hidden rounded-lg bg-ink', className]}>
   {photo && (
     <Photo
       photo={photo}
-      budget={large ? 'feature' : 'card'}
+      budget={budget}
       priority={priority}
       class={`absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 ${crop ?? ''}`}
     />
