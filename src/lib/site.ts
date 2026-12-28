@@ -15,7 +15,9 @@ export const FEATURES = {
    * Small widget for Sarah to try the logo font and layout on the real site. Never shown on a
    * production build. Remove it, with public/logos/options/, once the choice is made.
    */
-  designSettings: true
+  designSettings: true,
+  /** Trial: soft fade between pages (PageTransitions.astro). Set to false to turn it off. */
+  pageTransitions: true
 }
 
 export const AUTHOR_PHOTO_ALT = 'Sarah Lagache'

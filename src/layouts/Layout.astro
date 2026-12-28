@@ -12,6 +12,7 @@ import FormScript from '../components/form/FormScript.astro'
 import Header from '../components/Header.astro'
 import Menu from '../components/Menu.astro'
 import NewsletterDialog from '../components/NewsletterDialog.astro'
+import PageTransitions from '../components/PageTransitions.astro'
 import SearchDialog from '../components/SearchDialog.astro'
 import SeoHead from '../components/SeoHead.astro'
 import type { Alternate } from '../lib/content'
@@ -133,6 +134,7 @@ const designSettings = FEATURES.designSettings && import.meta.env.CUSTOM_ENV !==
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
+    {FEATURES.pageTransitions && !bare && <PageTransitions />}
     <slot name="head" />
     <script async src="https://plausible.sebastiendelrue.me/js/pa-oQTW0GojrZBbaEX-IMzS0.js"></script>
     <script is:inline>

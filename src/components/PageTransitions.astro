@@ -1,0 +1,99 @@
+---
+// Trial: a soft fade between pages, done by the browser itself. Links still load full pages, so
+// analytics, forms and Stripe are not affected. Browsers without support ignore all of this.
+// To remove it: delete this file, its line in Layout.astro, FEATURES.pageTransitions and the
+// data-transition-* attributes.
+---
+
+<style is:inline>
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+      navigation: auto;
+    }
+  }
+
+  ::view-transition {
+    pointer-events: none;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 200ms;
+  }
+
+  /* The card's photo and the article's photo have different shapes: both fill the moving frame. */
+  ::view-transition-group(cv-photo) {
+    overflow: clip;
+    border-radius: 16px;
+  }
+
+  ::view-transition-old(cv-photo),
+  ::view-transition-new(cv-photo) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+</style>
+<script is:inline>
+  // Names the parts that move on their own: the header, which stays put while the page fades under it,
+  // and the photo of the clicked card, which grows into the main photo of the article, and back.
+  // Names are set only during a page change. A permanent one would remove the scrolled header's blur.
+  ;(function () {
+    if (!('onpagereveal' in window) || !('onpageswap' in window)) return
+    var clicked = null
+    var path = function (url) {
+      return url ? new URL(url, location.href).pathname.replace(/\/$/, '') : null
+    }
+    var visible = function (element) {
+      var box = element.getBoundingClientRect()
+      return box.width > 0 && box.bottom > 0 && box.top < innerHeight
+    }
+    // The card may appear several times on a page. A name must be unique, so only one is used.
+    var cardFor = function (url) {
+      var cards = [].slice.call(document.querySelectorAll('a[href] [data-transition-card]')).filter(function (card) {
+        return path(card.closest('a').href) === path(url) && visible(card)
+      })
+      return cards.indexOf(clicked) > -1 ? clicked : cards[0]
+    }
+    var name = function (element, value, transition) {
+      if (!element) return
+      element.style.viewTransitionName = value
+      var clear = function () {
+        element.style.viewTransitionName = ''
+      }
+      transition.finished.then(clear, clear)
+    }
+    var nameHeader = function (transition) {
+      // An open panel covers the header, which must not be lifted above it.
+      if (!document.querySelector('dialog[open]')) name(document.querySelector('.cv-header'), 'cv-header', transition)
+    }
+    var hero = function () {
+      var photo = document.querySelector('[data-transition-hero]')
+      return photo && visible(photo) ? photo : null
+    }
+
+    addEventListener('click', function (event) {
+      var link = event.target.closest && event.target.closest('a[href]')
+      clicked = link && link.querySelector('[data-transition-card]')
+    })
+    addEventListener('pageswap', function (event) {
+      if (!event.viewTransition || !event.activation) return
+      nameHeader(event.viewTransition)
+      var back = event.activation.navigationType === 'traverse'
+      var to = event.activation.entry.url
+      var isTarget = clicked && path(clicked.closest('a').href) === path(to)
+      name(back ? cardFor(to) || hero() : isTarget && clicked, 'cv-photo', event.viewTransition)
+    })
+    addEventListener('pagereveal', function (event) {
+      if (!event.viewTransition) return
+      nameHeader(event.viewTransition)
+      var activation = window.navigation && navigation.activation
+      if (!activation || !activation.from) return
+      var card = activation.navigationType === 'traverse' ? cardFor(activation.from.url) : null
+      var photo = card || hero()
+      // Growing into a photo that has not loaded yet would show an empty frame. Fade instead.
+      if (photo && (photo.tagName !== 'IMG' || photo.complete)) name(photo, 'cv-photo', event.viewTransition)
+    })
+  })()
+</script>

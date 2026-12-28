@@ -16,10 +16,12 @@ type Props = {
   photo: Photo
   budget: keyof typeof budgets
   priority?: boolean
+  /** Its part in page transitions, see PageTransitions.astro. */
+  transition?: 'card' | 'hero'
   class?: string
 }
 
-const { photo, budget, priority, class: className } = Astro.props
+const { photo, budget, priority, transition, class: className } = Astro.props
 const { sizes } = budgets[budget]
 // Never upscale: the largest size stays at the source's own width.
 const widths = [...new Set(budgets[budget].widths.map((width) => Math.min(width, photo.width)))]
@@ -40,4 +42,6 @@ const height = Math.round((photo.height / photo.width) * width)
   decoding={priority ? 'sync' : 'async'}
   fetchpriority={priority ? 'high' : undefined}
   class={className}
+  data-transition-card={transition === 'card' || undefined}
+  data-transition-hero={transition === 'hero' || undefined}
 />
