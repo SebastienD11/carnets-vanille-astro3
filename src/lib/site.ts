@@ -34,7 +34,7 @@ type TileIcon = 'compass' | 'utensils' | 'bed' | 'parking' | 'waves' | 'calendar
 
 export type Site = {
   hero: { title: string; bio: string; image: string; imageAlt: string }
-  /** Main navigation, shown in the desktop header and at the top of the mobile menu. */
+  /** Main navigation, in the desktop header. */
   nav: NavLink[]
   /** Photo tiles at the top of the home page. Each photo comes from the post it links to. */
   tiles: (PlaceLink & { icon: TileIcon })[]
@@ -42,9 +42,15 @@ export type Site = {
   coast: { title: string; intro: string; to: WpRef; places: PlaceLink[] }
   /** "Autour de Saint-Malo" on the home page, without the places already in `coast` or `tiles`. */
   nearby: PlaceLink[]
-  /** "Autour de Saint-Malo" in the mobile menu. */
+  /** Mobile menu, in three groups. The ebook button sits between the coast and the last one. */
+  menu: {
+    town: { title: string; links: NavLink[]; all: NavLink }
+    coast: { title: string; places: PlaceLink[]; all: NavLink }
+    more: NavLink[]
+  }
+  /** "Autour de Saint-Malo" on the trial pages home-2 and home-3. */
   around: PlaceLink[]
-  /** Secondary links on the home page and in the mobile menu. */
+  /** Secondary links on the home page. */
   more: NavLink[]
   footer: { title: string; links: NavLink[] }[]
   socials: Link[]
@@ -65,11 +71,16 @@ export type Link = { label: string; href: string }
 export type Place = PlaceLink & { href: string; post: Post | null }
 
 /** The site with its links built, from getLinkedSite(). */
-export type LinkedSite = Omit<Site, 'nav' | 'tiles' | 'coast' | 'nearby' | 'around' | 'more' | 'footer' | 'legal' | 'ebook'> & {
+export type LinkedSite = Omit<Site, 'nav' | 'tiles' | 'coast' | 'nearby' | 'menu' | 'around' | 'more' | 'footer' | 'legal' | 'ebook'> & {
   nav: Link[]
   tiles: (Place & { icon: TileIcon })[]
   coast: Omit<Site['coast'], 'places'> & { href: string; post: Post | null; places: Place[] }
   nearby: Place[]
+  menu: {
+    town: { title: string; links: Link[]; all: Link }
+    coast: { title: string; places: Place[]; all: Link }
+    more: Link[]
+  }
   around: Place[]
   more: Link[]
   footer: { title: string; links: Link[] }[]
@@ -158,6 +169,36 @@ const fr: Site = {
     { label: 'Saint-Suliac', to: FR.saintSuliac },
     { label: 'Dol-de-Bretagne', to: FR.dolDeBretagne }
   ],
+  menu: {
+    town: {
+      title: 'Saint-Malo',
+      links: [
+        { label: 'Que faire', to: FR.queFaire },
+        { label: 'Où manger', to: FR.restaurants },
+        { label: 'Où dormir', to: FR.hebergements },
+        { label: 'Se garer', to: FR.parking }
+      ],
+      all: { label: 'Tout sur Saint-Malo', to: FR.saintMalo }
+    },
+    coast: {
+      title: "La Côte d'Émeraude et ses environs",
+      places: [
+        { label: 'Cancale', to: FR.cancale },
+        { label: 'Dinard', to: FR.dinard, crop: 'object-left' },
+        { label: 'Cap Fréhel', to: FR.capFrehel },
+        { label: 'Pointe du Grouin', to: FR.pointeDuGrouin },
+        { label: 'Mont-Saint-Michel', to: FR.montSaintMichel },
+        { label: 'Dinan', to: FR.dinan },
+        { label: 'Saint-Suliac', to: FR.saintSuliac }
+      ],
+      all: { label: "Découvrir la Côte d'Émeraude", to: FR.coteDEmeraude }
+    },
+    more: [
+      { label: "Quand j'étais à Montréal", to: FR.quebec },
+      { label: 'Ma boutique', to: FR.boutique },
+      { label: "Et d'ailleurs", to: FR.monde }
+    ]
+  },
   around: [
     { label: 'Dinard', to: FR.dinard },
     { label: 'Cancale', to: FR.cancale },
@@ -280,6 +321,33 @@ const en: Site = {
     { label: 'Dinan', to: EN.dinan },
     { label: 'Dol-de-Bretagne', to: EN.dolDeBretagne }
   ],
+  menu: {
+    town: {
+      title: 'Saint-Malo',
+      links: [
+        { label: 'Things to do', to: EN.thingsToDo },
+        { label: 'Where to stay', to: EN.placesToStay },
+        { label: 'Parking', to: EN.parking },
+        { label: 'Tides', to: EN.tides }
+      ],
+      all: { label: 'More about Saint-Malo', to: EN.saintMalo }
+    },
+    coast: {
+      title: 'The Emerald Coast and nearby',
+      places: [
+        { label: 'Cancale', to: EN.cancale },
+        { label: 'Dinard', to: EN.dinard, crop: 'object-left' },
+        { label: 'Cap Fréhel', to: EN.capFrehel },
+        { label: 'Mont-Saint-Michel', to: EN.montSaintMichel },
+        { label: 'Dinan', to: EN.dinan }
+      ],
+      all: { label: 'Discover the Emerald Coast', to: EN.emeraldCoast }
+    },
+    more: [
+      { label: 'When I lived in Montreal', to: EN.quebec },
+      { label: 'Further afield', to: EN.world }
+    ]
+  },
   around: [
     { label: 'Dinard', to: EN.dinard },
     { label: 'Cancale', to: EN.cancale },

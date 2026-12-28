@@ -16,8 +16,8 @@ const lang = Astro.currentLocale as string
 const t = useTranslations(lang as 'fr')
 const site = await getLinkedSite(lang)
 const price = site.ebook ? await getEbookPrice() : null
-const around = site.around.map((place) => ({ ...place, photo: place.post && featuredPhoto(place.post) }))
-const firstAfterNav = 2 + site.nav.length
+const { town, coast, more } = site.menu
+const places = coast.places.map((place) => ({ ...place, photo: place.post && featuredPhoto(place.post) }))
 ---
 
 <dialog id="cv-menu" tabindex="-1" class="cv-dialog cv-dialog-sheet" aria-label={t('nav.main')}>
@@ -51,57 +51,65 @@ const firstAfterNav = 2 + site.nav.length
       <Icon name="search" size={20} class="text-body" />
       {t('search.placeholder')}
     </button>
-    <nav>
-      <ul class="flex flex-col gap-3">
-        {
-          site.nav.map((link, index) => (
-            <li data-stagger style={`--i:${index + 2}`}>
-              <a href={link.href} class="block font-display text-[28px] leading-tight font-extrabold tracking-tight">
-                {link.label}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
+    <nav class="flex flex-col gap-8">
+      <section>
+        <h2 id="cv-menu-town" data-stagger style="--i:2" class="cv-menu-title">{town.title}</h2>
+        <ul aria-labelledby="cv-menu-town">
+          {
+            town.links.map((link, index) => (
+              <li data-stagger style={`--i:${index + 3}`}>
+                <a href={link.href} class="flex min-h-12 items-center font-display text-[28px] leading-tight font-extrabold tracking-tight">
+                  {link.label}
+                </a>
+              </li>
+            ))
+          }
+          <li data-stagger style="--i:7">
+            <a href={town.all.href} class="cv-menu-all">{town.all.label}<Icon name="arrow" size={20} class="shrink-0" /></a>
+          </li>
+        </ul>
+      </section>
+      <section data-stagger style="--i:8">
+        <h2 id="cv-menu-coast" class="cv-menu-title">{coast.title}</h2>
+        <ul aria-labelledby="cv-menu-coast" class="-mx-4 mt-1 flex snap-x scroll-pl-4 gap-2 overflow-x-auto px-4 [scrollbar-width:none]">
+          {
+            // A share of the width, so a card is always cut at the edge and shows that the row scrolls.
+            places.map((place) => (
+              <li class="w-[36%] shrink-0 snap-start">
+                <a href={place.href} class="relative block overflow-hidden rounded-md bg-sunken">
+                  {place.photo && <Photo photo={place.photo} budget="thumb" class={`aspect-[4/5] w-full object-cover ${place.crop ?? ''}`} />}
+                  <span class="absolute inset-0 bg-linear-to-t from-black/70 to-transparent to-60%"></span>
+                  <span class="absolute inset-x-2 bottom-2 text-sm leading-tight font-extrabold text-white">{place.label}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <a href={coast.all.href} class="cv-menu-all mt-1">{coast.all.label}<Icon name="arrow" size={20} class="shrink-0" /></a>
+      </section>
+      {
+        site.ebook && (
+          <a href={site.ebook.href} data-stagger style="--i:9" class="flex items-center justify-between gap-4 rounded-md bg-vanille p-4 font-extrabold text-ink">
+            <span>{t('nav.ebook')}</span>
+            {price && <span>{price}</span>}
+          </a>
+        )
+      }
+      <section data-stagger style="--i:10">
+        <h2 id="cv-menu-more" class="cv-menu-title">{t('nav.more')}</h2>
+        <ul aria-labelledby="cv-menu-more" class="divide-y divide-line">
+          {
+            more.map((link) => (
+              <li>
+                <a href={link.href} class="flex min-h-12 items-center justify-between gap-3 py-2 font-bold leading-snug">
+                  {link.label}
+                  <Icon name="arrow" size={20} class="shrink-0" />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
     </nav>
-    <div data-stagger style={`--i:${firstAfterNav}`}>
-      <p class="mb-2 text-sm font-bold text-muted">{t('home.around')}</p>
-      <ul class="-mx-4 flex snap-x scroll-pl-4 gap-2 overflow-x-auto px-4 [scrollbar-width:none]">
-        {
-          around.map((place) => (
-            <li class="w-[118px] shrink-0 snap-start">
-              <a href={place.href} class="relative block overflow-hidden rounded-md bg-sunken">
-                {place.photo && <Photo photo={place.photo} budget="thumb" class="aspect-[4/5] w-full object-cover" />}
-                <span class="absolute inset-0 bg-linear-to-t from-black/70 to-transparent to-60%"></span>
-                <span class="absolute inset-x-2 bottom-2 text-sm leading-tight font-extrabold text-white">{place.label}</span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-    {
-      site.ebook && (
-        <a href={site.ebook.href} data-stagger style={`--i:${firstAfterNav + 1}`} class="flex items-center justify-between gap-4 rounded-md bg-vanille p-4 font-extrabold text-ink">
-          <span>{t('nav.ebook')}</span>
-          {price && <span>{price}</span>}
-        </a>
-      )
-    }
-    <div data-stagger style={`--i:${firstAfterNav + 2}`}>
-      <p class="mb-1 text-sm font-bold text-muted">{t('nav.more')}</p>
-      <ul class="divide-y divide-line">
-        {
-          site.more.map((link) => (
-            <li>
-              <a href={link.href} class="flex min-h-12 items-center justify-between gap-3 py-2 font-bold leading-snug">
-                {link.label}
-                <Icon name="arrow" size={20} class="shrink-0" />
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
   </div>
 </dialog>

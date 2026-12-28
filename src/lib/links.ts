@@ -54,11 +54,12 @@ export function linkSite(site: Site, library: Library, other?: Library): { site:
   }
   const postOf = (to: LinkTo) => (typeof to !== 'string' && to.type === 'post' && library.postsById.get(to.id)) || null
 
-  const links = (place: string, items: NavLink[]) =>
-    items.map(({ to, ...item }) => ({ ...item, href: hrefOf(`${place} "${item.label}"`, to) }))
+  const link = (place: string, { to, ...item }: NavLink) => ({ ...item, href: hrefOf(`${place} "${item.label}"`, to) })
+  const links = (place: string, items: NavLink[]) => items.map((item) => link(place, item))
   const places = <T extends PlaceLink>(place: string, items: T[]) =>
     items.map((item) => ({ ...item, href: hrefOf(`${place} "${item.label}"`, item.to), post: postOf(item.to) }))
 
+  const { town, coast } = site.menu
   const linked: LinkedSite = {
     ...site,
     nav: links('Navigation', site.nav),
@@ -70,7 +71,12 @@ export function linkSite(site: Site, library: Library, other?: Library): { site:
       places: places(`Home block "${site.coast.title}", card`, site.coast.places)
     },
     nearby: places('Home, around Saint-Malo, card', site.nearby),
-    around: places('Menu, around Saint-Malo, card', site.around),
+    menu: {
+      town: { ...town, links: links('Menu', town.links), all: link('Menu', town.all) },
+      coast: { ...coast, places: places('Menu, card', coast.places), all: link('Menu', coast.all) },
+      more: links('Menu', site.menu.more)
+    },
+    around: places('Trial home, card', site.around),
     more: links('Secondary link', site.more),
     footer: site.footer.map((column) => ({ ...column, links: links(`Footer "${column.title}", link`, column.links) })),
     legal: links('Footer link', site.legal),
