@@ -29,11 +29,12 @@ const { href, label, photo, icon, large, priority, crop, budget = large ? 'featu
       photo={photo}
       budget={budget}
       priority={priority}
+      transition="card"
       class={`absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 ${crop ?? ''}`}
     />
   )}
-  <span class="absolute inset-0 bg-linear-to-t from-black/70 to-transparent to-60%"></span>
-  <span class:list={['absolute inset-x-3 bottom-3 flex items-center gap-2 text-white', icon && 'lg:inset-x-4 lg:bottom-4']}>
+  <span data-transition-shade class="absolute inset-0 bg-linear-to-t from-black/70 to-transparent to-60%"></span>
+  <span data-transition-label class:list={['absolute inset-x-3 bottom-3 flex items-center gap-2 text-white', icon && 'lg:inset-x-4 lg:bottom-4']}>
     {icon && (
       <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-vanille text-ink">
         <Icon name={icon} size={19} />

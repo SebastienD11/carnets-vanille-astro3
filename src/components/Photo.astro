@@ -42,6 +42,6 @@ const height = Math.round((photo.height / photo.width) * width)
   decoding={priority ? 'sync' : 'async'}
   fetchpriority={priority ? 'high' : undefined}
   class={className}
+  id={transition === 'hero' ? 'cv-hero' : undefined}
   data-transition-card={transition === 'card' || undefined}
-  data-transition-hero={transition === 'hero' || undefined}
 />

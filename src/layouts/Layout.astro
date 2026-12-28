@@ -26,11 +26,13 @@ type Props = {
   /** Product pages stay free of the Stay22 affiliate script, as they were. */
   affiliate?: boolean
   hasToc?: boolean
+  /** An article with a main photo, which its card can grow into. */
+  heroPhoto?: boolean
   /** The page opens on a full-width hero that the header sits on. */
   headerOverlay?: 'vanille' | 'photo'
 }
 
-const { seo, bare, affiliate = true, hasToc, headerOverlay } = Astro.props
+const { seo, bare, affiliate = true, hasToc, heroPhoto, headerOverlay } = Astro.props
 const lang = Astro.currentLocale as string
 const designSettings = FEATURES.designSettings && import.meta.env.CUSTOM_ENV !== 'production' && !bare
 ---
@@ -134,7 +136,7 @@ const designSettings = FEATURES.designSettings && import.meta.env.CUSTOM_ENV !==
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    {FEATURES.pageTransitions && !bare && <PageTransitions />}
+    {FEATURES.pageTransitions && !bare && <PageTransitions hero={heroPhoto} />}
     <slot name="head" />
     <script async src="https://plausible.sebastiendelrue.me/js/pa-oQTW0GojrZBbaEX-IMzS0.js"></script>
     <script is:inline>

@@ -4,7 +4,7 @@
 import { decode } from 'html-entities'
 import { useTranslations } from '../i18n/ui'
 import Layout from '../layouts/Layout.astro'
-import { buildSeo, homeAlternates } from '../lib/content'
+import { buildSeo, featuredPhoto, homeAlternates } from '../lib/content'
 import {
   getContentPaths,
   getHomePaths,
@@ -74,6 +74,7 @@ const tagList = type === 'post_tag' ? await getPostsByTag(lang, node!.id, page) 
   bare={template === 'linktree'}
   affiliate={!isProduct}
   hasToc={type === 'post'}
+  heroPhoto={type === 'post' && !!featuredPhoto(node as PostNode)}
   headerOverlay={kind === 'home' && page === 1 ? 'vanille' : undefined}
 >
   {kind === 'home' && page === 1 && <Home list={home!} />}

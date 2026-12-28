@@ -1,15 +1,40 @@
 ---
-// Trial: a soft fade between pages, done by the browser itself. Links still load full pages, so
-// analytics, forms and Stripe are not affected. Browsers without support ignore all of this.
-// To remove it: delete this file, its line in Layout.astro, FEATURES.pageTransitions and the
+// A soft fade between pages, done by the browser itself: the photo of the clicked card grows into the
+// main photo of the article, and back. Links still load full pages, so analytics, forms and Stripe are
+// not affected. Browsers without support ignore all of this.
+// To remove it: delete this file, its lines in Layout.astro, FEATURES.pageTransitions and the
 // data-transition-* attributes.
+type Props = {
+  /** The page opens on an article's main photo. */
+  hero?: boolean
+}
+
+const { hero } = Astro.props
 ---
 
+{/* The first render waits until the main photo's place is known, so the card always has a target. */}
+{hero && <link rel="expect" href="#cv-hero" blocking="render" />}
 <style is:inline>
   @media (prefers-reduced-motion: no-preference) {
     @view-transition {
       navigation: auto;
     }
+  }
+
+  @property --cv-radius {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0px;
+  }
+
+  /* The pressed card answers at once, while the next page is on its way: its words step back. */
+  [data-leaving] :is([data-transition-label], [data-transition-shade], [data-transition-text]) {
+    opacity: 0;
+    transition: opacity 100ms linear;
+  }
+
+  [data-leaving] [data-transition-text] {
+    opacity: 0.4;
   }
 
   ::view-transition {
@@ -22,10 +47,19 @@
     animation-duration: 200ms;
   }
 
-  /* The card's photo and the article's photo have different shapes: both fill the moving frame. */
+  /* The card and the article crop the same photo differently. The moving frame shows the whole photo as
+     its background, cropped to the frame at every moment, so nothing stretches or jumps. The card's own
+     picture leaves early and the article's arrives late: whether that one has loaded does not matter. */
   ::view-transition-group(cv-photo) {
     overflow: clip;
-    border-radius: 16px;
+    border-radius: var(--cv-radius);
+    animation-duration: 420ms;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  ::view-transition-image-pair(cv-photo) {
+    background: var(--cv-photo, none) var(--cv-to, 50% 50%) / cover no-repeat;
+    animation: cv-frame 420ms cubic-bezier(0.4, 0, 0.2, 1) both;
   }
 
   ::view-transition-old(cv-photo),
@@ -33,21 +67,66 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+    mix-blend-mode: normal;
+  }
+
+  ::view-transition-old(cv-photo) {
+    animation: cv-out 120ms linear both;
+  }
+
+  ::view-transition-new(cv-photo) {
+    animation: cv-in 160ms 260ms linear both;
+  }
+
+  /* The label over a card's photo stays where it is and fades, before the photo has gone far. */
+  ::view-transition-group(cv-shade) {
+    overflow: clip;
+    border-radius: 12px;
+  }
+
+  ::view-transition-old(cv-shade),
+  ::view-transition-old(cv-label) {
+    animation: cv-out 120ms linear both;
+  }
+
+  ::view-transition-new(cv-shade),
+  ::view-transition-new(cv-label) {
+    animation: cv-in 140ms 280ms linear both;
+  }
+
+  @keyframes cv-frame {
+    from {
+      background-position: var(--cv-from, 50% 50%);
+      transform: scale(var(--cv-zoom, 1));
+    }
+  }
+
+  @keyframes cv-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes cv-in {
+    from {
+      opacity: 0;
+    }
   }
 </style>
 <script is:inline>
-  // Names the parts that move on their own: the header, which stays put while the page fades under it,
-  // and the photo of the clicked card, which grows into the main photo of the article, and back.
-  // Names are set only during a page change. A permanent one would remove the scrolled header's blur.
+  // Names the parts that move on their own: the photo and the label over it, only during a page change.
+  // The header is left out on purpose: Safari would not draw the new page's one until the end.
   ;(function () {
     if (!('onpagereveal' in window) || !('onpageswap' in window)) return
+    var KEY = 'cv-photo'
+    var root = document.documentElement
     var clicked = null
     var path = function (url) {
       return url ? new URL(url, location.href).pathname.replace(/\/$/, '') : null
     }
     var visible = function (element) {
       var box = element.getBoundingClientRect()
-      return box.width > 0 && box.bottom > 0 && box.top < innerHeight
+      return box.width > 0 && box.bottom > 0 && box.top < innerHeight && box.right > 0 && box.left < innerWidth
     }
     // The card may appear several times on a page. A name must be unique, so only one is used.
     var cardFor = function (url) {
@@ -56,44 +135,177 @@
       })
       return cards.indexOf(clicked) > -1 ? clicked : cards[0]
     }
-    var name = function (element, value, transition) {
+    var hero = function () {
+      var photo = document.getElementById('cv-hero')
+      return photo && visible(photo) ? photo : null
+    }
+    // Styles for the length of the page change only.
+    var style = function (element, styles, transition) {
       if (!element) return
-      element.style.viewTransitionName = value
+      for (var key in styles) element.style.setProperty(key, styles[key])
       var clear = function () {
-        element.style.viewTransitionName = ''
+        for (var key in styles) element.style.removeProperty(key)
       }
       transition.finished.then(clear, clear)
     }
-    var nameHeader = function (transition) {
-      // An open panel covers the header, which must not be lifted above it.
-      if (!document.querySelector('dialog[open]')) name(document.querySelector('.cv-header'), 'cv-header', transition)
+    var namePhoto = function (photo, transition) {
+      // The zoom of a hovered card would push the photo out of its frame. The frame animates it instead.
+      style(photo, { 'view-transition-name': 'cv-photo', scale: 'none', transition: 'none' }, transition)
+      var link = photo.closest('a')
+      if (!link) return
+      style(link.querySelector('[data-transition-shade]'), { 'view-transition-name': 'cv-shade' }, transition)
+      style(link.querySelector('[data-transition-label]'), { 'view-transition-name': 'cv-label' }, transition)
     }
-    var hero = function () {
-      var photo = document.querySelector('[data-transition-hero]')
-      return photo && visible(photo) ? photo : null
+    // What the frame needs to look exactly like this photo.
+    var describe = function (photo) {
+      var own = getComputedStyle(photo)
+      var link = photo.closest('a')
+      var clip = link && getComputedStyle(link)
+      return {
+        src: photo.currentSrc || photo.src,
+        position: own.objectPosition,
+        radius: clip && clip.overflowX !== 'visible' ? clip.borderTopLeftRadius : own.borderTopLeftRadius,
+        zoom: parseFloat(own.scale) || 1
+      }
     }
 
-    addEventListener('click', function (event) {
+    // The pressed card answers before the click is over. Safari stops drawing a page as soon as a click
+    // starts loading the next one, so an answer to the click itself would never be seen.
+    var release
+    var stay = function () {
+      clearTimeout(release)
+      document.querySelectorAll('[data-leaving]').forEach(function (link) {
+        link.removeAttribute('data-leaving')
+      })
+    }
+    var press = function (link) {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      stay()
+      link.setAttribute('data-leaving', '')
+    }
+    var cardLink = function (event) {
       var link = event.target.closest && event.target.closest('a[href]')
-      clicked = link && link.querySelector('[data-transition-card]')
+      var newTab = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button
+      return link && !newTab && link.querySelector('[data-transition-card]') ? link : null
+    }
+
+    addEventListener('pointerdown', function (event) {
+      var link = cardLink(event)
+      if (!link) return
+      // A finger may be starting to scroll: wait a moment, and forget it if it does.
+      if (event.pointerType === 'mouse') press(link)
+      else {
+        clearTimeout(release)
+        release = setTimeout(press, 60, link)
+      }
     })
+    addEventListener('pointercancel', stay)
+    // Safari ends a press without a word when the card starts to be dragged.
+    addEventListener('dragstart', stay)
+    addEventListener('pointerup', function () {
+      clearTimeout(release)
+      // Let go outside the card: no click follows.
+      release = setTimeout(stay, 50)
+    })
+    addEventListener('click', function (event) {
+      var link = cardLink(event)
+      clicked = link && link.querySelector('[data-transition-card]')
+      if (!link || event.defaultPrevented) return
+      press(link)
+      // The reader may stop the page from loading.
+      release = setTimeout(stay, 5000)
+    })
+    addEventListener('pageshow', stay)
     addEventListener('pageswap', function (event) {
+      try {
+        sessionStorage.removeItem(KEY)
+      } catch (e) {}
       if (!event.viewTransition || !event.activation) return
-      nameHeader(event.viewTransition)
-      var back = event.activation.navigationType === 'traverse'
       var to = event.activation.entry.url
-      var isTarget = clicked && path(clicked.closest('a').href) === path(to)
-      name(back ? cardFor(to) || hero() : isTarget && clicked, 'cv-photo', event.viewTransition)
+      var photo
+      if (event.activation.navigationType === 'traverse') photo = cardFor(to) || hero()
+      else if (clicked && path(clicked.closest('a').href) === path(to) && visible(clicked)) photo = clicked
+      if (!photo) return
+      var from = describe(photo)
+      from.to = path(to)
+      try {
+        sessionStorage.setItem(KEY, JSON.stringify(from))
+      } catch (e) {
+        return
+      }
+      namePhoto(photo, event.viewTransition)
     })
     addEventListener('pagereveal', function (event) {
-      if (!event.viewTransition) return
-      nameHeader(event.viewTransition)
+      var from = null
+      try {
+        from = JSON.parse(sessionStorage.getItem(KEY))
+        sessionStorage.removeItem(KEY)
+      } catch (e) {}
+      var transition = event.viewTransition
+      if (!transition) return
       var activation = window.navigation && navigation.activation
-      if (!activation || !activation.from) return
-      var card = activation.navigationType === 'traverse' ? cardFor(activation.from.url) : null
-      var photo = card || hero()
-      // Growing into a photo that has not loaded yet would show an empty frame. Fade instead.
-      if (photo && (photo.tagName !== 'IMG' || photo.complete)) name(photo, 'cv-photo', event.viewTransition)
+      if (!from || from.to !== path(location.href) || !activation || !activation.from) return
+      var photo = (activation.navigationType === 'traverse' && cardFor(activation.from.url)) || hero()
+      if (!photo) return
+      var to = describe(photo)
+      var image = 'url("' + from.src.replace(/["\\\n]/g, encodeURIComponent) + '")'
+      namePhoto(photo, transition)
+      style(
+        root,
+        { '--cv-photo': image, '--cv-from': from.position, '--cv-to': to.position, '--cv-zoom': from.zoom, '--cv-radius': to.radius },
+        transition
+      )
+      transition.ready.then(
+        function () {
+          root.animate([{ '--cv-radius': from.radius }, { '--cv-radius': to.radius }], { duration: 420, easing: 'ease-in-out' })
+        },
+        function () {}
+      )
+      // Until the large photo has loaded, its place shows the card's, which the browser already has.
+      if (photo.complete) return
+      photo.style.background = image + ' ' + to.position + ' / cover no-repeat'
+      photo.addEventListener(
+        'load',
+        function () {
+          photo.style.background = ''
+        },
+        { once: true }
+      )
     })
+  })()
+
+  // Asks for the next page a little before the click: when the pointer rests on a link, when it gets the
+  // keyboard focus, or when a finger touches it. Only the page itself is fetched. Nothing in it runs, so no
+  // visit is counted. One link at a time, this site only, and never when the reader saves data.
+  ;(function () {
+    if (!window.HTMLScriptElement || !HTMLScriptElement.supports || !HTMLScriptElement.supports('speculationrules')) return
+    var connection = navigator.connection
+    if ((connection && connection.saveData) || matchMedia('(prefers-reduced-data: reduce)').matches) return
+    var asked = {}
+    var timer
+    var prepare = function (event, delay) {
+      var link = event.target.closest && event.target.closest('a[href]')
+      if (!link || link.origin !== location.origin || link.target || link.search || link.hasAttribute('download')) return
+      var url = link.origin + link.pathname
+      if (asked[url] || link.pathname === location.pathname || /^\/(api|preview)\/|\.\w+$/.test(link.pathname)) return
+      clearTimeout(timer)
+      timer = setTimeout(function () {
+        asked[url] = true
+        var rules = document.createElement('script')
+        rules.type = 'speculationrules'
+        rules.textContent = JSON.stringify({ prefetch: [{ urls: [url], eagerness: 'immediate' }] })
+        document.head.appendChild(rules)
+      }, delay)
+    }
+    addEventListener('mouseover', function (event) {
+      clearTimeout(timer)
+      prepare(event, 50)
+    }, { passive: true })
+    addEventListener('focusin', function (event) {
+      prepare(event, 50)
+    })
+    addEventListener('touchstart', function (event) {
+      prepare(event, 0)
+    }, { passive: true })
   })()
 </script>

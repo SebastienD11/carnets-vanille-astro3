@@ -77,9 +77,9 @@ const places = coast.places.map((place) => ({ ...place, photo: place.post && fea
             places.map((place) => (
               <li class="w-[36%] shrink-0 snap-start">
                 <a href={place.href} class="relative block overflow-hidden rounded-md bg-sunken">
-                  {place.photo && <Photo photo={place.photo} budget="thumb" class={`aspect-[4/5] w-full object-cover ${place.crop ?? ''}`} />}
-                  <span class="absolute inset-0 bg-linear-to-t from-black/70 to-transparent to-60%"></span>
-                  <span class="absolute inset-x-2 bottom-2 text-sm leading-tight font-extrabold text-white">{place.label}</span>
+                  {place.photo && <Photo photo={place.photo} budget="thumb" transition="card" class={`aspect-[4/5] w-full object-cover ${place.crop ?? ''}`} />}
+                  <span data-transition-shade class="absolute inset-0 bg-linear-to-t from-black/70 to-transparent to-60%"></span>
+                  <span data-transition-label class="absolute inset-x-2 bottom-2 text-sm leading-tight font-extrabold text-white">{place.label}</span>
                 </a>
               </li>
             ))

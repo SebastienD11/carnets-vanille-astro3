@@ -25,7 +25,7 @@ const title = decode(post.title.rendered)
       ) : (
         <div class="h-20 w-20 shrink-0 rounded-md bg-vanille" />
       )}
-      <Heading class="text-[17px] leading-tight group-hover:underline"><PlaceText text={title} /></Heading>
+      <Heading data-transition-text class="text-[17px] leading-tight group-hover:underline"><PlaceText text={title} /></Heading>
     </a>
   ) : (
     <a href={href} class="group flex flex-col gap-3">
@@ -40,7 +40,7 @@ const title = decode(post.title.rendered)
       ) : (
         <div class="aspect-[3/2] w-full rounded-lg bg-vanille" />
       )}
-      <div class="flex flex-col gap-1">
+      <div data-transition-text class="flex flex-col gap-1">
         <Heading class="text-xl leading-tight group-hover:underline lg:text-[22px]"><PlaceText text={title} /></Heading>
         <p class="text-sm text-muted">{t('card.date.modified')} {formatMonth(post.modified, lang)}</p>
       </div>
