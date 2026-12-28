@@ -2,15 +2,16 @@
 // A short vanilla intro, then the guide itself as a grid of real photos.
 import { Image } from 'astro:assets'
 import { getRelativeLocaleUrl } from 'astro:i18n'
+import { decode } from 'html-entities'
 import Icon from '../components/Icon.astro'
 import Pagination from '../components/Pagination.astro'
-import Photo from '../components/Photo.astro'
+import PhotoTile from '../components/PhotoTile.astro'
 import PostGrid from '../components/PostGrid.astro'
 import { useTranslations } from '../i18n/ui'
 import mockup from '../images/banner-ebook-image.png'
 import portrait from '../images/sarah.webp'
 import { featuredPhoto } from '../lib/content'
-import { AUTHOR_PHOTO_ALT, getSite, homeSocials } from '../lib/site'
+import { AUTHOR_PHOTO_ALT, getSite, homeSocials, type AroundLink } from '../lib/site'
 import { getEbookPrice, getPostsBySlugs, type PostList } from '../lib/wordpress'
 
 type Props = { list: PostList }
@@ -25,11 +26,22 @@ const tiles = site.tiles.map((tile) => {
   const post = tilePosts.find((candidate) => candidate.slug === slugOf(tile.href))
   return { ...tile, photo: post ? featuredPhoto(post) : null }
 })
-const aroundPosts = await getPostsBySlugs(site.around.map((place) => place.slug), lang)
-const around = site.around.flatMap((place) => {
-  const post = aroundPosts.find((candidate) => candidate.slug === place.slug)
-  return post ? { ...place, photo: featuredPhoto(post) } : []
-})
+const postUrl = (slug: string) => getRelativeLocaleUrl(lang, `/${slug}`)
+const withPhotos = async (places: AroundLink[]) => {
+  const posts = await getPostsBySlugs(places.map((place) => place.slug), lang)
+  return places.flatMap((place) => {
+    const post = posts.find((candidate) => candidate.slug === place.slug)
+    return post ? { ...place, photo: featuredPhoto(post) } : []
+  })
+}
+const [coastPost] = await getPostsBySlugs([site.coast.slug], lang)
+const coastPlaces = await withPhotos(site.coast.places)
+const nearby = await withPhotos(site.nearby)
+// Beside the big photo on desktop: the last two places share the bottom row, the others the top one.
+const coastSpanOf = (index: number) => {
+  if (index >= coastPlaces.length - 2) return 'lg:col-span-3'
+  return coastPlaces.length === 5 ? 'lg:col-span-2' : 'lg:col-span-6'
+}
 const price = site.ebook ? await getEbookPrice() : null
 // The first tile fills the left block. The last one shares the bottom row with the ebook,
 // and takes the whole row in English, which has no ebook.
@@ -79,25 +91,7 @@ const spanOf = (index: number) => {
         {
           tiles.map((tile, index) => (
             <li class:list={[spanOf(index)]}>
-              <a href={tile.href} class="group relative block h-full overflow-hidden rounded-lg bg-ink">
-                {tile.photo && (
-                  <Photo
-                    photo={tile.photo}
-                    budget={index === 0 ? 'feature' : 'card'}
-                    priority={index === 0}
-                    class="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                  />
-                )}
-                <span class="absolute inset-0 bg-linear-to-t from-black/70 to-transparent to-60%"></span>
-                <span class="absolute inset-x-3 bottom-3 flex items-center gap-2 text-white lg:inset-x-4 lg:bottom-4">
-                  <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-vanille text-ink">
-                    <Icon name={tile.icon} size={19} />
-                  </span>
-                  <span class:list={['font-display leading-tight font-extrabold tracking-tight', index === 0 ? 'text-2xl lg:text-4xl' : 'text-lg lg:text-xl']}>
-                    {tile.label}
-                  </span>
-                </span>
-              </a>
+              <PhotoTile href={tile.href} label={tile.label} photo={tile.photo} icon={tile.icon} large={index === 0} priority={index === 0} class="h-full" />
             </li>
           ))
         }
@@ -119,17 +113,43 @@ const spanOf = (index: number) => {
   </div>
 
   <div class="cv-container flex flex-col gap-12 py-10 lg:gap-20 lg:py-20">
+    <section class="flex flex-col gap-4 lg:gap-5">
+      <div class="flex flex-col gap-1.5">
+        <h2 class="cv-h2">{site.coast.title}</h2>
+        <p class="text-[17px] leading-normal lg:text-lg">{site.coast.intro}</p>
+      </div>
+      <div class="grid gap-2 lg:grid-cols-2 lg:gap-3">
+        {
+          coastPost && (
+            <PhotoTile
+              href={postUrl(coastPost.slug)}
+              label={decode(coastPost.title.rendered)}
+              photo={featuredPhoto(coastPost)}
+              icon="pin"
+              large
+              class="aspect-[16/11] sm:aspect-[16/9] lg:aspect-auto"
+            />
+          )
+        }
+        <ul class="-mx-4 flex snap-x scroll-pl-4 gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:grid md:auto-cols-fr md:grid-flow-col md:overflow-visible md:px-0 lg:auto-cols-auto lg:grid-flow-row lg:grid-cols-6 lg:grid-rows-[230px_230px] lg:gap-3">
+          {
+            coastPlaces.map((place, index) => (
+              <li class:list={['w-[150px] shrink-0 snap-start md:w-auto', coastSpanOf(index)]}>
+                <PhotoTile href={postUrl(place.slug)} label={place.label} photo={place.photo} crop={place.crop} class="aspect-[4/5] lg:aspect-auto lg:h-full" />
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
     <section class="flex flex-col gap-4">
       <h2 class="cv-h2">{t('home.around')}</h2>
-      <ul class="-mx-4 flex snap-x scroll-pl-4 gap-2 overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:grid lg:auto-cols-fr lg:grid-flow-col lg:gap-3 lg:overflow-visible lg:px-0">
+      <ul class="-mx-4 flex snap-x scroll-pl-4 gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:grid md:auto-cols-fr md:grid-flow-col md:overflow-visible md:px-0 lg:gap-3">
         {
-          around.map((place) => (
-            <li class="w-[150px] shrink-0 snap-start lg:w-auto">
-              <a href={getRelativeLocaleUrl(lang, `/${place.slug}`)} class="group relative block overflow-hidden rounded-lg bg-sunken">
-                {place.photo && <Photo photo={place.photo} budget="card" class="aspect-[4/5] w-full object-cover transition-transform duration-300 group-hover:scale-105" />}
-                <span class="absolute inset-0 bg-linear-to-t from-black/70 to-transparent to-60%"></span>
-                <span class="absolute inset-x-3 bottom-3 font-display leading-tight font-extrabold tracking-tight text-white lg:text-lg">{place.label}</span>
-              </a>
+          nearby.map((place) => (
+            <li class="w-[150px] shrink-0 snap-start md:w-auto">
+              <PhotoTile href={postUrl(place.slug)} label={place.label} photo={place.photo} class="aspect-[4/5] lg:aspect-[4/3]" />
             </li>
           ))
         }

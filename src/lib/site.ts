@@ -21,7 +21,8 @@ const HERO_QUEBEC =
   'https://content.carnetsvanille.com/wp-content/uploads/2025/02/patinoire-parc-molson-montreal.jpg'
 
 export type NavLink = { label: string; href: string }
-export type AroundLink = { label: string; slug: string }
+/** `crop` moves the photo inside its card, when the subject is not in the middle. */
+export type AroundLink = { label: string; slug: string; crop?: string }
 
 type TileIcon = 'compass' | 'utensils' | 'bed' | 'parking' | 'waves' | 'calendar' | 'castle' | 'pin'
 
@@ -31,6 +32,11 @@ type Site = {
   nav: NavLink[]
   /** Photo tiles at the top of the home page. Each photo comes from the post it links to. */
   tiles: (NavLink & { icon: TileIcon })[]
+  /** Côte d'Émeraude block on the home page: the article on the whole coast, then 3 or 5 places. */
+  coast: { title: string; intro: string; slug: string; places: AroundLink[] }
+  /** "Autour de Saint-Malo" on the home page, without the places already in `coast`. */
+  nearby: AroundLink[]
+  /** "Autour de Saint-Malo" in the mobile menu. */
   around: AroundLink[]
   /** Secondary links on the home page and in the mobile menu. */
   more: NavLink[]
@@ -83,6 +89,24 @@ const fr: Site = {
     { label: 'Où se garer', href: '/se-garer-saint-malo/', icon: 'parking' },
     { label: 'Les marées', href: '/grandes-marees-saint-malo/', icon: 'waves' },
     { label: 'Les événements', href: '/evenements-saint-malo/', icon: 'calendar' }
+  ],
+  coast: {
+    title: "La Côte d'Émeraude",
+    intro: 'De Cancale au Cap Fréhel, le vert de la mer me charme à chaque fois.',
+    slug: 'cote-demeraude',
+    places: [
+      { label: 'Cancale', slug: 'visiter-cancale' },
+      { label: 'Dinard', slug: 'visiter-dinard', crop: 'object-left' },
+      { label: 'Cap Fréhel', slug: 'cap-frehel' },
+      { label: 'Pointe du Grouin', slug: 'pointe-du-grouin-cancale' },
+      { label: 'Le GR34 à pied', slug: 'gr34-cote-demeraude' }
+    ]
+  },
+  nearby: [
+    { label: 'Dinan', slug: 'visiter-dinan' },
+    { label: 'Mont-Saint-Michel', slug: 'visite-mont-saint-michel-conseils' },
+    { label: 'Saint-Suliac', slug: 'visiter-saint-suliac' },
+    { label: 'Dol-de-Bretagne', slug: 'dol-de-bretagne' }
   ],
   around: [
     { label: 'Dinard', slug: 'visiter-dinard' },
@@ -171,6 +195,21 @@ const en: Site = {
     { label: 'Tides', href: '/en/saint-malo-tides/', icon: 'waves' },
     { label: 'The forts', href: '/en/saint-malo-forts/', icon: 'castle' },
     { label: 'Emerald Coast', href: '/en/emerald-coast-brittany-france/', icon: 'pin' }
+  ],
+  coast: {
+    title: 'The Emerald Coast',
+    intro: 'From Cancale to Cap Fréhel, the green of the sea charms me every time.',
+    slug: 'emerald-coast-brittany-france',
+    places: [
+      { label: 'Cancale', slug: 'visit-cancale-france' },
+      { label: 'Dinard', slug: 'visit-dinard-france', crop: 'object-left' },
+      { label: 'Cap Fréhel', slug: 'cap-frehel-france' }
+    ]
+  },
+  nearby: [
+    { label: 'Dinan', slug: 'visit-dinan-brittany' },
+    { label: 'Mont-Saint-Michel', slug: 'things-to-do-mont-saint-michel' },
+    { label: 'Dol-de-Bretagne', slug: 'visit-dol-de-bretagne' }
   ],
   around: [
     { label: 'Dinard', slug: 'visit-dinard-france' },
