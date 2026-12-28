@@ -15,6 +15,12 @@ const { hero } = Astro.props
 {/* The first render waits until the main photo's place is known, so the card always has a target. */}
 {hero && <link rel="expect" href="#cv-hero" blocking="render" />}
 <style is:inline>
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+      navigation: auto;
+    }
+  }
+
   @property --cv-radius {
     syntax: '<length>';
     inherits: true;
@@ -112,28 +118,6 @@ const { hero } = Astro.props
   // The header is left out on purpose: Safari would not draw the new page's one until the end.
   ;(function () {
     if (!('onpagereveal' in window) || !('onpageswap' in window)) return
-    // A trackpad or edge swipe goes back with the browser's own animation, and ours on top of it can leave a
-    // blank page: Chromium stops drawing until its transition ends, for up to 4 seconds. It does not tell the
-    // page a swipe from the back button, so there our transition is for clicks on links only. Safari skips it
-    // during a swipe by itself, so its back button keeps it (a WebKit with the Navigation API is recent enough).
-    var swipeSafe = 'GestureEvent' in window && 'navigation' in window
-    var rule = document.createElement('style')
-    rule.textContent = '@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }'
-    var allow = function (on) {
-      if (swipeSafe) on = true
-      if (on === rule.isConnected) return
-      if (on) document.head.appendChild(rule)
-      else rule.remove()
-      // Applied now: a click starts loading the next page at once.
-      getComputedStyle(document.documentElement).opacity
-    }
-    // On while this page arrives, off as soon as its transition starts.
-    document.head.appendChild(rule)
-    var allowForLink = function (event) {
-      var link = event.target.closest && event.target.closest('a[href]')
-      allow(!!link && link.origin === location.origin && !link.target)
-    }
-
     var KEY = 'cv-photo'
     var root = document.documentElement
     var clicked = null
@@ -155,24 +139,13 @@ const { hero } = Astro.props
       var photo = document.getElementById('cv-hero')
       return photo && visible(photo) ? photo : null
     }
-    // Styles for the length of the page change only. A page kept for the back button may be put away before
-    // its transition ends, so what is left is also cleared when the page is shown again.
-    var leftovers = []
-    var tidy = function () {
-      leftovers.slice().forEach(function (clear) {
-        clear()
-      })
-    }
+    // Styles for the length of the page change only.
     var style = function (element, styles, transition) {
       if (!element) return
       for (var key in styles) element.style.setProperty(key, styles[key])
       var clear = function () {
-        var index = leftovers.indexOf(clear)
-        if (index < 0) return
-        leftovers.splice(index, 1)
         for (var key in styles) element.style.removeProperty(key)
       }
-      leftovers.push(clear)
       transition.finished.then(clear, clear)
     }
     var namePhoto = function (photo, transition) {
@@ -217,7 +190,6 @@ const { hero } = Astro.props
     }
 
     addEventListener('pointerdown', function (event) {
-      allowForLink(event)
       var link = cardLink(event)
       if (!link) return
       // A finger may be starting to scroll: wait a moment, and forget it if it does.
@@ -227,10 +199,7 @@ const { hero } = Astro.props
         release = setTimeout(press, 60, link)
       }
     })
-    addEventListener('pointercancel', function () {
-      stay()
-      allow(false)
-    })
+    addEventListener('pointercancel', stay)
     // Safari ends a press without a word when the card starts to be dragged.
     addEventListener('dragstart', stay)
     addEventListener('pointerup', function () {
@@ -239,7 +208,6 @@ const { hero } = Astro.props
       release = setTimeout(stay, 50)
     })
     addEventListener('click', function (event) {
-      allowForLink(event)
       var link = cardLink(event)
       clicked = link && link.querySelector('[data-transition-card]')
       if (!link || event.defaultPrevented) return
@@ -247,23 +215,12 @@ const { hero } = Astro.props
       // The reader may stop the page from loading.
       release = setTimeout(stay, 5000)
     })
-    var arriving = false
-    addEventListener('pageshow', function (event) {
-      stay()
-      if (!event.persisted || arriving) return
-      allow(false)
-      tidy()
-    })
+    addEventListener('pageshow', stay)
     addEventListener('pageswap', function (event) {
       try {
         sessionStorage.removeItem(KEY)
       } catch (e) {}
       if (!event.viewTransition || !event.activation) return
-      // A link was pressed but not followed, and then came a swipe.
-      if (!swipeSafe && event.activation.navigationType === 'traverse') {
-        event.viewTransition.ready.catch(function () {})
-        return event.viewTransition.skipTransition()
-      }
       var to = event.activation.entry.url
       var photo
       if (event.activation.navigationType === 'traverse') photo = cardFor(to) || hero()
@@ -284,21 +241,8 @@ const { hero } = Astro.props
         from = JSON.parse(sessionStorage.getItem(KEY))
         sessionStorage.removeItem(KEY)
       } catch (e) {}
-      tidy()
       var transition = event.viewTransition
-      if (!transition) return allow(false)
-      arriving = true
-      var arrived = function () {
-        arriving = false
-      }
-      var started = function () {
-        allow(false)
-      }
-      transition.finished.then(arrived, arrived)
-      transition.ready.then(started, started)
-      if (!swipeSafe && window.navigation && navigation.activation && navigation.activation.navigationType === 'traverse') {
-        return transition.skipTransition()
-      }
+      if (!transition) return
       var activation = window.navigation && navigation.activation
       if (!from || from.to !== path(location.href) || !activation || !activation.from) return
       var photo = (activation.navigationType === 'traverse' && cardFor(activation.from.url)) || hero()
