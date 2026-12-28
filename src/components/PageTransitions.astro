@@ -2,6 +2,9 @@
 // A soft fade between pages, done by the browser itself: the photo of the clicked card grows into the
 // main photo of the article, and back. Links still load full pages, so analytics, forms and Stripe are
 // not affected. Browsers without support ignore all of this.
+// Transitions also run on back and forward. Known and accepted: in Cra (Chromium 159), a trackpad swipe
+// back shows a black screen for a few seconds. Chrome does not. If it ever does, commits 0cbe2c3 (no
+// transition on back and forward) and 86612bc (back button only, not swipes) hold the two workarounds.
 // To remove it: delete this file, its lines in Layout.astro, FEATURES.pageTransitions and the
 // data-transition-* attributes.
 type Props = {
