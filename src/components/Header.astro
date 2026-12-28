@@ -28,7 +28,7 @@ const currentPath = withSlash(Astro.url.pathname)
       <Logo class="cv-header-logo" overlay={overlay} />
     </a>
     <nav class="hidden lg:block" aria-label={t('nav.main')}>
-      <ul class="flex items-center gap-0.5 xl:gap-1">
+      <ul class="flex items-center min-[1152px]:gap-0.5 xl:gap-1">
         {
           site.nav.map((link) => (
             <li>
@@ -40,7 +40,7 @@ const currentPath = withSlash(Astro.url.pathname)
         }
       </ul>
     </nav>
-    <div class="flex items-center gap-1 lg:gap-2">
+    <div class="flex items-center gap-1 min-[1152px]:gap-2">
       <button
         type="button"
         data-dialog-open="cv-search"

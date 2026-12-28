@@ -337,9 +337,9 @@
 
   .cv-nav-link {
     display: block;
-    padding: 8px 12px;
+    padding: 8px var(--cv-nav-pad, 12px);
     border-radius: var(--radius-pill);
-    background: var(--line-yellow) no-repeat 12px calc(100% - 3px) / 0 6px;
+    background: var(--line-yellow) no-repeat var(--cv-nav-pad, 12px) calc(100% - 3px) / 0 6px;
     font-size: 0.9375rem;
     font-weight: 700;
     white-space: nowrap;
@@ -347,7 +347,7 @@
   }
 
   .cv-nav-link:hover {
-    background-size: calc(100% - 24px) 6px;
+    background-size: calc(100% - 2 * var(--cv-nav-pad, 12px)) 6px;
   }
 
   .cv-nav-link[aria-current='page'] {
@@ -403,6 +403,23 @@
 
     [data-scrolled] .cv-header-logo {
       width: 178px;
+    }
+  }
+
+  /* Small laptops and landscape tablets: the French links, languages and ebook button only fit with
+     tighter spacing. The text keeps its size. The range leaves room for a visible scrollbar. */
+  @media (min-width: 1024px) and (max-width: 1151px) {
+    .cv-header-bar {
+      --cv-nav-pad: 8px;
+      gap: 12px;
+    }
+
+    [data-scrolled] .cv-header-bar {
+      padding-inline: 20px;
+    }
+
+    .cv-header-logo {
+      width: 190px;
     }
   }
 
