@@ -69,10 +69,16 @@ const lang = Astro.currentLocale as string
           const dialog = document.getElementById(opener.dataset.dialogOpen ?? '') as HTMLDialogElement | null
           if (!dialog) return
           document.querySelectorAll<HTMLDialogElement>('dialog[open]').forEach((open) => open.close())
-          const origin = opener.getBoundingClientRect()
-          dialog.style.setProperty('--cv-ox', `${origin.left + origin.width / 2}px`)
+          const origin = (opener.querySelector('[data-dialog-origin]') ?? opener).getBoundingClientRect()
+          // From the right, the side every panel touches: on tablets they are narrower than the window.
+          const fromRight = document.documentElement.clientWidth - origin.left - origin.width / 2
+          dialog.style.setProperty('--cv-ox', `calc(100% - ${fromRight}px)`)
           dialog.style.setProperty('--cv-oy', `${origin.top + origin.height / 2}px`)
           dialog.showModal()
+          if (opener.hasAttribute('aria-expanded')) {
+            opener.setAttribute('aria-expanded', 'true')
+            dialog.addEventListener('close', () => opener.setAttribute('aria-expanded', 'false'), { once: true })
+          }
           // With a tabindex, the panel itself takes focus, so no focus ring appears on its first button.
           if (dialog.hasAttribute('tabindex')) dialog.focus()
           dialog.dispatchEvent(new Event('cv:open'))

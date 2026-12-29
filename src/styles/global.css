@@ -449,10 +449,10 @@
     --cv-sunken: var(--cv-page);
   }
 
-  /* The menu opens as a circle growing from the button that was tapped. Layout.astro sets the
+  /* The menu opens as a circle growing from the button that was tapped. Base.astro sets the
      origin. Browsers without @starting-style simply open it straight away. */
   #cv-menu {
-    --cv-circle-at: at var(--cv-ox, calc(100% - 30px)) var(--cv-oy, 28px);
+    --cv-circle-at: at var(--cv-ox, calc(100% - 38px)) var(--cv-oy, 21px);
     clip-path: circle(0 var(--cv-circle-at));
     transition:
       clip-path 280ms cubic-bezier(0.4, 0, 1, 1),
@@ -505,57 +505,97 @@
     font-weight: 700;
   }
 
-  /* Three bars drawn like the header's menu icon, turning into the close icon as the menu opens. */
-  .cv-burger {
+  /* The menu button: a gull's head and its word (GullBadge.astro), the same in the header and in the
+     menu. The button is as tall as the bar, for the thumb. */
+  .cv-badge-button {
     position: relative;
-    display: block;
-    width: 24px;
-    height: 24px;
+    flex: none;
+    width: 56px;
+    height: 56px;
+    margin-right: -6px;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  .cv-burger > span {
+  /* Inside, because the button touches the top of the window. */
+  .cv-badge-button:focus-visible {
+    outline-offset: -2px;
+    border-radius: 14px;
+  }
+
+  .cv-badge {
     position: absolute;
-    left: 4px;
-    top: 11px;
-    width: 16px;
-    height: 2px;
-    border-radius: 2px;
-    background: currentColor;
-    transition:
-      transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 200ms;
-    transition-delay: 60ms;
+    inset: 2px 0 auto;
+    overflow: visible;
   }
 
-  .cv-burger > span:nth-child(1) {
-    transform: translateY(-5px);
+  /* The outline takes the colour of the text. Where that is light, a fine ink line keeps it apart from
+     the cream. */
+  .dark .cv-badge-face {
+    stroke: var(--color-ink);
   }
 
-  .cv-burger > span:nth-child(3) {
-    transform: translateY(5px);
+  .cv-badge-word {
+    fill: currentColor;
+    font: 800 12px var(--font-display);
+    letter-spacing: 0.07em;
+    text-anchor: middle;
+    transition: opacity 220ms;
   }
 
-  #cv-menu[open] .cv-burger > span:nth-child(1) {
-    transform: rotate(45deg);
-
-    @starting-style {
-      transform: translateY(-5px);
-    }
-  }
-
-  #cv-menu[open] .cv-burger > span:nth-child(2) {
+  .cv-badge-word-open,
+  #cv-menu[open] .cv-badge-word-closed {
     opacity: 0;
+  }
 
-    @starting-style {
+  #cv-menu[open] .cv-badge-word-open {
+    opacity: 1;
+  }
+
+  @starting-style {
+    #cv-menu[open] .cv-badge-word-closed {
       opacity: 1;
     }
+
+    #cv-menu[open] .cv-badge-word-open {
+      opacity: 0;
+    }
   }
 
-  #cv-menu[open] .cv-burger > span:nth-child(3) {
-    transform: rotate(-45deg);
+  /* The eyes glance around now and then, and look down at the menu once it is open. */
+  @media (prefers-reduced-motion: no-preference) {
+    .cv-badge-pupil {
+      transition: transform 250ms;
+    }
 
-    @starting-style {
-      transform: translateY(5px);
+    /* Not behind an open panel: the eyes are at rest again when it closes. */
+    html:not(:has(dialog[open])) .cv-header .cv-badge-pupil {
+      animation: cv-badge-look 5s 1s ease-in-out infinite;
+    }
+
+    #cv-menu[open] .cv-badge-pupil {
+      transform: translate(-12px, 18px);
+
+      @starting-style {
+        transform: none;
+      }
+    }
+  }
+
+  @keyframes cv-badge-look {
+    0%,
+    52%,
+    100% {
+      transform: none;
+    }
+
+    58%,
+    72% {
+      transform: translate(58px, -26px);
+    }
+
+    78%,
+    90% {
+      transform: translate(-14px, 10px);
     }
   }
 
@@ -629,6 +669,14 @@ html:has(dialog[open]) {
   color: #fff;
 }
 
+.cv-header[data-overlay='vanille']:not([data-scrolled]) .cv-badge-face {
+  stroke: none;
+}
+
+.cv-header[data-overlay='photo']:not([data-scrolled]) .cv-badge-face {
+  stroke: var(--color-ink);
+}
+
 .cv-header[data-overlay]:not([data-scrolled]) [data-logo='overlay'] {
   display: block;
 }
@@ -638,8 +686,10 @@ html:has(dialog[open]) {
   display: none;
 }
 
-.cv-header[data-overlay]:not([data-scrolled]) button:hover {
-  background: rgb(255 255 255 / 0.25);
+@media (min-width: 1024px) {
+  .cv-header[data-overlay]:not([data-scrolled]) button:hover {
+    background: rgb(255 255 255 / 0.25);
+  }
 }
 
 /* The yellow stroke and the yellow button would vanish on vanilla. */

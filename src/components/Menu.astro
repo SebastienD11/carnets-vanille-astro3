@@ -4,6 +4,7 @@ import { featuredPhoto } from '../lib/content'
 import { getLinkedSite } from '../lib/linkedSite'
 import { getEbookPrice } from '../lib/wordpress'
 import type { Alternate } from '../lib/content'
+import GullBadge from './GullBadge.astro'
 import Icon from './Icon.astro'
 import Logo from './Logo.astro'
 import LanguagePicker from './LanguagePicker.astro'
@@ -22,11 +23,11 @@ const places = coast.places.map((place) => ({ ...place, photo: place.post && fea
 ---
 
 <dialog id="cv-menu" tabindex="-1" class="cv-dialog cv-dialog-sheet" aria-label={t('nav.main')}>
-  {/* Same structure as the header, so the logo and the icon stay exactly in place. */}
+  {/* Same structure as the header, so the logo and the gull stay exactly in place. */}
   <div class="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 bg-surface px-4">
     <Logo class="cv-header-logo" />
-    <button type="button" data-dialog-close class="-mr-2 flex h-11 w-11 items-center justify-center" aria-label={t('nav.close')}>
-      <span class="cv-burger" aria-hidden="true"><span></span><span></span><span></span></span>
+    <button type="button" data-dialog-close class="cv-badge-button" aria-label={t('nav.close')} aria-expanded="true">
+      <GullBadge word={t('nav.menu')} openWord={t('nav.close')} />
     </button>
   </div>
   <div class="flex flex-col gap-6 px-4 pb-6">
