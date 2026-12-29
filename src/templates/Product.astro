@@ -32,13 +32,6 @@ for (const comment of comments) {
 const aggregateRating = reviewsCount > 0 ? Math.round((ratingTotal / reviewsCount) * 2) / 2 : 0
 
 const productPrice: string = acf.product_display_informations.content_product_price
-const testMode = import.meta.env.CUSTOM_ENV !== 'production'
-const stripePriceId = testMode
-  ? acf.stripe_product_price_info.stripe_product_price_id_test
-  : acf.stripe_product_price_info.stripe_product_price_id
-const stripeProductId = testMode
-  ? acf.stripe_product_info.stripe_product_id_test
-  : acf.stripe_product_info.stripe_product_id
 
 // Overrides Yoast's markup: in WordPress this is a page, so Yoast does not know it is a product.
 const schema = {
@@ -84,9 +77,6 @@ const updatedIn = variant === 'ebook' ? 'Avril 2025' : 'Mai 2025'
         <CheckoutSection
           priceSlider={acf.stripe_product_can_be_free}
           productPrice={productPrice}
-          stripePriceId={stripePriceId}
-          stripeProductId={stripeProductId}
-          mailerliteGroup={acf.mailerlite_group}
           productLink={acf.product_display_informations.product_link_pdf}
           productName={variant === 'ebook' ? 'ebook-saint-malo' : 'carnet-enfants'}
         />

@@ -14,6 +14,8 @@ async function readBuildData<Name extends keyof BuildData>(name: Name): Promise<
   return response.json()
 }
 
+export const readProductsForSale = () => readBuildData('products')
+
 /** A buyer's download page must work even if the footer's links cannot be read. */
 export async function readFooterLinks(lang: 'fr' | 'en'): Promise<FooterLinks> {
   try {
