@@ -29,6 +29,11 @@ export type PlaceLink = { label: string; to: WpRef; crop?: string }
 
 type TileIcon = 'compass' | 'utensils' | 'bed' | 'parking' | 'waves' | 'calendar' | 'castle' | 'pin'
 
+/** A button in the search panel, and the words it searches for. */
+export type SearchIdea = { label: string; query: string }
+/** The short line under a search result. The first topic that fits a post is used, else its category. */
+export type SearchTopic = { label: string; posts?: WpRef[]; tags?: number[]; categories?: number[] }
+
 export type Site = {
   hero: { title: string; bio: string; image: string; imageAlt: string }
   /** Main navigation, in the desktop header. */
@@ -53,6 +58,16 @@ export type Site = {
   ebook: { to: WpRef; title: string; text: string; points: string[]; cta: string } | null
   sarah: { title: string; text: string; link: Link }
   byline: string
+  search: {
+    /** Check that a new idea gives good results before adding it. */
+    ideas: SearchIdea[]
+    /** Offered when nothing was found. */
+    otherIdeas: SearchIdea[]
+    guides: PlaceLink[]
+    topics: SearchTopic[]
+    /** Categories about Saint-Malo and around: at equal relevance, they come before the others. */
+    homeCategories: number[]
+  }
   /** Photo at the top of a destination page. */
   landingHero: { to: WpRef; image: string; alt: string }[]
   mailerlite: {
@@ -66,7 +81,7 @@ export type Link = { label: string; href: string }
 export type Place = PlaceLink & { href: string; post: Post | null }
 
 /** The site with its links built, from getLinkedSite(). */
-export type LinkedSite = Omit<Site, 'nav' | 'tiles' | 'coast' | 'nearby' | 'menu' | 'more' | 'footer' | 'legal' | 'ebook'> & {
+export type LinkedSite = Omit<Site, 'nav' | 'tiles' | 'coast' | 'nearby' | 'menu' | 'more' | 'footer' | 'legal' | 'ebook' | 'search'> & {
   nav: Link[]
   tiles: (Place & { icon: TileIcon })[]
   coast: Omit<Site['coast'], 'places'> & { href: string; post: Post | null; places: Place[] }
@@ -80,6 +95,7 @@ export type LinkedSite = Omit<Site, 'nav' | 'tiles' | 'coast' | 'nearby' | 'menu
   footer: { title: string; links: Link[] }[]
   legal: Link[]
   ebook: (NonNullable<Site['ebook']> & { href: string }) | null
+  search: Omit<Site['search'], 'guides'> & { guides: Place[] }
 }
 
 /** What Footer.astro shows. */
@@ -239,6 +255,38 @@ const fr: Site = {
     link: { label: 'Me suivre sur Instagram', href: 'https://www.instagram.com/carnetsvanille/' }
   },
   byline: 'Par Sarah, Malouine',
+  search: {
+    ideas: [
+      { label: 'Une galette', query: 'galette' },
+      { label: 'Une plage', query: 'plage' },
+      { label: 'Me garer', query: 'parking' },
+      { label: 'Avec les enfants', query: 'enfants' },
+      { label: 'Il pleut…', query: 'pluie' },
+      { label: 'Une balade', query: 'balade' }
+    ],
+    otherIdeas: [
+      { label: 'Une galette', query: 'galette' },
+      { label: 'Un brunch', query: 'brunch' },
+      { label: 'Une plage', query: 'plage' },
+      { label: 'Une balade', query: 'balade' }
+    ],
+    guides: [
+      { label: '23 choses à faire à Saint-Malo', to: FR.queFaire },
+      { label: 'Découvrir la Côte d’Émeraude', to: FR.coteDEmeraude },
+      { label: 'Où se garer à Saint-Malo ?', to: FR.parking }
+    ],
+    topics: [
+      { label: 'Se garer', posts: [FR.parking] },
+      { label: 'Les marées', posts: [FR.marees] },
+      { label: 'Ma boutique', posts: [FR.boutique] },
+      { label: 'Où manger', tags: [41] }, // restaurants-saint-malo
+      { label: 'Où dormir', tags: [70] }, // hebergements-a-saint-malo
+      { label: 'Les événements', tags: [43] }, // evenements-saint-malo
+      { label: 'Que faire', tags: [55] }, // activites-saint-malo
+      { label: 'Autour de Saint-Malo', categories: [36] } // bretagne
+    ],
+    homeCategories: [36]
+  },
   landingHero: [
     { to: FR.saintMalo, image: HERO_SAINT_MALO, alt: 'Les remparts de Saint-Malo vus depuis la plage' },
     { to: FR.quebec, image: HERO_QUEBEC, alt: 'Patinoire du parc Molson à Montréal' }
@@ -373,6 +421,37 @@ const en: Site = {
     link: { label: 'Follow me on Instagram', href: 'https://www.instagram.com/carnetsvanille/' }
   },
   byline: 'By Sarah, from Saint-Malo',
+  search: {
+    ideas: [
+      { label: 'A beach', query: 'beach' },
+      { label: 'Oysters', query: 'oysters' },
+      { label: 'Somewhere to park', query: 'parking' },
+      { label: 'The tides', query: 'tides' },
+      { label: 'A castle', query: 'castle' },
+      { label: 'A walk', query: 'walk' }
+    ],
+    otherIdeas: [
+      { label: 'Oysters', query: 'oysters' },
+      { label: 'A beach', query: 'beach' },
+      { label: 'A castle', query: 'castle' },
+      { label: 'A walk', query: 'walk' }
+    ],
+    guides: [
+      { label: '23 things to do in Saint-Malo', to: EN.thingsToDo },
+      { label: 'Discover the Emerald Coast', to: EN.emeraldCoast },
+      { label: 'Where to park in Saint-Malo', to: EN.parking }
+    ],
+    topics: [
+      { label: 'Parking', posts: [EN.parking] },
+      { label: 'Tides', posts: [EN.tides] },
+      { label: 'Where to eat', tags: [114] }, // restaurants-in-saint-malo
+      { label: 'Where to stay', tags: [98] }, // accommodation-in-saint-malo
+      { label: 'What’s on', tags: [118] }, // events-in-saint-malo
+      { label: 'Things to do', tags: [83] }, // saint-malo-activities
+      { label: 'Around Saint-Malo', categories: [120] } // brittany
+    ],
+    homeCategories: [120]
+  },
   landingHero: [],
   mailerlite: {
     groups: [

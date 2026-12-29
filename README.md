@@ -48,6 +48,7 @@ src/
 │   ├── wordpress/    # Data: client (fetch), snapshot (one per language), index (queries)
 │   ├── content.ts    # WordPress HTML: shortcodes, heading anchors, dates, SEO
 │   ├── site.ts       # Navigation, identity copy, feature switches
+│   ├── search/       # Search: list made by the build, ranking and panel in the browser
 │   ├── forms/        # What the comment and newsletter forms may send
 │   ├── checkout.ts   # What is on sale, and its price
 │   ├── buildData.ts  # WordPress data prepared by the build for the Worker
@@ -57,7 +58,8 @@ src/
 │   ├── 404.astro
 │   ├── telechargement.astro, en/download.astro   # Download page after a purchase
 │   ├── data/             # Files the Worker reads instead of WordPress
-│   └── api/              # Comments, MailerLite, search, Stripe
+│   ├── search/           # The list of pages the search panel downloads
+│   └── api/              # Comments, MailerLite, Stripe
 ├── templates/        # One per kind of page
 ├── components/
 ├── layouts/
@@ -73,6 +75,11 @@ fails, so the last good deploy stays online instead of publishing missing pages.
 The Worker never reads WordPress pages. What it needs from them (prices, footer links) is written to
 `/data/*.json` by the build, see `src/lib/buildDataSource.ts`. Do not import WordPress code in a route the
 Worker renders: its password would be compiled in, and `npm run check:secrets` fails.
+
+Search runs in the browser. The build writes the words of every published post and page to
+`/search/fr.json` and `/search/en.json`, and the search panel downloads its language's list when it opens. The
+ranking and the related words (galette and crêperie) are in `src/lib/search/engine.ts`, the suggestions and the
+topic shown under each result in `src/lib/site.ts`. New articles are found after the next build.
 
 In `astro dev` the data is cached in `.astro/wp-*.json` for an hour. Delete those files to force a refresh.
 

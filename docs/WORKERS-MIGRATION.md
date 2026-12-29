@@ -103,7 +103,7 @@ reach it).
 `npm run deploy:preview` builds this branch and deploys it to its own Worker,
 `carnets-vanille-preview`, on https://build.carnetsvanille.com (noindex). It
 runs from a machine with the real `.env` and a logged-in `wrangler`. Only
-search, Stripe checkout and the download page (`/telechargement/`,
+Stripe checkout and the download page (`/telechargement/`,
 `/en/download/`) reach the Worker there. Checkout needs a Stripe
 **test** key set once as a secret of that Worker:
 `npx wrangler secret put ASTRO_APP_STRIPE_SECRET_KEY --env preview`.

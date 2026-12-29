@@ -79,7 +79,8 @@ export function linkSite(site: Site, library: Library, other?: Library): { site:
     more: links('Secondary link', site.more),
     footer: site.footer.map((column) => ({ ...column, links: links(`Footer "${column.title}", link`, column.links) })),
     legal: links('Footer link', site.legal),
-    ebook: site.ebook && { ...site.ebook, href: hrefOf('Ebook button', site.ebook.to) }
+    ebook: site.ebook && { ...site.ebook, href: hrefOf('Ebook button', site.ebook.to) },
+    search: { ...site.search, guides: places('Search panel, guide', site.search.guides) }
   }
   site.landingHero.forEach((hero) => hrefOf(`Page photo "${hero.alt}"`, hero.to))
   return { site: linked, problems }
