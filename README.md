@@ -49,6 +49,7 @@ src/
 │   ├── content.ts    # WordPress HTML: shortcodes, heading anchors, dates, SEO
 │   ├── site.ts       # Navigation, identity copy, feature switches
 │   ├── search/       # Search: list made by the build, ranking and panel in the browser
+│   ├── gull/         # The gull on the Home: eyes, sneeze, bad mood, feather and sound
 │   ├── forms/        # What the comment and newsletter forms may send
 │   ├── checkout.ts   # What is on sale, and its price
 │   ├── buildData.ts  # WordPress data prepared by the build for the Worker

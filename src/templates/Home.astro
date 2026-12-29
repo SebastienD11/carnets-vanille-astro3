@@ -9,7 +9,7 @@ import PhotoTile from '../components/PhotoTile.astro'
 import SocialLink from '../components/SocialLink.astro'
 import PostGrid from '../components/PostGrid.astro'
 import { useTranslations } from '../i18n/ui'
-import Gull from '../icons/mascot/gull.svg'
+import Gull from '../icons/mascot/gull-watching.svg'
 import portrait from '../images/sarah.webp'
 import { featuredPhoto } from '../lib/content'
 import { AUTHOR_PHOTO_ALT, homeSocials, type Place } from '../lib/site'
@@ -46,7 +46,8 @@ const spanOf = (index: number) => {
 const fullRow = (index: number) => !site.ebook && index === tiles.length - 1
 ---
 
-<main>
+{/* Positioned for the gull's feather. */}
+<main class="relative">
   <section class="bg-vanille text-ink">
     <div class="cv-container flex flex-col gap-5 pt-[84px] pb-28 lg:flex-row lg:items-end lg:justify-between lg:gap-14 lg:pt-[148px] lg:pb-40">
       <h1 class="cv-h1 lg:text-[88px]">{site.hero.title}</h1>
@@ -63,6 +64,7 @@ const fullRow = (index: number) => !site.ebook && index === tiles.length - 1
               loading="eager"
               class="h-[92px] w-[92px] rounded-lg border-4 border-white object-cover shadow-[0_8px_24px_rgb(28_25_23/0.18)] lg:h-[132px] lg:w-[132px]"
             />
+            {/* A surprise for the eye, not a control: nothing to announce, and no stop for the keyboard. */}
             <Gull aria-hidden="true" class="cv-perch-gull" />
           </div>
         </div>
@@ -195,6 +197,10 @@ const fullRow = (index: number) => !site.ebook && index === tiles.length - 1
   </div>
 </main>
 
+<script>
+  import '../lib/gull/alive'
+</script>
+
 <style>
   .cv-perch {
     container-type: size;
@@ -208,7 +214,39 @@ const fullRow = (index: number) => !site.ebook && index === tiles.length - 1
     left: 14%;
     width: auto;
     height: min(57px, var(--room));
+    overflow: visible;
+    transform-origin: 62% 100%;
     pointer-events: none;
+  }
+  /* The script is there: the bird itself takes clicks, not the empty corners around it. */
+  .cv-perch-gull[data-awake] > :global(*) {
+    cursor: pointer;
+    pointer-events: visiblePainted;
+  }
+  /* A finger gets the corners too. */
+  @media (pointer: coarse) {
+    .cv-perch-gull[data-awake] {
+      pointer-events: auto;
+      -webkit-tap-highlight-color: transparent;
+    }
+  }
+  /* One pose at a time: moods.ts adds the others. */
+  .cv-perch-gull[data-pose] > :global(:not([data-mood])) {
+    display: none;
+  }
+  :global(.cv-feather) {
+    position: absolute;
+    right: 0;
+    left: 0;
+    z-index: 1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  :global(.cv-feather img) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    max-width: none;
   }
   /* Shorter text leaves no room for a gull. */
   @container (min-height: 145px) {
