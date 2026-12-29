@@ -1,11 +1,15 @@
 ---
 // The panel fills the screen and scrolls. The yellow box sits in it, with the gull standing on top in
-// whatever height is left over. The drawings and the cover only load when the panel opens, or is about to.
+// whatever height is left over and its letter lying beside the title. The drawings and the cover only load
+// when the panel opens, or is about to. From a newsletter card, the card's own gull flies here and back:
+// see letterFlight.ts. Without it (reduced motion, not loaded in time), the gull and the letter are simply there.
 import { Image } from 'astro:assets'
 import { ADMIN_EMAIL } from '../constant'
 import { useTranslations } from '../i18n/ui'
 import gullFlying from '../icons/mascot/gull-flying.svg?url'
-import gull from '../icons/mascot/gull.svg?url'
+import gull from '../icons/mascot/gull-perched.svg?url'
+// Too small a file otherwise ends up inside every page.
+import letter from '../icons/mascot/letter.svg?url&no-inline'
 import { getSite } from '../lib/site'
 import { getEbookCover } from '../lib/wordpress'
 import Field from './form/Field.astro'
@@ -23,7 +27,8 @@ const title = 'text-2xl sm:text-3xl'
 
 <dialog id="cv-newsletter" tabindex="-1" class="cv-dialog cv-newsletter-panel" aria-label={t('newsletter.header.title')}>
   <div class="cv-newsletter-gull" data-newsletter-form>
-    <img src={gull} alt="" width="1876" height="1498" loading="lazy" />
+    <img src={gull} alt="" width="1635" height="1636" loading="lazy" data-gull-perched />
+    <img src={letter} alt="" width="708" height="632" loading="lazy" data-gull-paper />
   </div>
   <div class="cv-newsletter-box">
     <button type="button" data-dialog-close class="absolute top-2 right-2 flex h-11 w-11 items-center justify-center sm:top-4 sm:right-4" aria-label={t('nav.close')}>
@@ -31,7 +36,7 @@ const title = 'text-2xl sm:text-3xl'
     </button>
 
     <div data-newsletter-form class="flex flex-col gap-3.5 sm:gap-4">
-      <h2 class={`${title} pr-9`}>{t('newsletter.header.title')}</h2>
+      <h2 class="cv-newsletter-title text-[22px] sm:text-3xl">{t('newsletter.header.title')}</h2>
       <p class="text-[15px] leading-normal" set:html={t('newsletter.header.subtitle')} />
       <form onsubmit="formSubmit(event, postMailerlite)" class="flex flex-col gap-3.5 sm:gap-4" novalidate>
         <input type="hidden" name="mailerLiteGroupId" value={group.id} />
@@ -99,7 +104,7 @@ const title = 'text-2xl sm:text-3xl'
   .cv-newsletter-panel[open] {
     display: grid;
     grid-template-columns: min(640px, 100% - 32px);
-    grid-template-rows: minmax(16px, 1fr) minmax(0, 90px) auto minmax(16px, 1fr);
+    grid-template-rows: minmax(16px, 1fr) minmax(0, 107px) auto minmax(16px, 1fr);
     justify-content: center;
   }
 
@@ -114,11 +119,42 @@ const title = 'text-2xl sm:text-3xl'
 
   .cv-newsletter-gull > img {
     position: absolute;
-    right: 56px;
-    bottom: -5cqh;
-    width: auto;
     max-width: none;
+  }
+
+  /* Its beak is right above the letter, whatever its size, and its tail goes a little past the box. */
+  .cv-newsletter-gull > [data-gull-perched] {
+    left: calc(100% - 98px);
+    bottom: -3.6cqh;
+    width: auto;
     height: 105cqh;
+  }
+
+  .cv-newsletter-gull > [data-gull-paper] {
+    right: 54px;
+    bottom: -88px;
+    width: 60px;
+    height: auto;
+    rotate: 14deg;
+  }
+
+  /* Room for the letter and the close button. */
+  .cv-newsletter-title {
+    min-height: 62px;
+    padding-right: 96px;
+  }
+
+  /* The gull is on its way. */
+  .cv-newsletter-panel[data-gull] > .cv-newsletter-gull > img {
+    visibility: hidden;
+  }
+
+  /* There is only one gull: while it is here, or in the air, it is not on its card. */
+  :global(html:has(#cv-newsletter[open]:not([data-gull='waiting'])) [data-gull-card]),
+  :global([data-gull-card][data-gull-away]) {
+    visibility: hidden;
+    rotate: none;
+    transition: none;
   }
 
   @container (height < 64px) {
@@ -153,11 +189,22 @@ const title = 'text-2xl sm:text-3xl'
 
   @media (min-width: 640px) {
     .cv-newsletter-panel[open] {
-      grid-template-rows: minmax(16px, 1fr) minmax(0, 130px) auto minmax(16px, 1fr);
+      grid-template-rows: minmax(16px, 1fr) minmax(0, 143px) auto minmax(16px, 1fr);
     }
 
-    .cv-newsletter-gull > img {
-      right: 70px;
+    .cv-newsletter-gull > [data-gull-perched] {
+      left: calc(100% - 143px);
+    }
+
+    .cv-newsletter-gull > [data-gull-paper] {
+      right: 102px;
+      bottom: -90px;
+      width: 79px;
+    }
+
+    .cv-newsletter-title {
+      min-height: 60px;
+      padding-right: 158px;
     }
 
     .cv-newsletter-box {
@@ -167,6 +214,11 @@ const title = 'text-2xl sm:text-3xl'
 </style>
 
 <script>
+  import type { LetterFlight } from '../lib/gull/letterFlight'
+
+  /** The gull waits on its card this long for its flight to load, in ms. */
+  const PATIENCE = 500
+
   const dialog = document.querySelector<HTMLDialogElement>('#cv-newsletter')
   if (dialog) {
     const thanks = dialog.querySelector<HTMLElement>('[data-newsletter-thanks]')!
@@ -176,16 +228,67 @@ const title = 'text-2xl sm:text-3xl'
       thanks.hidden = !sent
     }
 
-    // About to open: fetch the pictures, the one for the thank-you message included.
-    const loadPictures = () => dialog.querySelectorAll('img').forEach((image) => (image.loading = 'eager'))
+    // ---- The gull and its letter ----
+
+    const still = matchMedia('(prefers-reduced-motion: reduce)')
     let opener: HTMLElement | null = null
+    /** The gull of the card that opened the panel. */
+    let bird: HTMLImageElement | null = null
+    let flight: LetterFlight | null = null
+    let loading: Promise<void> | undefined
+
+    // About to open: fetch the pictures, the one for the thank-you message included, and the flight.
+    const loadPictures = () => dialog.querySelectorAll('img').forEach((image) => (image.loading = 'eager'))
+    const load = () => {
+      loadPictures()
+      if (still.matches) return
+      loading ??= import('../lib/gull/letterFlight').then(
+        ({ createLetterFlight }) => {
+          flight = createLetterFlight(dialog)
+        },
+        () => {
+          // Not loaded: the next time tries again.
+          loading = undefined
+        }
+      )
+    }
     document.querySelectorAll<HTMLElement>('[data-dialog-open="cv-newsletter"]').forEach((button) => {
-      button.addEventListener('pointerdown', loadPictures)
+      for (const intent of ['pointerenter', 'pointerdown', 'focus']) button.addEventListener(intent, load)
       button.addEventListener('click', () => (opener = button))
     })
-    dialog.addEventListener('cv:open', loadPictures)
+
+    dialog.addEventListener('cv:open', async () => {
+      loadPictures()
+      bird = opener?.closest('.group')?.querySelector('[data-gull-card]') ?? null
+      if (!bird || still.matches) return flight?.stop()
+      if (!flight && loading) {
+        dialog.dataset.gull = 'waiting'
+        await Promise.race([loading, new Promise((done) => setTimeout(done, PATIENCE))])
+        // Closed or sent in the meantime.
+        if (dialog.dataset.gull !== 'waiting') return
+        delete dialog.dataset.gull
+      }
+      if (bird) flight?.open(bird)
+    })
+
+    // The 'close' event comes a little late: for a moment there would be no gull at all.
+    new MutationObserver(() => {
+      if (dialog.open) return
+      const waited = dialog.dataset.gull === 'waiting'
+      delete dialog.dataset.gull
+      const cards = [bird, ...document.querySelectorAll<HTMLImageElement>('[data-gull-card]')]
+      // After a resize, an article shows its other card.
+      const home = bird && cards.find((card) => card?.checkVisibility())
+      if (home && !waited && !still.matches && thanks.hidden) flight?.close(home)
+      else flight?.stop()
+      bird = null
+    }).observe(dialog, { attributeFilter: ['open'] })
+
+    // ---- The form ----
 
     dialog.addEventListener('cv:sent', () => {
+      delete dialog.dataset.gull
+      flight?.stop()
       showThanks(true)
       dialog.scrollTop = 0
       if (dialog.open) thanks.focus()
@@ -198,6 +301,7 @@ const title = 'text-2xl sm:text-3xl'
       // The browser gives the focus back, except in Safari, where a clicked button never had it.
       const focused = document.activeElement
       if ((focused === document.body || dialog.contains(focused)) && opener?.checkVisibility()) opener.focus()
+      opener = null
     })
   }
 </script>

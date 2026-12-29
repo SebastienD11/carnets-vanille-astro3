@@ -85,7 +85,7 @@ test.describe('Newsletter subscription modal', () => {
 test.describe('Newsletter panel', () => {
   test('closes with its button, Escape and a click around the box or on the gull', async ({ page }) => {
     const panel = await openPanel(page)
-    const gull = panel.locator('.cv-newsletter-gull img')
+    const gull = panel.locator('[data-gull-perched]')
     const bird = (await gull.boundingBox())!
     const ways = [
       () => panel.locator('[data-dialog-close]').click(),
@@ -144,7 +144,7 @@ test.describe('Newsletter panel', () => {
     test(`the whole form can be reached at ${width}x${height}`, async ({ page }) => {
       await page.setViewportSize({ width, height })
       const panel = await openPanel(page)
-      await expect(panel.locator('.cv-newsletter-gull img')).toBeHidden()
+      await expect(panel.locator('[data-gull-perched]')).toBeHidden()
       const parts = ['[data-dialog-close]', 'h2', '#nl-firstName', '#nl-email', '[type="submit"]']
       for (const part of parts) {
         const element = panel.locator(part).first()
@@ -176,13 +176,25 @@ test.describe('Newsletter panel', () => {
       [1536, 864]
     ]) {
       await page.setViewportSize({ width, height })
-      const gull = (await panel.locator('.cv-newsletter-gull img').boundingBox())!
+      const gull = (await panel.locator('[data-gull-perched]').boundingBox())!
       const box = (await panel.locator('.cv-newsletter-box').boundingBox())!
       const close = (await panel.locator('[data-dialog-close]').boundingBox())!
       const size = `${width}x${height}`
       expect(gull.y, size).toBeGreaterThanOrEqual(0)
       expect(gull.x, size).toBeGreaterThanOrEqual(box.x)
-      expect(gull.x + gull.width, size).toBeLessThanOrEqual(box.x + box.width)
+      // The tail goes a little past the box, never past the window.
+      expect(gull.x + gull.width, size).toBeLessThanOrEqual(Math.min(width, box.x + box.width + 16))
+      const letter = (await panel.locator('[data-gull-paper]').boundingBox())!
+      const title = await panel.locator('h2').first().evaluate((heading) => {
+        const range = document.createRange()
+        range.selectNodeContents(heading)
+        const text = range.getBoundingClientRect()
+        const next = heading.nextElementSibling!.getBoundingClientRect()
+        return { right: text.right, below: next.top }
+      })
+      expect(letter.x, size).toBeGreaterThanOrEqual(title.right)
+      expect(letter.x + letter.width, size).toBeLessThanOrEqual(close.x + 8)
+      expect(letter.y + letter.height, size).toBeLessThanOrEqual(title.below + 4)
       const sunk = gull.y + gull.height - box.y
       expect(sunk, size).toBeGreaterThan(2)
       expect(sunk, size).toBeLessThan(8)
