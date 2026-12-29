@@ -180,7 +180,7 @@ const fr: Site = {
     { label: 'Dinan', to: FR.dinan },
     { label: 'Mont-Saint-Michel', to: FR.montSaintMichel },
     { label: 'Saint-Suliac', to: FR.saintSuliac },
-    { label: 'Dol-de-Bretagne', to: FR.dolDeBretagne }
+    { label: 'Dol-de-Bretagne', to: FR.dolDeBretagne, crop: 'max-md:object-[85%_50%]' }
   ],
   menu: {
     town: {
@@ -356,7 +356,7 @@ const en: Site = {
   },
   nearby: [
     { label: 'Dinan', to: EN.dinan },
-    { label: 'Dol-de-Bretagne', to: EN.dolDeBretagne, crop: 'lg:object-top' }
+    { label: 'Dol-de-Bretagne', to: EN.dolDeBretagne, crop: 'max-md:object-[85%_50%] lg:object-top' }
   ],
   menu: {
     town: {

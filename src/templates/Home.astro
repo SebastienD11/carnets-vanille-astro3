@@ -30,12 +30,13 @@ const coastPlaces = withPhotos(site.coast.places)
 const nearby = withPhotos(site.nearby)
 // The coast grid, all in one: the big photo, the coast places, then a last row with the nearby ones.
 const nearbyPair = nearby.length <= 2
+// At 15px, "Mont-Saint-Michel" fits in its card.
+const bandCard = 'max-md:aspect-[4/5] max-md:w-[150px] max-md:shrink-0 max-md:snap-start max-md:text-[15px]'
 // Beside the big photo on desktop: the last two places share the bottom row, the others the top one.
-// On phones, two per row: with an odd count, the last one takes a whole row.
+// On phones, all the places are in one sideways band under the big photo.
 const coastSpanOf = (index: number) => {
-  const wide = index === coastPlaces.length - 1 && coastPlaces.length % 2 === 1
   const desktop = index >= coastPlaces.length - 2 ? 'lg:col-span-3' : coastPlaces.length === 5 ? 'lg:col-span-2' : 'lg:col-span-6'
-  return [wide ? 'max-md:col-span-2 max-md:aspect-[8/5]' : 'max-md:aspect-[4/5]', 'md:col-span-2 md:max-lg:aspect-[4/3]', desktop]
+  return ['md:col-span-2 md:max-lg:aspect-[4/3]', desktop]
 }
 const price = site.ebook ? await getEbookPrice() : null
 // The first tile fills the left block. The last one shares the bottom row with the ebook,
@@ -135,29 +136,37 @@ const fullRow = (index: number) => !site.ebook && index === tiles.length - 1
         <h2 class="cv-h2">{site.coast.title}</h2>
         <p class="text-[17px] leading-normal lg:text-lg">{site.coast.intro}</p>
       </div>
-      <ul class="grid grid-cols-2 gap-2 md:grid-cols-6 lg:auto-rows-[230px] lg:grid-cols-12 lg:gap-3">
+      <div class="grid grid-cols-1 gap-2 md:grid-cols-6 lg:auto-rows-[230px] lg:grid-cols-12 lg:gap-3">
         {
           coastPost && (
-            <li class="col-span-full aspect-[16/11] sm:aspect-[16/9] lg:col-span-6 lg:row-span-2 lg:aspect-auto">
-              <PhotoTile href={site.coast.href} label={decode(coastPost.title.rendered)} photo={featuredPhoto(coastPost)} icon="pin" large class="h-full" />
-            </li>
+            <PhotoTile
+              href={site.coast.href}
+              label={decode(coastPost.title.rendered)}
+              photo={featuredPhoto(coastPost)}
+              icon="pin"
+              large
+              class="col-span-full aspect-[16/11] sm:aspect-[16/9] lg:col-span-6 lg:row-span-2 lg:aspect-auto"
+            />
           )
         }
-        {
-          coastPlaces.map((place, index) => (
-            <li class:list={coastSpanOf(index)}>
-              <PhotoTile href={place.href} label={place.label} photo={place.photo} crop={place.crop} class="h-full" />
-            </li>
-          ))
-        }
-        {
-          nearby.map((place) => (
-            <li class:list={['max-md:aspect-[4/5]', nearbyPair ? 'md:col-span-3 md:max-lg:aspect-[2/1] lg:col-span-6' : 'md:col-span-2 md:max-lg:aspect-[4/3] lg:col-span-3']}>
-              <PhotoTile href={place.href} label={place.label} photo={place.photo} crop={place.crop} budget={nearbyPair ? 'feature' : undefined} class="h-full" />
-            </li>
-          ))
-        }
-      </ul>
+        {/* From tablets up, the cards join the grid itself. The role keeps it a list in Safari. */}
+        <ul role="list" class="-mx-4 flex snap-x scroll-pl-4 gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:contents">
+          {
+            coastPlaces.map((place, index) => (
+              <li class:list={[bandCard, coastSpanOf(index)]}>
+                <PhotoTile href={place.href} label={place.label} photo={place.photo} crop={place.crop} class="h-full" />
+              </li>
+            ))
+          }
+          {
+            nearby.map((place) => (
+              <li class:list={[bandCard, nearbyPair ? 'md:col-span-3 md:max-lg:aspect-[2/1] lg:col-span-6' : 'md:col-span-2 md:max-lg:aspect-[4/3] lg:col-span-3']}>
+                <PhotoTile href={place.href} label={place.label} photo={place.photo} crop={place.crop} budget={nearbyPair ? 'feature' : undefined} class="h-full" />
+              </li>
+            ))
+          }
+        </ul>
+      </div>
     </section>
 
     <ul class="-mt-6 grid gap-2 sm:auto-cols-fr sm:grid-flow-col lg:-mt-12 lg:gap-3">
