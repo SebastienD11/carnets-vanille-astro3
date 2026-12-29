@@ -22,14 +22,6 @@ test.describe('Ebook Saint-Malo product page', () => {
     })
 
     await page.route('**/api/stripe/checkout', async (route) => {
-      const request = route.request()
-      const body = request.postDataJSON()
-
-      expect(body).toHaveProperty('stripePriceId')
-      expect(body).toHaveProperty('page')
-      expect(body).toHaveProperty('mlGroup')
-      expect(body.customPrice).toBeNull()
-
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -42,9 +34,8 @@ test.describe('Ebook Saint-Malo product page', () => {
     const req = await checkoutRequest
     expect(req.method()).toBe('POST')
 
-    const payload = req.postDataJSON()
-    expect(payload.stripePriceId).toBeTruthy()
-    expect(payload.customPrice).toBeNull()
+    // The page names the product. Its price is the server's business.
+    expect(req.postDataJSON()).toEqual({ customPrice: null, page: { pathname: EBOOK_URL } })
   })
 
   test('no price slider is present (fixed price product)', async ({ page }) => {

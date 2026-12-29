@@ -64,12 +64,6 @@ test.describe('Carnet Enfants product page', () => {
     })
 
     await page.route('**/api/stripe/checkout', async (route) => {
-      const body = route.request().postDataJSON()
-
-      expect(body).toHaveProperty('stripeProductId')
-      expect(body.customPrice).toBe(7)
-      expect(body).toHaveProperty('mlGroup')
-
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -80,7 +74,6 @@ test.describe('Carnet Enfants product page', () => {
     await buyButton.click()
 
     const req = await checkoutRequest
-    const payload = req.postDataJSON()
-    expect(payload.customPrice).toBe(7)
+    expect(req.postDataJSON()).toEqual({ customPrice: 7, page: { pathname: CARNET_URL } })
   })
 })

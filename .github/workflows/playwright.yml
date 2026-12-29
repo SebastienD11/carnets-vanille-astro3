@@ -8,11 +8,33 @@ on:
     - cron: '0 7 * * *'
   workflow_dispatch:
 
+permissions:
+  contents: read
+  checks: read
+
 jobs:
   smoke-tests:
-    timeout-minutes: 10
+    timeout-minutes: 25
     runs-on: ubuntu-latest
     steps:
+      # The tests run against the live site, so after a push they wait for Cloudflare to publish it.
+      - name: Wait for the new version to be live
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHECK: 'Workers Builds: carnets-vanille'
+        run: |
+          for attempt in $(seq 1 60); do
+            result=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs" --method GET -f check_name="$CHECK" \
+              --jq '.check_runs[0] | select(.status == "completed") | .conclusion') || result=''
+            case "$result" in
+              success) echo "Published."; exit 0 ;;
+              '') sleep 15 ;;
+              *) echo "::error::Cloudflare did not publish this version ($result). The previous one is still live."; exit 1 ;;
+            esac
+          done
+          echo "::error::Cloudflare has not published this version after 15 minutes."
+          exit 1
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
