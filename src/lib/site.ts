@@ -82,6 +82,9 @@ export type LinkedSite = Omit<Site, 'nav' | 'tiles' | 'coast' | 'nearby' | 'menu
   ebook: (NonNullable<Site['ebook']> & { href: string }) | null
 }
 
+/** What Footer.astro shows. */
+export type FooterLinks = Pick<LinkedSite, 'footer' | 'legal' | 'socials'>
+
 const socials: Link[] = [
   { label: 'Instagram', href: 'https://www.instagram.com/carnetsvanille/' },
   { label: 'Facebook', href: 'https://www.facebook.com/carnetsvanille' },

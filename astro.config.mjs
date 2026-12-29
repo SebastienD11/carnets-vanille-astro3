@@ -5,7 +5,7 @@ import tailwindcss from '@tailwindcss/vite'
 import redirects from './redirectsList.json' with { type: 'json' }
 
 // Every content page is prerendered. Only routes with `prerender = false`
-// (/api/* and /preview/*) run on the Worker.
+// (/api/* and the download page) run on the Worker.
 export default defineConfig({
   // Astro 7 defaults to JSX whitespace rules, which glued words together ("Bretagneet",
   // "Last modified on24"). Keep the lossless compression Astro 6 used.

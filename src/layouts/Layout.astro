@@ -1,26 +1,21 @@
 ---
-import '@fontsource-variable/bricolage-grotesque'
-import '@fontsource-variable/mulish'
-import '@fontsource/newsreader/400-italic.css'
-import '../styles/global.css'
-import bricolageUrl from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url'
-import mulishUrl from '@fontsource-variable/mulish/files/mulish-latin-wght-normal.woff2?url'
+// Every WordPress page and the 404: the shared document (Base.astro) with the header, menu and footer.
 import BottomBar from '../components/BottomBar.astro'
 import Footer from '../components/Footer.astro'
-import FormScript from '../components/form/FormScript.astro'
 import Header from '../components/Header.astro'
 import Menu from '../components/Menu.astro'
 import NewsletterDialog from '../components/NewsletterDialog.astro'
 import PageTransitions from '../components/PageTransitions.astro'
 import SearchDialog from '../components/SearchDialog.astro'
-import SeoHead from '../components/SeoHead.astro'
 import type { Alternate } from '../lib/content'
+import { getLinkedSite } from '../lib/linkedSite'
 import { FEATURES } from '../lib/site'
 import type { Yoast } from '../lib/wordpress'
+import Base from './Base.astro'
 
 type Props = {
-  seo?: { yoast: Yoast; alternates: Alternate[] }
-  /** No header, footer or dialogs: Linktree and previews. */
+  seo: { yoast: Yoast; alternates: Alternate[] }
+  /** No header, footer or dialogs: Linktree. */
   bare?: boolean
   /** Product pages stay free of the Stay22 affiliate script, as they were. */
   affiliate?: boolean
@@ -31,160 +26,27 @@ type Props = {
   headerOverlay?: 'vanille' | 'photo'
 }
 
-const { seo, bare, affiliate = true, hasToc, heroPhoto, headerOverlay } = Astro.props
-const lang = Astro.currentLocale as string
+const { seo, bare, affiliate, hasToc, heroPhoto, headerOverlay } = Astro.props
+const site = await getLinkedSite(Astro.currentLocale as string)
 ---
 
-<!doctype html>
-<html lang={lang}>
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="generator" content={Astro.generator} />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1c1917" />
-    <script is:inline>
-      // Runs before first paint so dark-mode readers never get a white flash.
-      ;(function () {
-        var stored
-        try {
-          stored = localStorage.getItem('theme')
-        } catch (e) {}
-        var dark = stored ? stored === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
-        document.documentElement.classList.toggle('dark', dark)
-      })()
-    </script>
-    <link rel="preload" href={bricolageUrl} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={mulishUrl} as="font" type="font/woff2" crossorigin />
-    {seo ? <SeoHead seo={seo} /> : <meta name="robots" content="noindex" />}
-    <link rel="icon" href="/favicon.ico" sizes="32x32" />
-    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/site.webmanifest" />
+<Base seo={seo} affiliate={affiliate}>
+  <Fragment slot="head">
     {FEATURES.pageTransitions && !bare && <PageTransitions hero={heroPhoto} />}
-    <slot name="head" />
-    <script async src="https://plausible.sebastiendelrue.me/js/pa-oQTW0GojrZBbaEX-IMzS0.js"></script>
-    <script is:inline>
-      window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
-      plausible.init()
-    </script>
-  </head>
-
-  <body data-env={import.meta.env.CUSTOM_ENV} class="flex min-h-dvh flex-col">
-    {!bare && <Header alternates={seo?.alternates} overlay={headerOverlay} />}
-    <div class="flex-1">
-      <slot />
-    </div>
-    {
-      !bare && (
-        <>
-          <Footer alternates={seo?.alternates} />
-          {FEATURES.mobileBottomBar && <BottomBar hasToc={hasToc} />}
-          <Menu alternates={seo?.alternates} />
-          <SearchDialog />
-          <NewsletterDialog />
-        </>
-      )
-    }
-    <FormScript />
-    <script>
-      // Every panel is a native <dialog>: focus trap, Escape and top layer come for free.
-      document.addEventListener('click', (event) => {
-        const target = event.target as HTMLElement
-        const opener = target.closest<HTMLElement>('[data-dialog-open]')
-        if (opener) {
-          const dialog = document.getElementById(opener.dataset.dialogOpen ?? '') as HTMLDialogElement | null
-          if (!dialog) return
-          document.querySelectorAll<HTMLDialogElement>('dialog[open]').forEach((open) => open.close())
-          const origin = opener.getBoundingClientRect()
-          dialog.style.setProperty('--cv-ox', `${origin.left + origin.width / 2}px`)
-          dialog.style.setProperty('--cv-oy', `${origin.top + origin.height / 2}px`)
-          dialog.showModal()
-          // With a tabindex, the panel itself takes focus, so no focus ring appears on its first button.
-          if (dialog.hasAttribute('tabindex')) dialog.focus()
-          dialog.dispatchEvent(new Event('cv:open'))
-          return
-        }
-        if (target.closest('[data-dialog-close]') || target.matches('dialog')) {
-          target.closest('dialog')?.close()
-          return
-        }
-        // Following an in-page link from a panel (the table of contents) closes it.
-        if (target.closest('dialog a[href^="#"]')) target.closest('dialog')?.close()
-
-        if (target.closest('[data-theme-toggle]')) {
-          const dark = document.documentElement.classList.toggle('dark')
-          try {
-            localStorage.setItem('theme', dark ? 'dark' : 'light')
-          } catch {}
-        }
-      })
-    </script>
-    <script>
-      // Links to a section of the same page scroll there smoothly. The browser still does the jump itself, so
-      // the address and the keyboard focus follow as usual. `scroll-behavior: smooth` in the CSS alone would
-      // also animate arriving from another page on a #section. With reduced motion, global.css overrules this.
-      const root = document.documentElement
-      let stop = () => {}
-
-      document.addEventListener('click', (event) => {
-        const link = (event.target as Element).closest<HTMLAnchorElement>('a[href*="#"]')
-        if (!link || link.target || event.defaultPrevented || event.button) return
-        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-        if (link.href.split('#')[0] !== location.href.split('#')[0]) return
-        stop()
-        root.style.scrollBehavior = 'smooth'
-
-        let frame = 0
-        let last = scrollY
-        let still = performance.now()
-        let corrections = 0
-        const taken = new AbortController()
-        stop = () => {
-          cancelAnimationFrame(frame)
-          taken.abort()
-          root.style.scrollBehavior = ''
-        }
-        // The reader takes over, or leaves.
-        for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'pagehide']) {
-          addEventListener(type, () => stop(), { passive: true, signal: taken.signal })
-        }
-
-        const watch = (now: number) => {
-          if (scrollY !== last) {
-            last = scrollY
-            still = now
-          } else if (now - still > 150) {
-            // Arrived. Photos loaded on the way may have moved the section, so go the rest of the way.
-            const section = document.querySelector(':target')
-            const margin = section ? parseFloat(getComputedStyle(section).scrollMarginTop) : 0
-            const goal = section ? scrollY + section.getBoundingClientRect().top - margin - parseFloat(getComputedStyle(root).scrollPaddingTop) : scrollY
-            const reachable = Math.max(0, Math.min(goal, root.scrollHeight - innerHeight))
-            if (Math.abs(reachable - scrollY) < 2 || corrections++ > 3) return stop()
-            section?.scrollIntoView()
-            still = now
-          }
-          frame = requestAnimationFrame(watch)
-        }
-        frame = requestAnimationFrame(watch)
-      })
-    </script>
-    {
-      affiliate && (
-        <script is:inline>
-          ;(function (s, t, a, y, twenty, two) {
-            if (document.body.dataset.env === 'production') {
-              s.Stay22 = s.Stay22 || {}
-              s.Stay22.params = { aid: 'carnetsvanille' }
-              twenty = t.createElement(a)
-              two = t.getElementsByTagName(a)[0]
-              twenty.async = 1
-              twenty.src = y
-              two.parentNode.insertBefore(twenty, two)
-            }
-          })(window, document, 'script', 'https://scripts.stay22.com/letmeallez.js')
-        </script>
-      )
-    }
-  </body>
-</html>
+  </Fragment>
+  {!bare && <Header alternates={seo.alternates} overlay={headerOverlay} />}
+  <div class="flex-1">
+    <slot />
+  </div>
+  {
+    !bare && (
+      <>
+        <Footer site={site} alternates={seo.alternates} />
+        {FEATURES.mobileBottomBar && <BottomBar hasToc={hasToc} />}
+        <Menu alternates={seo.alternates} />
+        <SearchDialog />
+        <NewsletterDialog />
+      </>
+    )
+  }
+</Base>

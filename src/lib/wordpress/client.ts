@@ -40,11 +40,6 @@ async function request(url: string, auth: boolean): Promise<Response> {
   throw new Error(`WordPress request failed: ${url} (${String(lastError)})`)
 }
 
-export async function wpGet<T>(path: string, { auth = false } = {}): Promise<T> {
-  const res = await request(`${import.meta.env.WORDPRESS_REST_API_URL}${path}`, auth)
-  return (await res.json()) as T
-}
-
 export async function yoastHead<T>(url: string, lang: string): Promise<T> {
   const res = await request(
     `${import.meta.env.WORDPRESS_REST_API_URL_SHORT}/yoast/v1/get_head?url=${url}&lang=${lang}`,

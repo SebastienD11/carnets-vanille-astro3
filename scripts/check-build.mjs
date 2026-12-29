@@ -63,7 +63,7 @@ for (const file of htmlFiles) {
 
   // Internal links must lead somewhere.
   for (const [, href] of html.matchAll(/<a\b[^>]*\shref="(\/[^"#?]*)/g)) {
-    if (href.startsWith('/api/') || href.startsWith('/preview/')) continue
+    if (href.startsWith('/api/')) continue
     const target = href.endsWith('/') || /\.[a-z0-9]+$/i.test(href) ? href : `${href}/`
     if (!exists(target)) report('BROKEN LINK', `${url} -> ${href}`)
   }

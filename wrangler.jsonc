@@ -9,7 +9,7 @@
     "directory": "./dist/client",
     "binding": "ASSETS",
     // Pages are static files. Only these paths wake the Worker.
-    "run_worker_first": ["/api/*", "/preview/*", "/telechargement", "/telechargement/*", "/en/download", "/en/download/*"],
+    "run_worker_first": ["/api/*", "/telechargement", "/telechargement/*", "/en/download", "/en/download/*"],
     "not_found_handling": "404-page"
   },
   "observability": { "enabled": true },

@@ -1,17 +1,20 @@
 ---
 import { useTranslations } from '../i18n/ui'
-import { getLinkedSite } from '../lib/linkedSite'
 import type { Alternate } from '../lib/content'
+import type { FooterLinks } from '../lib/site'
 import Logo from './Logo.astro'
 import LanguagePicker from './LanguagePicker.astro'
 import SocialLink from './SocialLink.astro'
 
-type Props = { alternates?: Alternate[] }
+type Props = {
+  /** Given by the page: the download page is rendered by the Worker, which cannot read WordPress. */
+  site: FooterLinks
+  alternates?: Alternate[]
+}
 
-const { alternates } = Astro.props
+const { site, alternates } = Astro.props
 const lang = Astro.currentLocale as string
 const t = useTranslations(lang as 'fr')
-const site = await getLinkedSite(lang)
 ---
 
 <footer class="bg-foot text-white">

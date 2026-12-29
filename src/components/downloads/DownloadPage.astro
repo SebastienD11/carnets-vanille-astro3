@@ -2,13 +2,14 @@
 // Post-purchase download page, rendered by the Worker on each visit (FR: /telechargement/,
 // EN: /en/download/). Replaces the old app.carnetsvanille.com download app.
 // The link carries a Stripe Checkout session id; see src/lib/downloads/purchases.ts.
-// The layout is `bare`: the full header and menu read WordPress, which the Worker never calls.
+// It uses Base.astro, not Layout.astro: the header and menu read WordPress, which the Worker never calls.
 import { getRelativeLocaleUrl } from 'astro:i18n'
-import Layout from '../../layouts/Layout.astro'
+import Base from '../../layouts/Base.astro'
 import Footer from '../Footer.astro'
 import Icon from '../Icon.astro'
 import Logo from '../Logo.astro'
 import { useTranslations } from '../../i18n/ui'
+import { readFooterLinks } from '../../lib/buildData'
 import { firstName } from '../../lib/downloads/purchases'
 import type { DownloadPageData } from '../../lib/downloads/page'
 import type { DownloadLang } from '../../lib/downloads/products'
@@ -18,6 +19,7 @@ const t = useTranslations(lang)
 
 const { data } = Astro.props as { data: DownloadPageData }
 const { sessionId, purchases, covers } = data
+const footer = await readFooterLinks(lang)
 
 const products = purchases.state === 'ok' ? purchases.products : []
 const buyerFirstName = purchases.state === 'ok' ? firstName(purchases.name) : null
@@ -39,7 +41,8 @@ const seo = {
 const card = 'rounded-lg border border-line bg-surface'
 ---
 
-<Layout seo={seo} bare affiliate={false}>
+<Base seo={seo} affiliate={false}>
+  <div class="flex-1">
   {
     purchases.state !== 'ok' && (
       <main class="flex min-h-[70dvh] flex-col items-center justify-center gap-8 bg-sunken px-4 py-12">
@@ -223,8 +226,9 @@ const card = 'rounded-lg border border-line bg-surface'
       </main>
     )
   }
-  <Footer alternates={alternates} />
-</Layout>
+  <Footer site={footer} alternates={alternates} />
+  </div>
+</Base>
 
 <script>
   // Plausible: count downloads per product (no personal data).
