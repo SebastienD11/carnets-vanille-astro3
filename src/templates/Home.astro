@@ -50,7 +50,7 @@ const fullRow = (index: number) => !site.ebook && index === tiles.length - 1
   <section class="bg-vanille text-ink">
     <div class="cv-container flex flex-col gap-5 pt-[84px] pb-28 lg:flex-row lg:items-end lg:justify-between lg:gap-14 lg:pt-[148px] lg:pb-40">
       <h1 class="cv-h1 lg:text-[88px]">{site.hero.title}</h1>
-      <div class="flex items-center gap-4 lg:max-w-[540px] lg:shrink-0 lg:gap-6 lg:pb-1">
+      <div class="cv-perch-row flex items-center gap-4 lg:max-w-[540px] lg:shrink-0 lg:gap-6 lg:pb-1">
         {/* As tall as the text beside it, so the gull can size itself to the room left under the title. */}
         <div class="cv-perch flex min-h-[92px] w-[92px] shrink-0 items-center self-stretch lg:min-h-[132px] lg:w-[132px]">
           <div class="relative -rotate-3">
@@ -205,10 +205,20 @@ const fullRow = (index: number) => !site.ebook && index === tiles.length - 1
     height: min(57px, var(--room));
     pointer-events: none;
   }
-  /* When the text is too short, mostly on tablets, the title sits right on the photo: no room for a gull. */
+  /* Shorter text leaves no room for a gull. */
   @container (min-height: 145px) {
     .cv-perch-gull {
       display: block;
+    }
+  }
+  /* Up to the desktop layout, the text is too short to make that room: add it above the photo. */
+  @media (486px <= width < 64rem) {
+    .cv-perch-row {
+      margin-top: 44px;
+    }
+    .cv-perch-gull {
+      display: block;
+      height: 57px;
     }
   }
   /* The title is beside the photo here, not above it. */

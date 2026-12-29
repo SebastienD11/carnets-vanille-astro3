@@ -1,15 +1,16 @@
 import { expect, test } from '@playwright/test'
 
-// The gull on Sarah's photo. Where the title leaves it no room (tablets), it is hidden instead.
+// The gull on Sarah's photo, at every width.
 for (const path of ['/', '/en/']) {
   test(`the gull stands on the photo and touches no text: ${path}`, async ({ page }) => {
     await page.goto(path)
     const gull = page.locator('.cv-perch-gull')
     await expect(gull).toHaveAttribute('aria-hidden', 'true')
-    for (const width of [320, 360, 390, 430, 480, 640, 768, 1024, 1100, 1280, 1536]) {
+    for (const width of [
+      320, 360, 390, 430, 480, 486, 520, 640, 768, 900, 1023, 1024, 1100, 1280, 1536
+    ]) {
       await page.setViewportSize({ width, height: 900 })
-      if (width <= 390 || width >= 1024) await expect(gull).toBeVisible()
-      if (!(await gull.isVisible())) continue
+      await expect(gull).toBeVisible()
       const { overlaps, sunk } = await gull.evaluate((element) => {
         const bird = element.getBoundingClientRect()
         const photo = element.parentElement!.querySelector('img')!.getBoundingClientRect()
