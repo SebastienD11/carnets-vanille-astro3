@@ -8,6 +8,7 @@ import PhotoTile from '../components/PhotoTile.astro'
 import SocialLink from '../components/SocialLink.astro'
 import PostGrid from '../components/PostGrid.astro'
 import { useTranslations } from '../i18n/ui'
+import Gull from '../icons/mascot/gull.svg'
 import mockup from '../images/banner-ebook-image.png'
 import portrait from '../images/sarah.webp'
 import { featuredPhoto } from '../lib/content'
@@ -50,15 +51,21 @@ const fullRow = (index: number) => !site.ebook && index === tiles.length - 1
     <div class="cv-container flex flex-col gap-5 pt-[84px] pb-28 lg:flex-row lg:items-end lg:justify-between lg:gap-14 lg:pt-[148px] lg:pb-40">
       <h1 class="cv-h1 lg:text-[88px]">{site.hero.title}</h1>
       <div class="flex items-center gap-4 lg:max-w-[540px] lg:shrink-0 lg:gap-6 lg:pb-1">
-        <Image
-          src={portrait}
-          alt={AUTHOR_PHOTO_ALT}
-          width={132}
-          height={132}
-          densities={[1, 2]}
-          loading="eager"
-          class="h-[92px] w-[92px] shrink-0 -rotate-3 rounded-lg border-4 border-white object-cover shadow-[0_8px_24px_rgb(28_25_23/0.18)] lg:h-[132px] lg:w-[132px]"
-        />
+        {/* As tall as the text beside it, so the gull can size itself to the room left under the title. */}
+        <div class="cv-perch flex min-h-[92px] w-[92px] shrink-0 items-center self-stretch lg:min-h-[132px] lg:w-[132px]">
+          <div class="relative -rotate-3">
+            <Image
+              src={portrait}
+              alt={AUTHOR_PHOTO_ALT}
+              width={132}
+              height={132}
+              densities={[1, 2]}
+              loading="eager"
+              class="h-[92px] w-[92px] rounded-lg border-4 border-white object-cover shadow-[0_8px_24px_rgb(28_25_23/0.18)] lg:h-[132px] lg:w-[132px]"
+            />
+            <Gull aria-hidden="true" class="cv-perch-gull" />
+          </div>
+        </div>
         <div class="flex flex-col items-start gap-2">
           <p class="font-voice text-[19px] leading-[1.3] italic lg:text-2xl">{site.hero.bio}</p>
           <p class="text-sm leading-relaxed font-extrabold">
@@ -182,3 +189,34 @@ const fullRow = (index: number) => !site.ebook && index === tiles.length - 1
     </section>
   </div>
 </main>
+
+<style>
+  .cv-perch {
+    container-type: size;
+  }
+  .cv-perch-gull {
+    /* Between the title and the photo: the 20px gap, plus what the text adds above the 92px photo. */
+    --room: calc(20px + (100cqh - 92px) / 2);
+    display: none;
+    position: absolute;
+    bottom: calc(100% - 3px);
+    left: 14%;
+    width: auto;
+    height: min(57px, var(--room));
+    pointer-events: none;
+  }
+  /* When the text is too short, mostly on tablets, the title sits right on the photo: no room for a gull. */
+  @container (min-height: 145px) {
+    .cv-perch-gull {
+      display: block;
+    }
+  }
+  /* The title is beside the photo here, not above it. */
+  @media (width >= 64rem) {
+    .cv-perch-gull {
+      display: block;
+      height: 82px;
+      bottom: calc(100% - 4px);
+    }
+  }
+</style>
