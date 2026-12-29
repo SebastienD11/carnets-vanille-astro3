@@ -76,7 +76,6 @@ export function linkSite(site: Site, library: Library, other?: Library): { site:
       coast: { ...coast, places: places('Menu, card', coast.places), all: link('Menu', coast.all) },
       more: links('Menu', site.menu.more)
     },
-    around: places('Trial home, card', site.around),
     more: links('Secondary link', site.more),
     footer: site.footer.map((column) => ({ ...column, links: links(`Footer "${column.title}", link`, column.links) })),
     legal: links('Footer link', site.legal),

@@ -11,11 +11,6 @@ export const FEATURES = {
    * Set to true to try it.
    */
   mobileBottomBar: false,
-  /**
-   * Small widget for Sarah to try the logo font and layout on the real site. Never shown on a
-   * production build. Remove it, with public/logos/options/, once the choice is made.
-   */
-  designSettings: true,
   /** Trial: soft fade between pages (PageTransitions.astro). Set to false to turn it off. */
   pageTransitions: true
 }
@@ -50,8 +45,6 @@ export type Site = {
     coast: { title: string; places: PlaceLink[]; all: NavLink }
     more: NavLink[]
   }
-  /** "Autour de Saint-Malo" on the trial pages home-2 and home-3. */
-  around: PlaceLink[]
   /** Secondary links on the home page. */
   more: NavLink[]
   footer: { title: string; links: NavLink[] }[]
@@ -73,7 +66,7 @@ export type Link = { label: string; href: string }
 export type Place = PlaceLink & { href: string; post: Post | null }
 
 /** The site with its links built, from getLinkedSite(). */
-export type LinkedSite = Omit<Site, 'nav' | 'tiles' | 'coast' | 'nearby' | 'menu' | 'around' | 'more' | 'footer' | 'legal' | 'ebook'> & {
+export type LinkedSite = Omit<Site, 'nav' | 'tiles' | 'coast' | 'nearby' | 'menu' | 'more' | 'footer' | 'legal' | 'ebook'> & {
   nav: Link[]
   tiles: (Place & { icon: TileIcon })[]
   coast: Omit<Site['coast'], 'places'> & { href: string; post: Post | null; places: Place[] }
@@ -83,7 +76,6 @@ export type LinkedSite = Omit<Site, 'nav' | 'tiles' | 'coast' | 'nearby' | 'menu
     coast: { title: string; places: Place[]; all: Link }
     more: Link[]
   }
-  around: Place[]
   more: Link[]
   footer: { title: string; links: Link[] }[]
   legal: Link[]
@@ -201,14 +193,6 @@ const fr: Site = {
       { label: "Et d'ailleurs", to: FR.monde }
     ]
   },
-  around: [
-    { label: 'Dinard', to: FR.dinard },
-    { label: 'Cancale', to: FR.cancale },
-    { label: 'Dinan', to: FR.dinan },
-    { label: 'Mont-Saint-Michel', to: FR.montSaintMichel },
-    { label: 'Cap Fréhel', to: FR.capFrehel },
-    { label: 'Saint-Suliac', to: FR.saintSuliac }
-  ],
   more: [
     { label: 'Ma boutique, Marée Haute Marée Basse', to: FR.boutique },
     { label: 'Mes 10 ans au Québec', to: FR.quebec },
@@ -350,13 +334,6 @@ const en: Site = {
       { label: 'Further afield', to: EN.world }
     ]
   },
-  around: [
-    { label: 'Dinard', to: EN.dinard },
-    { label: 'Cancale', to: EN.cancale },
-    { label: 'Dinan', to: EN.dinan },
-    { label: 'Mont-Saint-Michel', to: EN.montSaintMichel },
-    { label: 'Cap Fréhel', to: EN.capFrehel }
-  ],
   more: [
     { label: 'To Québec', to: EN.quebec },
     { label: 'Further afield', to: EN.world }
