@@ -25,6 +25,8 @@
       .then(() => {
         show('data-form-success', true)
         form.reset()
+        // The newsletter panel answers with its own message.
+        form.dispatchEvent(new Event('cv:sent', { bubbles: true }))
       })
       .catch((res) => {
         console.error(res?.statusText || res)

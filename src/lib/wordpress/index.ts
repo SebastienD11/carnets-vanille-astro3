@@ -119,6 +119,12 @@ export async function getEbookPrice(): Promise<string | null> {
   return `${price.toFixed(2).replace('.', ',')} €`
 }
 
+/** The cover on the ebook's page: the current edition's, flat. */
+export async function getEbookCover(): Promise<{ url: string } | null> {
+  const page = (await getSnapshot('fr')).pagesById.get(EBOOK_PAGE_ID)
+  return page?.acf?.content_image || null
+}
+
 // Related posts picked in WordPress, topped up from the same category when there are fewer than 3.
 export async function getRelatedPosts(post: Post, lang: string): Promise<Post[]> {
   const snapshot = await getSnapshot(lang)

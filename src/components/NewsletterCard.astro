@@ -1,9 +1,11 @@
 ---
 import { useTranslations } from '../i18n/ui'
+// An address rather than inline: the file only loads when the card comes near the screen.
+import gull from '../icons/mascot/gull-letter.svg?url'
 import PlaceText from './PlaceText.astro'
 
 type Props = {
-  /** With room, the envelope sits beside the text. In a narrow space the card stays the usual one. */
+  /** With room, the gull stands beside the text. In a narrow space the card stays the usual one. */
   wide?: boolean
   class?: string
 }
@@ -13,28 +15,35 @@ const t = useTranslations(Astro.currentLocale as 'fr')
 ---
 
 <div class:list={['group h-full overflow-hidden rounded-lg bg-vanille text-ink', wide && '@container', className]}>
-  <div class:list={['flex h-full flex-col gap-3 p-5 lg:p-6', wide && '@md:flex-row @md:items-center @md:gap-6 @lg:gap-8 @lg:p-8']}>
-    <svg
-      class:list={[
-        '-mt-6 -mr-8 mb-auto w-[180px] shrink-0 rotate-[8deg] self-end transition-transform duration-300 group-hover:-translate-y-1 group-hover:rotate-[3deg]',
-        wide && '@md:m-0 @md:w-[140px] @md:self-center @lg:w-[180px]'
-      ]}
-      viewBox="0 0 200 150"
-      fill="none"
-      aria-hidden="true"
-    >
-      <circle cx="118" cy="66" r="66" fill="#ff8b99"></circle>
-      <path d="M6 112c16-12 20 8 36-4s12-20 26-16" stroke="#1c1917" stroke-width="2.5" stroke-dasharray="2 8" stroke-linecap="round"></path>
-      <rect x="52" y="30" width="122" height="84" rx="10" fill="#fff" stroke="#1c1917" stroke-width="3"></rect>
-      <path d="m54 36 59 46a5 5 0 0 0 6 0l53-46" stroke="#1c1917" stroke-width="3" stroke-linejoin="round"></path>
-      <path d="M113 104c-10-7-16-12-16-19a8 8 0 0 1 16-3 8 8 0 0 1 16 3c0 7-6 12-16 19Z" fill="#ff8b99" stroke="#1c1917" stroke-width="3" stroke-linejoin="round"></path>
-    </svg>
-    <div class="flex flex-col gap-3">
+  <div
+    class:list={[
+      'grid h-full grid-rows-[auto_1fr_auto] p-5 lg:p-6',
+      wide && '@md:grid-cols-[auto_1fr] @md:grid-rows-[1fr_1fr] @md:gap-x-6 @md:py-0 @lg:gap-x-8'
+    ]}
+  >
+    <div class:list={['flex flex-col gap-2.5', wide && '@md:col-start-2 @md:self-end @md:pt-8']}>
       <h3 class="max-w-[17em] text-[22px] leading-tight lg:text-2xl"><PlaceText text={t('newsletter.card.title')} /></h3>
       <p class="text-[15px] leading-snug">{t('newsletter.card.subtitle')}</p>
-      <button type="button" data-dialog-open="cv-newsletter" class:list={['cv-btn cv-btn-ink w-full', wide && '@md:w-auto @md:self-start']}>
-        {t('newsletter.card.label')}
-      </button>
     </div>
+    {/* The front foot laps over the button, or meets the card's bottom edge. The bird leans on that foot on hover. */}
+    <img
+      src={gull}
+      alt=""
+      width="196"
+      height="164"
+      loading="lazy"
+      decoding="async"
+      class:list={[
+        'pointer-events-none relative z-1 mt-4 mr-2.5 -mb-1 w-[196px] origin-[74%_100%] self-end justify-self-end motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:-rotate-2',
+        wide && '@md:col-start-1 @md:row-span-2 @md:row-start-1 @md:mr-0 @md:mb-0 @md:w-[164px] @lg:w-[218px]'
+      ]}
+    />
+    <button
+      type="button"
+      data-dialog-open="cv-newsletter"
+      class:list={['cv-btn cv-btn-ink w-full', wide && '@md:col-start-2 @md:mt-3.5 @md:mb-8 @md:w-auto @md:self-start @md:justify-self-start']}
+    >
+      {t('newsletter.card.label')}
+    </button>
   </div>
 </div>
