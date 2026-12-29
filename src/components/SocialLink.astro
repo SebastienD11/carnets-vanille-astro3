@@ -1,0 +1,15 @@
+---
+// A link to one of Sarah's networks: its icon, then its name, always on one line.
+import SocialIcon from './SocialIcon.astro'
+
+type Props = {
+  social: { label: string; href: string }
+  class?: string
+  /** For the name only, such as an underline that must not run under the icon. */
+  nameClass?: string
+}
+
+const { social, class: className, nameClass } = Astro.props
+---
+
+<a href={social.href} target="_blank" rel="noopener" class:list={['whitespace-nowrap', className]}><SocialIcon name={social.label} class="mr-[0.4em] h-[1.3em] w-[1.3em] align-[-0.3em]" /><span class={nameClass}>{social.label}</span></a>

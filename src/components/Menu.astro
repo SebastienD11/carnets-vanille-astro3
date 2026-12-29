@@ -8,6 +8,7 @@ import Icon from './Icon.astro'
 import Logo from './Logo.astro'
 import LanguagePicker from './LanguagePicker.astro'
 import Photo from './Photo.astro'
+import SocialLink from './SocialLink.astro'
 
 type Props = { alternates?: Alternate[] }
 
@@ -29,17 +30,18 @@ const places = coast.places.map((place) => ({ ...place, photo: place.post && fea
     </button>
   </div>
   <div class="flex flex-col gap-6 px-4 pb-6">
-    <div data-stagger style="--i:0" class="flex items-center justify-between gap-3">
-      <ul class="flex flex-wrap gap-x-2.5 text-sm font-bold">
+    <div data-stagger style="--i:0" class="flex items-start justify-between gap-3">
+      {/* Two by two: four icons, their names and the languages do not fit on one row of a phone. */}
+      <ul class="grid grid-cols-[auto_auto] gap-x-6 text-[15px] font-bold">
         {
           site.socials.map((social) => (
             <li>
-              <a href={social.href} target="_blank" rel="noopener">{social.label}</a>
+              <SocialLink social={social} class="flex min-h-11 items-center" />
             </li>
           ))
         }
       </ul>
-      <LanguagePicker alternates={alternates} />
+      <LanguagePicker alternates={alternates} class="min-h-11 [&_a]:-m-3 [&_a]:p-3" />
     </div>
     <button
       type="button"

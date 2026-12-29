@@ -5,6 +5,7 @@ import { decode } from 'html-entities'
 import Icon from '../components/Icon.astro'
 import Pagination from '../components/Pagination.astro'
 import PhotoTile from '../components/PhotoTile.astro'
+import SocialLink from '../components/SocialLink.astro'
 import PostGrid from '../components/PostGrid.astro'
 import { useTranslations } from '../i18n/ui'
 import mockup from '../images/banner-ebook-image.png'
@@ -64,10 +65,7 @@ const fullRow = (index: number) => !site.ebook && index === tiles.length - 1
             {t('home.follow')}{' '}
             {
               homeSocials.map((social, index) => (
-                <>
-                  {index > 0 && (index === homeSocials.length - 1 ? ` ${t('home.followAnd')} ` : ', ')}
-                  <a href={social.href} target="_blank" rel="noopener" class="cv-text-link-dark">{social.label}</a>
-                </>
+                <>{index > 0 && (index === homeSocials.length - 1 ? ` ${t('home.followAnd')} ` : ', ')}<SocialLink social={social} nameClass="cv-text-link-dark" /></>
               ))
             }
           </p>

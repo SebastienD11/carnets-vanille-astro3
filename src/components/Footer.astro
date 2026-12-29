@@ -4,6 +4,7 @@ import { getLinkedSite } from '../lib/linkedSite'
 import type { Alternate } from '../lib/content'
 import Logo from './Logo.astro'
 import LanguagePicker from './LanguagePicker.astro'
+import SocialLink from './SocialLink.astro'
 
 type Props = { alternates?: Alternate[] }
 
@@ -33,11 +34,11 @@ const site = await getLinkedSite(lang)
       }
       <div class="col-span-2 lg:col-span-1">
         <p class="mb-3 hidden text-sm font-extrabold text-vanille lg:block">{t('footer.follow')}</p>
-        <ul class="flex flex-wrap gap-x-4 gap-y-2 font-bold lg:flex-col lg:font-normal">
+        <ul class="grid grid-cols-2 gap-x-6 gap-y-3 font-bold sm:flex lg:flex-col lg:gap-2 lg:font-normal">
           {
             site.socials.map((social) => (
               <li>
-                <a href={social.href} target="_blank" rel="noopener" class="hover:underline">{social.label}</a>
+                <SocialLink social={social} class="group" nameClass="group-hover:underline" />
               </li>
             ))
           }
