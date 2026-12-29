@@ -72,6 +72,7 @@
   --line-yellow: url("data:image/svg+xml;charset=utf-8,%3Csvg preserveAspectRatio='none' width='120' height='6' viewBox='0 0 120 6' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M119 0.8C60 4 50-0.5 1 1.5' stroke='%23ffcf00' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
   --line-yellow-dotted: url("data:image/svg+xml;charset=utf-8,%3Csvg preserveAspectRatio='none' width='120' height='6' viewBox='0 0 120 6' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M119 0.8C60 4 50-0.5 1 1.5' stroke='%23ffcf00' stroke-width='2' stroke-dasharray='2 5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
   --line-dark: url("data:image/svg+xml;charset=utf-8,%3Csvg preserveAspectRatio='none' width='120' height='6' viewBox='0 0 120 6' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M119 0.8C60 4 50-0.5 1 1.5' stroke='%231c1917' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  --line-dark-dotted: url("data:image/svg+xml;charset=utf-8,%3Csvg preserveAspectRatio='none' width='120' height='6' viewBox='0 0 120 6' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M119 0.8C60 4 50-0.5 1 1.5' stroke='%231c1917' stroke-width='2' stroke-dasharray='2 5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
   color-scheme: light;
 }
 
@@ -781,59 +782,6 @@ html:has(dialog[open]) {
   color: var(--color-ink);
 }
 
-/* Sarah's tips ("Mon conseil ?", prices...) are stored as verse blocks in WordPress. */
-.cv-prose pre {
-  position: relative;
-  margin-block: 1.8em;
-  padding: 18px 76px 18px 18px;
-  border-radius: var(--radius-lg);
-  background: var(--color-ink);
-  color: #fff;
-  font-family: var(--font-sans);
-  font-size: 1.0625rem;
-  line-height: 1.65;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.dark .cv-prose pre {
-  background: #38332e;
-}
-
-.cv-prose pre::after {
-  content: '';
-  position: absolute;
-  right: 12px;
-  bottom: -12px;
-  width: 56px;
-  height: calc(100% + 32px);
-  max-height: 200px;
-  background: url(/phare.svg) bottom center / contain no-repeat;
-  pointer-events: none;
-}
-
-.cv-prose pre em {
-  color: var(--color-vanille);
-  font-family: var(--font-voice);
-  font-size: 1.2em;
-  line-height: 1;
-}
-
-.cv-prose pre strong {
-  color: var(--color-vanille);
-}
-
-@media (min-width: 640px) {
-  .cv-prose pre {
-    padding: 24px 112px 24px 28px;
-  }
-
-  .cv-prose pre::after {
-    right: 20px;
-    width: 72px;
-  }
-}
-
 .cv-prose blockquote {
   margin-top: 1.4em;
   padding-left: 16px;
@@ -944,5 +892,122 @@ html:has(dialog[open]) {
   height: auto;
   aspect-ratio: 16 / 9;
   border-radius: var(--radius-lg);
+}
+
+/* Sarah's boxes: advice, practical info, notes and everything else. src/lib/adviceBlocks.ts gives each
+   one its type. Colours and dark text are the same in both themes.
+   To change a drawing, replace its file in src/icons/advice/ and give its size on a computer here.
+   "no-inline" keeps the files out of the stylesheet, so a page only downloads the drawings it shows. */
+.cv-prose .cv-advice {
+  container-type: inline-size;
+  /* Leaves room above for the gull's head, which rises out of a short box. */
+  margin-block: 2.6em;
+  --line-yellow: var(--line-dark);
+  --line-yellow-dotted: var(--line-dark-dotted);
+}
+
+.cv-advice[data-advice='advice'] {
+  --box: var(--color-vanille);
+  --drawing: url('../icons/advice/advice.svg?no-inline');
+  --w: 112px;
+  --h: 146px;
+}
+
+.cv-advice[data-advice='info'] {
+  --box: #ffb8c4;
+  --drawing: url('../icons/advice/info.svg?no-inline');
+  --w: 121px;
+  --h: 146px;
+}
+
+.cv-advice[data-advice='note'] {
+  --box: #b9c4ff;
+  --drawing: url('../icons/advice/note.svg?no-inline');
+  --w: 133px;
+  --h: 112px;
+}
+
+.cv-advice[data-advice='other'] {
+  --box: #c6ea96;
+  --drawing: url('../icons/advice/other.svg?no-inline');
+  --w: 114px;
+  --h: 146px;
+}
+
+/* Phone sizes. --middle is where the drawing is centred, from the right edge. */
+.cv-advice pre {
+  --scale: 0.7;
+  --middle: 58px;
+  position: relative;
+  align-content: center;
+  min-height: 104px;
+  padding: 18px 112px 18px 18px;
+  border: 2.5px solid var(--color-ink);
+  border-radius: 20px;
+  background-color: var(--box);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  break-inside: avoid;
+}
+
+/* One foot is drawn 4px higher than the other. The gull is lowered until both reach the outline, and
+   what would go past the outline is cut off. The note's lowest point is its notepad: it needs less. */
+.cv-advice pre::after {
+  --sink: calc(5.5px * var(--scale));
+  content: '';
+  position: absolute;
+  right: var(--middle);
+  bottom: calc(-1 * var(--sink));
+  width: calc(var(--w) * var(--scale));
+  height: calc(var(--h) * var(--scale));
+  transform: translateX(50%);
+  background: var(--drawing) bottom / contain no-repeat;
+  clip-path: inset(0 0 calc(var(--sink) - 0.5px));
+  pointer-events: none;
+}
+
+.cv-advice[data-advice='note'] pre::after {
+  --sink: 2px;
+}
+
+/* Very narrow box, or very large text: the drawing goes under the text instead of beside it. */
+@container (max-width: 18.5em) {
+  .cv-advice pre {
+    padding-right: 18px;
+    padding-bottom: calc(var(--h) * var(--scale) + 12px);
+  }
+
+  .cv-prose .cv-advice em {
+    font-size: 1.25em;
+  }
+}
+
+@container (min-width: 560px) {
+  .cv-advice pre {
+    --scale: 1;
+    --middle: 88px;
+    min-height: 118px;
+    padding: 24px 176px 24px 28px;
+  }
+}
+
+.cv-advice em {
+  font-family: var(--font-voice);
+  font-size: 1.5em;
+  line-height: 1;
+}
+
+.cv-advice :focus-visible {
+  outline-color: var(--color-ink);
+}
+
+.cv-prose .cv-advice mark {
+  margin: 0;
+  padding: 0;
+  background: none;
 }
 }

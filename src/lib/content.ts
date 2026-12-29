@@ -1,5 +1,6 @@
 // Turns the HTML stored in WordPress into what templates render.
 import { decode } from 'html-entities'
+import { markAdviceBlocks } from './adviceBlocks'
 import type { Node, Post } from './wordpress/types'
 
 const siteUrl =
@@ -72,7 +73,7 @@ const lazyImages = (html: string) =>
   html.replace(/<img(?![^>]*\sloading=)/g, '<img loading="lazy" decoding="async"')
 
 export function processContent(raw: string) {
-  const { html, toc } = addHeadingAnchors(lazyImages(replaceInternalLinks(raw)))
+  const { html, toc } = addHeadingAnchors(markAdviceBlocks(lazyImages(replaceInternalLinks(raw))))
   return { segments: splitOnShortcodes(html), toc }
 }
 

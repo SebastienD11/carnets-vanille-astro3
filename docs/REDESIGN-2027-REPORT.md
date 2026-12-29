@@ -67,7 +67,7 @@ of today's 54s of prerendering is the one WordPress fetch.
   including the duplicated `en/` folder. `Astro.currentLocale` comes from the URL.
 - **flowbite removed.** Menu, search, newsletter and purchase confirmation are native `<dialog>`.
 - **`@wordpress/block-library` removed.** That was most of the 781 packages. I scanned all 167
-  articles and styled only the blocks they use. The 213 "Le +" verse blocks are now the vanille callout.
+  articles and styled only the blocks they use. The verse blocks are Sarah's coloured boxes, see "Advice boxes" in the README.
 - **Workers.** `wrangler.jsonc` is ready. Only `/api/*` and the download page wake the Worker.
 
 Bugs fixed on the way:

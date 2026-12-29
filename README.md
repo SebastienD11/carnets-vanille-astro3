@@ -97,6 +97,14 @@ Three WordPress behaviors to know about, all handled in `src/lib/wordpress/`:
 navigation, edit `src/lib/site.ts`. English must only link to pages that exist in English:
 `npm run check:build` reports any that do not.
 
+### Advice boxes
+
+The "verse" blocks of an article become coloured boxes: advice (yellow), practical info (pink), note (blue)
+or everything else (green). `src/lib/adviceBlocks.ts` chooses from the block's first words. To choose by
+hand, write `conseil`, `infos`, `note` or `autre` (or `advice`, `info`, `note`, `other`) in the block's
+"Additional CSS class" field in WordPress. To change a drawing, replace its file in `src/icons/advice/` and
+set its size in `src/styles/global.css`.
+
 ### Changing the logo
 
 Replace the files in `public/logos/` under the same names, then run `node scripts/generate-icons.mjs`.
