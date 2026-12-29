@@ -28,12 +28,14 @@ const tiles = withPhotos(site.tiles)
 const coastPost = site.coast.post
 const coastPlaces = withPhotos(site.coast.places)
 const nearby = withPhotos(site.nearby)
-// Two places fill the row with wide cards. Three or more scroll sideways on phones.
+// The coast grid, all in one: the big photo, the coast places, then a last row with the nearby ones.
 const nearbyPair = nearby.length <= 2
 // Beside the big photo on desktop: the last two places share the bottom row, the others the top one.
+// On phones, two per row: with an odd count, the last one takes a whole row.
 const coastSpanOf = (index: number) => {
-  if (index >= coastPlaces.length - 2) return 'lg:col-span-3'
-  return coastPlaces.length === 5 ? 'lg:col-span-2' : 'lg:col-span-6'
+  const wide = index === coastPlaces.length - 1 && coastPlaces.length % 2 === 1
+  const desktop = index >= coastPlaces.length - 2 ? 'lg:col-span-3' : coastPlaces.length === 5 ? 'lg:col-span-2' : 'lg:col-span-6'
+  return [wide ? 'max-md:col-span-2 max-md:aspect-[8/5]' : 'max-md:aspect-[4/5]', 'md:col-span-2 md:max-lg:aspect-[4/3]', desktop]
 }
 const price = site.ebook ? await getEbookPrice() : null
 // The first tile fills the left block. The last one shares the bottom row with the ebook,
@@ -133,44 +135,25 @@ const fullRow = (index: number) => !site.ebook && index === tiles.length - 1
         <h2 class="cv-h2">{site.coast.title}</h2>
         <p class="text-[17px] leading-normal lg:text-lg">{site.coast.intro}</p>
       </div>
-      <div class="grid gap-2 lg:grid-cols-2 lg:gap-3">
+      <ul class="grid grid-cols-2 gap-2 md:grid-cols-6 lg:auto-rows-[230px] lg:grid-cols-12 lg:gap-3">
         {
           coastPost && (
-            <PhotoTile
-              href={site.coast.href}
-              label={decode(coastPost.title.rendered)}
-              photo={featuredPhoto(coastPost)}
-              icon="pin"
-              large
-              class="aspect-[16/11] sm:aspect-[16/9] lg:aspect-auto"
-            />
+            <li class="col-span-full aspect-[16/11] sm:aspect-[16/9] lg:col-span-6 lg:row-span-2 lg:aspect-auto">
+              <PhotoTile href={site.coast.href} label={decode(coastPost.title.rendered)} photo={featuredPhoto(coastPost)} icon="pin" large class="h-full" />
+            </li>
           )
         }
-        <ul class="-mx-4 flex snap-x scroll-pl-4 gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:grid md:auto-cols-fr md:grid-flow-col md:overflow-visible md:px-0 lg:auto-cols-auto lg:grid-flow-row lg:grid-cols-6 lg:grid-rows-[230px_230px] lg:gap-3">
-          {
-            coastPlaces.map((place, index) => (
-              <li class:list={['w-[150px] shrink-0 snap-start md:w-auto', coastSpanOf(index)]}>
-                <PhotoTile href={place.href} label={place.label} photo={place.photo} crop={place.crop} class="aspect-[4/5] lg:aspect-auto lg:h-full" />
-              </li>
-            ))
-          }
-        </ul>
-      </div>
-    </section>
-
-    <section class="flex flex-col gap-4">
-      <h2 class="cv-h2">{t('home.around')}</h2>
-      <ul class="-mx-4 flex snap-x scroll-pl-4 gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:grid md:auto-cols-fr md:grid-flow-col md:overflow-visible md:px-0 lg:gap-3">
+        {
+          coastPlaces.map((place, index) => (
+            <li class:list={coastSpanOf(index)}>
+              <PhotoTile href={place.href} label={place.label} photo={place.photo} crop={place.crop} class="h-full" />
+            </li>
+          ))
+        }
         {
           nearby.map((place) => (
-            <li class:list={[nearbyPair ? 'flex-1' : 'w-[150px] shrink-0', 'snap-start md:w-auto']}>
-              <PhotoTile
-                href={place.href}
-                label={place.label}
-                photo={place.photo}
-                budget={nearbyPair ? 'feature' : undefined}
-                class={nearbyPair ? 'aspect-square md:aspect-[3/2] lg:aspect-[2/1]' : 'aspect-[4/5] lg:aspect-[4/3]'}
-              />
+            <li class:list={['max-md:aspect-[4/5]', nearbyPair ? 'md:col-span-3 md:max-lg:aspect-[2/1] lg:col-span-6' : 'md:col-span-2 md:max-lg:aspect-[4/3] lg:col-span-3']}>
+              <PhotoTile href={place.href} label={place.label} photo={place.photo} crop={place.crop} budget={nearbyPair ? 'feature' : undefined} class="h-full" />
             </li>
           ))
         }

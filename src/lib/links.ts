@@ -70,7 +70,7 @@ export function linkSite(site: Site, library: Library, other?: Library): { site:
       post: postOf(site.coast.to),
       places: places(`Home block "${site.coast.title}", card`, site.coast.places)
     },
-    nearby: places('Home, around Saint-Malo, card', site.nearby),
+    nearby: places(`Home block "${site.coast.title}", last row, card`, site.nearby),
     menu: {
       town: { ...town, links: links('Menu', town.links), all: link('Menu', town.all) },
       coast: { ...coast, places: places('Menu, card', coast.places), all: link('Menu', coast.all) },

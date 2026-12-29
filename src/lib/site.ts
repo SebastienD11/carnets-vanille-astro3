@@ -42,7 +42,7 @@ export type Site = {
   tiles: (PlaceLink & { icon: TileIcon })[]
   /** Côte d'Émeraude block on the home page: the article on the whole coast, then 3 or 5 places. */
   coast: { title: string; intro: string; to: WpRef; places: PlaceLink[] }
-  /** "Autour de Saint-Malo" on the home page, without the places already in `coast` or `tiles`. */
+  /** Last row of the Côte d'Émeraude block: 2 or 4 places, without those already in `coast` or `tiles`. */
   nearby: PlaceLink[]
   /** Mobile menu, in three groups. The ebook button sits between the coast and the last one. */
   menu: {
@@ -356,7 +356,7 @@ const en: Site = {
   },
   nearby: [
     { label: 'Dinan', to: EN.dinan },
-    { label: 'Dol-de-Bretagne', to: EN.dolDeBretagne }
+    { label: 'Dol-de-Bretagne', to: EN.dolDeBretagne, crop: 'lg:object-top' }
   ],
   menu: {
     town: {
