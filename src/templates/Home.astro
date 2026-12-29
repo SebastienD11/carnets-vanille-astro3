@@ -2,6 +2,7 @@
 // A short vanilla intro, then the guide itself as a grid of real photos.
 import { Image } from 'astro:assets'
 import { decode } from 'html-entities'
+import EbookWall from '../components/EbookWall.astro'
 import Icon from '../components/Icon.astro'
 import Pagination from '../components/Pagination.astro'
 import PhotoTile from '../components/PhotoTile.astro'
@@ -9,7 +10,6 @@ import SocialLink from '../components/SocialLink.astro'
 import PostGrid from '../components/PostGrid.astro'
 import { useTranslations } from '../i18n/ui'
 import Gull from '../icons/mascot/gull.svg'
-import mockup from '../images/banner-ebook-image.png'
 import portrait from '../images/sarah.webp'
 import { featuredPhoto } from '../lib/content'
 import { AUTHOR_PHOTO_ALT, homeSocials, type Place } from '../lib/site'
@@ -105,12 +105,17 @@ const fullRow = (index: number) => !site.ebook && index === tiles.length - 1
         {
           site.ebook && (
             <li class="col-span-2">
-              <a href={site.ebook.href} class="group flex h-full items-center justify-between gap-2 overflow-hidden rounded-lg bg-ink p-4 text-white lg:p-5 dark:bg-surface">
-                <span class="flex flex-col gap-2">
+              <a href={site.ebook.href} class="group flex h-full min-h-[140px] overflow-hidden rounded-lg bg-ink text-white dark:bg-surface">
+                <span class="flex min-w-0 flex-1 flex-col justify-center gap-2 py-4 pl-4 lg:gap-3 lg:py-5 lg:pl-5">
                   <span class="font-display text-xl leading-tight font-extrabold tracking-tight lg:text-2xl">{site.ebook.title}</span>
-                  <span class="cv-btn cv-btn-primary cv-btn-pill self-start">{price ? `${site.ebook.cta} · ${price}` : site.ebook.cta}</span>
+                  <span class="cv-btn cv-btn-primary cv-btn-pill self-start max-sm:px-3">{price ? `${site.ebook.cta} · ${price}` : site.ebook.cta}</span>
                 </span>
-                <Image src={mockup} alt="" widths={[200, 400]} sizes="200px" quality={78} class="h-auto w-[120px] shrink-0 -rotate-3 transition-transform duration-300 group-hover:scale-105 lg:w-[190px]" />
+                <EbookWall
+                  cut="right"
+                  sizes="(min-width: 640px) and (min-resolution: 1.5dppx) 220px, (min-width: 640px) 290px, 146px"
+                  class="w-[33%] shrink-0 sm:w-[44%]"
+                  imageClass="top-1/2 left-0 h-auto min-h-full w-[130%] origin-right -translate-y-1/2 object-cover object-left sm:min-h-[152%] sm:w-full sm:-translate-y-[33%] lg:min-h-[120%] lg:w-[130%] lg:-translate-y-[42%] motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105"
+                />
               </a>
             </li>
           )

@@ -423,6 +423,35 @@
     }
   }
 
+  /* The luggage tag on the free excerpt form. Everything follows its font size, the drawing included.
+     It hangs over the pages: above the title on a narrow card, beside it on a wide one. */
+  .cv-ebook-tag {
+    position: absolute;
+    z-index: 1;
+    right: 5cqw;
+    top: calc(100cqw * 38 / 53 - 4.1em);
+    width: 7.8em;
+    padding: 0.55em 0.55em 0.55em 2.55em;
+    background: no-repeat center / 100% auto;
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    text-align: center;
+    transform: rotate(-6deg);
+  }
+
+  @container (min-width: 36rem) {
+    .cv-ebook-tag {
+      right: auto;
+      left: calc(38cqw - 8.6em);
+      top: auto;
+      bottom: 1.6em;
+    }
+  }
+
   /* Native <dialog> panels: menu, search, newsletter, purchase confirmation. */
   .cv-dialog::backdrop {
     background: rgb(15 13 12 / 0.6);

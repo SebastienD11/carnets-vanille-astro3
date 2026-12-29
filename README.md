@@ -100,6 +100,13 @@ navigation, edit `src/lib/site.ts`. English must only link to pages that exist i
 
 Replace the files in `public/logos/` under the same names, then run `node scripts/generate-icons.mjs`.
 
+### Changing the ebook picture
+
+The pages shown on the ebook cards and the free excerpt form are three prepared pictures,
+`src/images/ebook-wall-*.webp`, placed by `src/components/EbookWall.astro`. For a new edition, export the
+pages listed in `scripts/generate-ebook-wall.mjs` as images 900px wide, keep them out of the repository
+(they are readable), and run `node scripts/generate-ebook-wall.mjs <folder>`.
+
 ### Mobile bottom bar
 
 Built but off. Set `FEATURES.mobileBottomBar` to `true` in `src/lib/site.ts`.

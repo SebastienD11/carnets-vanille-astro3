@@ -84,6 +84,7 @@ export const ui = {
       '<strong>180+ pages</strong> in PDF format on Saint-Malo and the Emerald Coast. Compatible with your tablet.',
     'ebook.banner.buy.title': 'Prepare your trip with my ebook "Discovering Saint-Malo"!',
     'ebook.banner.sample.submit': 'Get my sample',
+    'ebook.banner.sample.tag': 'Free sample',
     'ebook.banner.sample.subtitle':
       'You will also receive my newsletter on Saint-Malo and Brittany',
     'ebook.banner.sample.success':
@@ -255,6 +256,7 @@ export const ui = {
       "<strong>180+ pages</strong> au format PDF sur Saint-Malo et la Côte d'Émeraude. Compatible avec votre tablette.",
     'ebook.banner.buy.title': 'Préparez votre voyage avec mon ebook “Découvrir Saint-Malo” !',
     'ebook.banner.sample.submit': 'Recevoir mon extrait',
+    'ebook.banner.sample.tag': 'Extrait gratuit',
     'ebook.banner.sample.subtitle':
       'Vous recevrez également ma newsletter sur Saint-Malo et la Bretagne.',
     'ebook.banner.sample.success':
