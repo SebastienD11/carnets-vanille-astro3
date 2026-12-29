@@ -30,8 +30,9 @@ export function launch(gull: SVGSVGElement, signal: AbortSignal): Feather | unde
   }
   const up = bird.height * 0.62
   const down = Math.min(area.height - start.y, bird.height * 3.1)
-  // Now and then it leaves to the left, where there is room.
-  const side = start.x > bird.width && Math.random() < 0.25 ? -1 : 1
+  // To the right, and now and then to the left. Where one side has no room, always to the other.
+  const room = { left: start.x > bird.width, right: area.width - start.x > bird.width * 0.8 }
+  const side = room.left && (!room.right || Math.random() < 0.25) ? -1 : 1
 
   // Thrown up, then swinging down.
   const at = (time: number) => {

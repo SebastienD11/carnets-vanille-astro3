@@ -505,7 +505,7 @@
     font-weight: 700;
   }
 
-  /* The menu button: a gull's head and its word (GullBadge.astro), the same in the header and in the
+  /* The menu button: a gull with a chip and its word (GullBadge.astro), the same in the header and in the
      menu. The button is as tall as the bar, for the thumb. */
   .cv-badge-button {
     position: relative;
@@ -573,7 +573,7 @@
     }
 
     #cv-menu[open] .cv-badge-pupil {
-      transform: translate(-12px, 18px);
+      transform: translate(44px, 8px);
 
       @starting-style {
         transform: none;
@@ -590,12 +590,12 @@
 
     58%,
     72% {
-      transform: translate(58px, -26px);
+      transform: translate(84px, -50px);
     }
 
     78%,
     90% {
-      transform: translate(-14px, 10px);
+      transform: translate(22px, -70px);
     }
   }
 

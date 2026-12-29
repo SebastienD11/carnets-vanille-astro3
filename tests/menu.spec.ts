@@ -152,7 +152,7 @@ test('the eyes glance around, then look down at the open menu', async ({ page })
   await open(page)
   expect(await looks()).toBe(0)
   for (const pupil of await closer(page).locator('.cv-badge-pupil').all()) {
-    await expect(pupil).toHaveCSS('transform', 'matrix(1, 0, 0, 1, -12, 18)')
+    await expect(pupil).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 44, 8)')
   }
 })
 

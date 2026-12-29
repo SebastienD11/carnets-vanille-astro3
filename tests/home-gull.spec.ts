@@ -11,7 +11,7 @@ for (const path of ['/', '/en/']) {
     ]) {
       await page.setViewportSize({ width, height: 900 })
       await expect(gull).toBeVisible()
-      const { overlaps, sunk } = await gull.evaluate((element) => {
+      const { overlaps, sunk, clear } = await gull.evaluate((element) => {
         const bird = element.getBoundingClientRect()
         const photo = element.parentElement!.querySelector('img')!.getBoundingClientRect()
         const texts = [
@@ -24,7 +24,9 @@ for (const path of ['/', '/en/']) {
           range.selectNodeContents(text)
           return [...range.getClientRects()].map((box) => ({ text: text.textContent, box }))
         })
+        const badge = document.querySelector('header .cv-badge')!.getBoundingClientRect()
         return {
+          clear: badge.width ? bird.top - badge.bottom : 1,
           // A line of the title keeps empty space under its letters: a quarter of its height at most.
           overlaps: boxes
             .filter(({ box }) => box.left < bird.right && box.right > bird.left)
@@ -34,6 +36,11 @@ for (const path of ['/', '/en/']) {
         }
       })
       expect(overlaps, `${width}px`).toEqual([])
+      expect(clear, `${width}px`).toBeGreaterThan(0)
+      // The header slides to its new width.
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.scrollWidth), { message: `${width}px` })
+        .toBe(width)
       expect(sunk, `${width}px`).toBeGreaterThan(0)
       expect(sunk, `${width}px`).toBeLessThan(16)
     }

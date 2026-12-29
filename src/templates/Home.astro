@@ -43,18 +43,19 @@ const spanOf = (index: number) => {
   if (index < tiles.length - 1) return 'aspect-square lg:aspect-auto'
   return ['col-span-2 aspect-[16/9] lg:aspect-auto', !site.ebook && 'lg:col-span-4']
 }
+// Beside the photo, "Saint-Malo" never breaks at its hyphen.
+const heroTitle = site.hero.title.replace(/\S+-\S+/g, '<span class="max-lg:whitespace-nowrap">$&</span>')
 const fullRow = (index: number) => !site.ebook && index === tiles.length - 1
 ---
 
 {/* Positioned for the gull's feather. */}
 <main class="relative">
   <section class="bg-vanille text-ink">
-    <div class="cv-container flex flex-col gap-5 pt-[84px] pb-28 lg:flex-row lg:items-end lg:justify-between lg:gap-14 lg:pt-[148px] lg:pb-40">
-      <h1 class="cv-h1 lg:text-[88px]">{site.hero.title}</h1>
-      <div class="cv-perch-row flex items-center gap-4 lg:max-w-[540px] lg:shrink-0 lg:gap-6 lg:pb-1">
-        {/* As tall as the text beside it, so the gull can size itself to the room left under the title. */}
-        <div class="cv-perch flex min-h-[92px] w-[92px] shrink-0 items-center self-stretch lg:min-h-[132px] lg:w-[132px]">
-          <div class="relative -rotate-3">
+    <div class="cv-hero cv-container pt-[84px] pb-28 lg:flex lg:items-end lg:justify-between lg:gap-14 lg:pt-[148px] lg:pb-40">
+      <h1 class="cv-hero-title cv-h1 lg:text-[88px]" set:html={heroTitle} />
+      <div class="contents lg:flex lg:max-w-[540px] lg:shrink-0 lg:items-center lg:gap-6 lg:pb-1">
+        <div class="cv-perch flex shrink-0 items-center self-stretch">
+          <div class="relative rotate-3 lg:-rotate-3">
             <Image
               src={portrait}
               alt={AUTHOR_PHOTO_ALT}
@@ -62,14 +63,14 @@ const fullRow = (index: number) => !site.ebook && index === tiles.length - 1
               height={132}
               densities={[1, 2]}
               loading="eager"
-              class="h-[92px] w-[92px] rounded-lg border-4 border-white object-cover shadow-[0_8px_24px_rgb(28_25_23/0.18)] lg:h-[132px] lg:w-[132px]"
+              class="size-(--photo) rounded-lg border-4 border-white object-cover shadow-[0_8px_24px_rgb(28_25_23/0.18)]"
             />
             {/* A surprise for the eye, not a control: nothing to announce, and no stop for the keyboard. */}
             <Gull aria-hidden="true" class="cv-perch-gull" />
           </div>
         </div>
-        <div class="flex flex-col items-start gap-2">
-          <p class="font-voice text-[19px] leading-[1.3] italic lg:text-2xl">{site.hero.bio}</p>
+        <div class="cv-hero-text flex flex-col items-start gap-2">
+          <p class="font-voice text-[19px] leading-[1.3] italic md:text-2xl">{site.hero.bio}</p>
           <p class="text-sm leading-relaxed font-extrabold">
             {t('home.follow')}{' '}
             {
@@ -202,18 +203,58 @@ const fullRow = (index: number) => !site.ebook && index === tiles.length - 1
 </script>
 
 <style>
-  .cv-perch {
-    container-type: size;
+  .cv-hero {
+    --photo: 132px;
+    --gull: 82px;
+  }
+  /* Up to the desktop layout: title and text on the left, the photo and its gull beside both. */
+  @media (width < 64rem) {
+    .cv-hero {
+      --photo: 112px;
+      --gull: 70px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) var(--photo);
+      gap: 14px 18px;
+    }
+    .cv-hero-title {
+      align-self: end;
+      /* Full lines, not balanced ones: "De retour à / Saint-Malo". */
+      text-wrap: wrap;
+    }
+    .cv-perch {
+      grid-area: 1 / 2 / span 2;
+      /* The gull above makes the pair look high. */
+      translate: 0 12px;
+    }
+    .cv-hero-text {
+      grid-area: 2 / 1;
+    }
+  }
+  @media (width <= 360px) {
+    .cv-hero {
+      --photo: 88px;
+      --gull: 56px;
+      column-gap: 12px;
+    }
+  }
+  /* The text gets shorter than the photo and the gull: they make their own room. */
+  @media (480px <= width < 64rem) {
+    .cv-hero {
+      --photo: 132px;
+      --gull: 82px;
+      column-gap: 32px;
+    }
+    .cv-perch {
+      padding-top: var(--gull);
+      translate: none;
+    }
   }
   .cv-perch-gull {
-    /* Between the title and the photo: the 20px gap, plus what the text adds above the 92px photo. */
-    --room: calc(20px + (100cqh - 92px) / 2);
-    display: none;
     position: absolute;
     bottom: calc(100% - 3px);
     left: 14%;
     width: auto;
-    height: min(57px, var(--room));
+    height: var(--gull);
     overflow: visible;
     transform-origin: 62% 100%;
     pointer-events: none;
@@ -248,27 +289,8 @@ const fullRow = (index: number) => !site.ebook && index === tiles.length - 1
     left: 0;
     max-width: none;
   }
-  /* Shorter text leaves no room for a gull. */
-  @container (min-height: 145px) {
-    .cv-perch-gull {
-      display: block;
-    }
-  }
-  /* Up to the desktop layout, the text is too short to make that room: add it above the photo. */
-  @media (486px <= width < 64rem) {
-    .cv-perch-row {
-      margin-top: 44px;
-    }
-    .cv-perch-gull {
-      display: block;
-      height: 57px;
-    }
-  }
-  /* The title is beside the photo here, not above it. */
   @media (width >= 64rem) {
     .cv-perch-gull {
-      display: block;
-      height: 82px;
       bottom: calc(100% - 4px);
     }
   }
