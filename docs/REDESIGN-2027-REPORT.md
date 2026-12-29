@@ -1,21 +1,49 @@
-# Redesign 2027: morning report
+# Redesign 2027
 
-The current blog now runs on the new identity, on Astro 7 and Tailwind 4, with a much faster build.
-Nothing was pushed or deployed and WordPress was not touched.
+The blog on the 2027 identity, with Astro 7, Tailwind 4 and a much faster build. Updated on 2026-12-29.
+Sections marked "November" are the first report, kept as a record.
 
-## To see it
+Review copy, not indexed: https://2027.carnetsvanille.com. Only its search works: forms, checkout and the
+download page stop at the 404 page on purpose, so they cannot reach the real MailerLite, WordPress or Stripe.
 
-Node 24 is now required. It is installed with nvm, but your default may still be older.
+## Launch
 
-```bash
-nvm use 24
-```
+The live site already runs on the Cloudflare Worker `carnets-vanille`, since 2026-12-08. Launching is merging
+this branch into `master`: no change of domain, DNS, Stripe or MailerLite address.
 
-```bash
-npm run dev
-```
+1. **Cloudflare, Worker `carnets-vanille`, Builds**: check that the last nightly builds succeeded. GitHub only
+   shows that they were asked for.
+2. **Build variables** (names in `docs/WORKERS-MIGRATION.md`, step 4): `CUSTOM_ENV` must be `production`. It
+   selects the live Stripe ids, turns on the Stay22 links and leaves out drafts. No new variable or secret.
+3. **Rehearse a purchase** with Stripe test money: publish this branch on build.carnetsvanille.com with
+   `npm run deploy:preview`, then run the purchase test (`docs/DOWNLOADS.md`).
+4. **WordPress**: change the home page's SEO title, in both languages.
+5. **Merge.** Cloudflare builds and publishes in 2 to 3 minutes. Readers see the old site until then, and keep
+   it if the build fails. The smoke tests wait for the new version, then run.
+6. **Check the live site**: search in both languages, a newsletter sign-up and a comment with your own address,
+   the free extract, then one real ebook purchase (download page, email, link, refund). In Stripe, check that the
+   webhook deliveries succeed.
 
-## Results
+### Rollback
+
+1. Cloudflare, Worker `carnets-vanille`, Deployments: roll back to the previous version. It is immediate.
+2. The same day, revert the merge on `master`. Otherwise the next nightly build publishes the redesign again.
+
+The old Pages project is not a way back: its address answers 404.
+
+### After the launch
+
+- Review copies: the `carnets-vanille-2027` and `carnets-vanille-preview` Workers and their domains in Cloudflare,
+  the `preview-2027` and `preview` environments in `wrangler.jsonc`, the `deploy:2027` and `deploy:preview` scripts,
+  `scripts/preview-links.mjs`, and their lines in `public/_headers`.
+- The old Pages project. It still tries to build pull requests, which is why their "Cloudflare Pages" check fails.
+
+### If a build fails after a change in WordPress
+
+Menus and home cards link to WordPress by id. Unpublishing one of those articles or pages stops the build, with a
+message that names the card, and the site keeps its last version. Republish it, or change `src/lib/site.ts`.
+
+## Results (November)
 
 | | Before | After |
 | :--- | :--- | :--- |
@@ -40,7 +68,7 @@ of today's 54s of prerendering is the one WordPress fetch.
 - **flowbite removed.** Menu, search, newsletter and purchase confirmation are native `<dialog>`.
 - **`@wordpress/block-library` removed.** That was most of the 781 packages. I scanned all 167
   articles and styled only the blocks they use. The 213 "Le +" verse blocks are now the vanille callout.
-- **Workers.** `wrangler.jsonc` is ready. Only `/api/*` and `/preview/*` wake the Worker.
+- **Workers.** `wrangler.jsonc` is ready. Only `/api/*` and the download page wake the Worker.
 
 Bugs fixed on the way:
 
@@ -51,7 +79,7 @@ Bugs fixed on the way:
 - Dark mode flashed white on load.
 - Paginated canonicals now end with a slash, matching the served URL.
 
-## What I checked
+## What was checked (November)
 
 - All 338 URLs from the baseline exist, in both a local build and a Cloudflare-style production build.
 - 0 problems across every page: language, title, canonical, raw shortcodes, broken internal links,
@@ -66,19 +94,12 @@ Bugs fixed on the way:
 - Screens viewed: home, article, destination, list, ebook, Linktree, 404, menu, search, newsletter,
   mostly mobile and in light or dark. No horizontal overflow on 15 sampled pages at 375px.
 
-## What I did not check
+## What is still untested
 
-- **No form was submitted**, as you asked: comments, newsletter, free extract. Their payloads are the
-  same as before but they are untested end to end.
-- **Stripe checkout was not run** (no key). I kept Stripe on v18 on purpose: a major upgrade of payment
-  code cannot be tested tonight.
-- **Nothing ran on real Cloudflare.** Only the local Workers runtime and a dry run.
-- Stay22 and Plausible load in production mode, but I did not watch them work.
-- `/preview/*` was built but never opened, since it needs a real revision.
-- **The Playwright tests were not run** and were not updated. Their selectors target the old markup, so
-  expect failures. They need rewriting.
-- Tablet size, and not every template in both themes. The browser pane could not open the https dev
-  server because of its self-signed certificate, so I reviewed the built site instead.
+- A real purchase, comment or sign-up on the new design. The routes were tested with fake Stripe, MailerLite and
+  WordPress services.
+- Stay22 and Plausible load in production mode, but nobody has watched them work.
+- The mobile menu's animation and scroll lock on a real iPhone.
 
 ## Differences from the Paper boards
 
@@ -123,43 +144,24 @@ All of this comes from the Paper boards, not from her:
    before. An ACF field would be better.
 5. Earlier content flags: the Route du Rhum "Fort-de-France en Guadeloupe" error, stale event dates, the
    Pétille invited-visit disclosure, Ti/Ty Nevez.
-6. `robots.txt` points to a sitemap on `content.carnetsvanille.com`. I did not check it. Make sure it
-   lists `carnetsvanille.com` URLs.
+6. The sitemap, on `content.carnetsvanille.com`, lists the right addresses, but also two author pages that answer
+   404 and `/en/in-quebec/`, which redirects. Same on the live site today.
 
-## Security notes (existing, not changed)
+## Security
 
-- `/api/comments` forwards any JSON to WordPress **with the admin credentials**. A caller could likely
-  set fields a visitor should not control, such as `status`. Worth limiting to the four fields the form
-  sends. This is the one I would fix first.
-- `/api/mailerlite` accepts any payload, including any group.
-- The WordPress password is compiled into the Worker bundle, because the code reads
-  `import.meta.env`. It is not public, but runtime secrets would be cleaner.
+Fixed on this branch. The live site keeps the old behaviour until the launch.
 
-## Hosting
-
-Done on master on 2026-12-08: carnetsvanille.com runs on the `carnets-vanille` Worker (Workers Builds
-from `master`), with the nightly Workers deploy hook, noindex on workers.dev and all runtime values as
-Worker secrets. See `docs/WORKERS-MIGRATION.md`. Merging this branch needs no hosting change: the
-Worker rebuilds from master as usual.
-
-The download page (`/telechargement/`, `/en/download/`) moved into the blog on master the same week.
-On this branch it uses the 2027 look (`src/components/downloads/DownloadPage.astro`). It is not served
-on the 2027 review copy, which has no Stripe key.
-
-## Remove before launch
-
-- `/home-2` and `/home-3`: `src/pages/home-2.astro`, `src/pages/home-3.astro`.
-- Sarah's settings widget: `src/components/DesignSettings.astro`, its code and flag in `Layout.astro`
-  and `FEATURES.designSettings`, and `public/logos/options/`. Then set the chosen logo in `public/logos/`
-  and the chosen font in `src/styles/global.css`.
-- The review copy on 2027.carnetsvanille.com: the `carnets-vanille-2027` Worker and its domain in
-  Cloudflare, the `preview-2027` environment in `wrangler.jsonc`, the `deploy:2027` script,
-  and its line in `public/_headers`. Only search works there: forms
-  stop at the 404 page on purpose, so they cannot reach the real MailerLite, WordPress or Stripe.
+- `/api/comments` passes on a post, a name, an email and a text, and nothing else. HTML shows as typed.
+- `/api/mailerlite` accepts the site's three forms, each with its own group.
+- `/api/stripe/checkout` takes prices from the product pages in WordPress. The buyer only picks the amount of the
+  kids' book, a whole number from 1 to 10 euros.
+- The draft preview page is gone: anyone could read drafts by guessing an id.
+- The WordPress password is no longer compiled into the Worker.
 
 ## Where things are
 
 - Identity tokens: `src/styles/global.css`
 - Navigation and copy: `src/lib/site.ts`
 - Logos: `public/logos/`, replace the files to swap them
+- Prices and what is on sale: `src/lib/checkout.ts`
 - Mobile bottom bar switch: `FEATURES.mobileBottomBar` in `src/lib/site.ts`, off by default

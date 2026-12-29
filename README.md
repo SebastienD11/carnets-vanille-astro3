@@ -4,7 +4,7 @@ Static blog built from a headless WordPress. French at the root, English under `
 
 ## Tech stack
 
-- [Astro](https://astro.build) 7, static output, with on-demand routes for `/api/*` and `/preview/*`
+- [Astro](https://astro.build) 7, static output, with on-demand routes for `/api/*` and the download page
 - [Tailwind CSS](https://tailwindcss.com) 4, tokens in `src/styles/global.css`
 - Cloudflare Workers with static assets (`wrangler.jsonc`)
 - Stripe 18 for payments, MailerLite for email
@@ -20,12 +20,25 @@ Node 24 is required (`.node-version`). Astro 7 does not run on older versions.
 | `npm run build`         | Builds the site to `dist/`                                    |
 | `npm run preview`       | Runs the build in the Workers runtime                         |
 | `npm run check:build`   | After a build: language, SEO tags, shortcodes, internal links |
-| `npm run check:secrets` | After a build: no secret from `.env` in public files          |
+| `npm run check:secrets` | After a build: no secret from `.env` in the site or the Worker |
 
 `node scripts/generate-icons.mjs` regenerates the favicons from `public/logos/icon.svg`.
 
-Do not run the Playwright specs against production. The default `BASE_URL` is the live site and
-some specs submit real forms.
+### Tests
+
+- `npm run test:unit`: links, what the forms may send, prices, downloads.
+- `npm test`: Playwright, against the live site unless `BASE_URL` says otherwise. The specs answer the
+  comment, newsletter and checkout requests themselves, so nothing is sent for real. One posts a review
+  with a made-up purchase, which the site refuses. GitHub runs them every day, and after each push to
+  `master` once Cloudflare has published it.
+- The purchase test needs a site with a Stripe test key, see `docs/DOWNLOADS.md`.
+
+## Hosting
+
+carnetsvanille.com is served by the Cloudflare Worker `carnets-vanille`. A push to `master` publishes it,
+and `.github/workflows/nightly-rebuild.yml` rebuilds it every night, which is when new WordPress content
+appears. To publish sooner, run that workflow by hand. A failed build leaves the previous version online.
+Launch and rollback steps for the 2027 design are in `docs/REDESIGN-2027-REPORT.md`.
 
 ## How it is organized
 
@@ -35,11 +48,15 @@ src/
 │   ├── wordpress/    # Data: client (fetch), snapshot (one per language), index (queries)
 │   ├── content.ts    # WordPress HTML: shortcodes, heading anchors, dates, SEO
 │   ├── site.ts       # Navigation, identity copy, feature switches
+│   ├── forms/        # What the comment and newsletter forms may send
+│   ├── checkout.ts   # What is on sale, and its price
+│   ├── buildData.ts  # WordPress data prepared by the build for the Worker
 │   └── env.ts        # Worker secrets for /api routes
 ├── pages/
 │   ├── [...path].astro   # Every WordPress page, in both languages
 │   ├── 404.astro
-│   ├── preview/          # Live preview of a revision
+│   ├── telechargement.astro, en/download.astro   # Download page after a purchase
+│   ├── data/             # Files the Worker reads instead of WordPress
 │   └── api/              # Comments, MailerLite, search, Stripe
 ├── templates/        # One per kind of page
 ├── components/
@@ -52,6 +69,10 @@ src/
 A build fetches WordPress once: all posts, pages, terms and comments, per language, in about 32
 requests. Page renders read that snapshot and never touch the network. If WordPress fails, the build
 fails, so the last good deploy stays online instead of publishing missing pages.
+
+The Worker never reads WordPress pages. What it needs from them (prices, footer links) is written to
+`/data/*.json` by the build, see `src/lib/buildDataSource.ts`. Do not import WordPress code in a route the
+Worker renders: its password would be compiled in, and `npm run check:secrets` fails.
 
 In `astro dev` the data is cached in `.astro/wp-*.json` for an hour. Delete those files to force a refresh.
 
