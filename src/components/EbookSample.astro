@@ -1,9 +1,9 @@
 ---
 // Free extract form, placed by the [shortcode_free_ebook_banner] in WordPress articles.
-import tag from '../images/luggage-tag.svg?url'
 import { ADMIN_EMAIL } from '../constant'
 import { useTranslations } from '../i18n/ui'
 import { getSite } from '../lib/site'
+import EbookBand from './EbookBand.astro'
 import EbookWall from './EbookWall.astro'
 import Field from './form/Field.astro'
 import Messages from './form/Messages.astro'
@@ -15,15 +15,22 @@ const { uid } = Astro.props
 const lang = Astro.currentLocale as string
 const t = useTranslations(lang as 'fr')
 const site = getSite(lang)
+// Side by side from 40rem: narrower, the picture would be too thin to show the whole cover.
+// The band's words are drawn in French. No English article has this form.
+const band = lang === 'fr'
 ---
 
 <aside class="cv-embed @container overflow-hidden rounded-lg bg-tint text-tint-ink">
-  <div class="relative flex flex-col @xl:flex-row">
-    <EbookWall cut="top" sizes="(min-width: 640px) 600px, 100vw" class="aspect-[53/38] @xl:hidden" />
-    <EbookWall cut="left" sizes="270px" class="hidden w-[38%] shrink-0 @xl:block" imageClass="h-full w-full object-cover object-right" />
-    <p class="cv-ebook-tag" style={`background-image: url(${tag})`}>{t('ebook.banner.sample.tag')}</p>
-    <div class="flex min-w-0 flex-1 flex-col justify-center gap-3 p-5 @xl:py-7 @xl:pr-7 @xl:pl-4">
-      <h3 class="text-[22px] leading-tight @xl:text-[26px]">{t('ebook.banner.sample.title')}</h3>
+  <div class="relative flex flex-col @min-[40rem]:flex-row">
+    <EbookWall cut="top" sizes="(min-width: 640px) 600px, 100vw" class="aspect-[53/38] @min-[40rem]:hidden">
+      {band && <EbookBand cut="top" id={`band-top-${uid}`} />}
+    </EbookWall>
+    <EbookWall cut="left" sizes="270px" class="hidden w-[38%] shrink-0 @min-[40rem]:block" imageClass="h-full w-full object-cover">
+      {band && <EbookBand cut="left" id={`band-left-${uid}`} />}
+    </EbookWall>
+    <p class="sr-only">{t('ebook.banner.sample.tag')}</p>
+    <div class="flex min-w-0 flex-1 flex-col justify-center gap-3 p-5 @min-[40rem]:py-7 @min-[40rem]:pr-7 @min-[40rem]:pl-4">
+      <h3 class="text-[22px] leading-tight @min-[40rem]:text-[26px]">{t('ebook.banner.sample.title')}</h3>
       <p class="text-[15px] leading-snug">{t('ebook.banner.sample.subtitle')}</p>
       <form onsubmit="formSubmit(event, postFreeEbook)" class="flex flex-col gap-3" novalidate>
         <Messages
