@@ -909,14 +909,14 @@ html:has(dialog[open]) {
 .cv-advice[data-advice='advice'] {
   --box: var(--color-vanille);
   --drawing: url('../icons/advice/advice.svg?no-inline');
-  --w: 112px;
+  --w: 107px;
   --h: 146px;
 }
 
 .cv-advice[data-advice='info'] {
   --box: #ffb8c4;
   --drawing: url('../icons/advice/info.svg?no-inline');
-  --w: 121px;
+  --w: 122px;
   --h: 146px;
 }
 
@@ -930,8 +930,8 @@ html:has(dialog[open]) {
 .cv-advice[data-advice='other'] {
   --box: #c6ea96;
   --drawing: url('../icons/advice/other.svg?no-inline');
-  --w: 114px;
-  --h: 146px;
+  --w: 104px;
+  --h: 130px;
 }
 
 /* Phone sizes. --middle is where the drawing is centred, from the right edge. */
@@ -954,8 +954,9 @@ html:has(dialog[open]) {
   break-inside: avoid;
 }
 
-/* One foot is drawn 4px higher than the other. The gull is lowered until both reach the outline, and
-   what would go past the outline is cut off. The note's lowest point is its notepad: it needs less. */
+/* A standing gull has one foot drawn 4px higher than the other. It is lowered until both reach the
+   outline, and what would go past the outline is cut off. The note rests on its notepad and the
+   seated gull on two level feet: they need less. */
 .cv-advice pre::after {
   --sink: calc(5.5px * var(--scale));
   content: '';
@@ -970,7 +971,8 @@ html:has(dialog[open]) {
   pointer-events: none;
 }
 
-.cv-advice[data-advice='note'] pre::after {
+.cv-advice[data-advice='note'] pre::after,
+.cv-advice[data-advice='other'] pre::after {
   --sink: 2px;
 }
 

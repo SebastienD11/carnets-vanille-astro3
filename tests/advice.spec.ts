@@ -45,8 +45,8 @@ for (const { type, path, color } of LOOKS) {
           const middle = parseFloat(style.getPropertyValue('--middle'))
           const left = edge.right - 2.5 - middle - (parseFloat(style.getPropertyValue('--w')) * scale) / 2
           const top = edge.bottom - parseFloat(style.paddingBottom)
-          const height = (parseFloat(style.getPropertyValue('--h')) - 5.5) * scale
-          const head = edge.bottom - 2.5 - height
+          const gull = getComputedStyle(pre, '::after')
+          const head = edge.bottom - 2.5 - parseFloat(gull.bottom) - parseFloat(gull.height)
           const before = pre.parentElement!.previousElementSibling
           const texts = document.createTreeWalker(pre, NodeFilter.SHOW_TEXT)
           const found: string[] = []
@@ -80,14 +80,14 @@ test('the head rises out of a short box', async ({ page }) => {
     const gull = getComputedStyle(pre, '::after')
     return parseFloat(gull.height) + parseFloat(gull.bottom) - pre.clientHeight
   })
-  expect(rise).toBeGreaterThan(20)
+  expect(rise).toBeGreaterThan(10)
 })
 
 // Where each foot is lowest, as a share of the drawing's width: the far foot, then the near one.
 const FEET = [
-  { type: 'advice', path: '/plages-saint-malo/', feet: [0.33, 0.66] },
-  { type: 'info', path: '/saint-malo-quand-il-pleut/', feet: [0.36, 0.69] },
-  { type: 'other', path: '/creperies-saint-malo/', feet: [0.32, 0.65] }
+  { type: 'advice', path: '/plages-saint-malo/', feet: [0.32, 0.68] },
+  { type: 'info', path: '/saint-malo-quand-il-pleut/', feet: [0.35, 0.67] },
+  { type: 'other', path: '/creperies-saint-malo/', feet: [0.29, 0.69] }
 ]
 
 for (const deviceScaleFactor of [1, 1.5, 2, 3]) {
