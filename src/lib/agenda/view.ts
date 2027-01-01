@@ -95,10 +95,11 @@ export function viewOn(today: string, agenda: Agenda, isBig: (event: AgendaEvent
     // An event under way is in the current month.
     monthFor(event.start < today ? today : event.start).events.push(event)
   }
-  // The small calendars also mark what the page shows elsewhere, except what runs for weeks and what is under way
-  // this weekend: it has the large card at the top.
-  for (const event of events) {
-    if (LONG(event) || (thisWeekend.includes(event) && event.start < firstDay)) continue
+  // The small calendars mark every day left of an event, wherever the page shows it, except what runs for weeks.
+  // When two share a day, the shorter one has it: the other has more days.
+  const byLength = [...events].sort((a, b) => lengthInDays(a.start, a.end) - lengthInDays(b.start, b.end))
+  for (const event of byLength) {
+    if (LONG(event)) continue
     for (let day = event.start < today ? today : event.start; day <= event.end; day = addDays(day, 1)) {
       const marks = months.get(monthOf(day))?.marks
       if (marks && !marks.has(day)) marks.set(day, event.slug)

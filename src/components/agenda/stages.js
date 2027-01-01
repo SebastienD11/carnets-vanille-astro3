@@ -29,6 +29,14 @@
     })
     stages[0].querySelectorAll('[data-day]').forEach(function (element) {
       var day = element.dataset.day
+      // A day that is over is no longer marked.
+      if (day < today && element.tagName === 'A') {
+        var plain = document.createElement('span')
+        plain.dataset.day = day
+        plain.textContent = element.textContent
+        element.replaceWith(plain)
+        element = plain
+      }
       element.toggleAttribute('data-past', day < today)
       if (day === today) element.setAttribute('aria-current', 'date')
       else element.removeAttribute('aria-current')

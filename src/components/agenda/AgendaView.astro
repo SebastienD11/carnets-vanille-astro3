@@ -2,7 +2,7 @@
 // The calendar on one day: this weekend at the top, then what runs for weeks, the months, the big festivals.
 import { Image } from 'astro:assets'
 import { decode } from 'html-entities'
-import gull from '../../icons/mascot/gull.svg?url'
+import gull from '../../icons/mascot/gull-perched.svg?url'
 import rainGull from '../../icons/mascot/gull-rain.svg?url'
 import sunGull from '../../icons/mascot/gull-sun.svg?url'
 import portrait from '../../images/sarah.webp'
@@ -37,13 +37,13 @@ const bars = thisWeekend.filter((event) => !cards.includes(event))
 const article = postsById.get(EVENTS_POST_ID)
 const ideas = (quiet ?? []).flatMap((path) => postAt(path) ?? [])
 const spare = [article, ...[...agenda.quiet.dry, ...agenda.quiet.rain].map(postAt)].flatMap((post) => (post && featuredPhoto(post)) || [])
-const photos = choosePhotos([...cards, ...soon, ...long, ...months.flatMap(({ events }) => events), ...big], spare)
+const photos = choosePhotos([...cards, ...soon, ...long, ...months.flatMap(({ events }) => events), ...big], spare, ideas.flatMap((post) => featuredPhoto(post) ?? []))
 const photoOf = ({ slug }: { slug: string }) => photos.get(slug)
 
 const sky = skyWords(view)
 // On phones the month is left out: "Samedi 9 et dimanche 10".
 const [, days, month] = weekendDates(weekend).match(/^(.*) (\S+)$/)!
-const bird = !quiet ? null : view.sky === 'rain' ? { src: rainGull, width: 887, height: 1000 } : view.sky === 'dry' ? { src: sunGull, width: 810, height: 1000 } : { src: gull, width: 1876, height: 1498 }
+const bird = !quiet ? null : view.sky === 'rain' ? { src: rainGull, width: 887, height: 1000 } : view.sky === 'dry' ? { src: sunGull, width: 810, height: 1000 } : { src: gull, width: 1635, height: 1636 }
 // "Sam. 10h30", "Jusqu’au mardi 12"
 const shortWhen = (event: (typeof cards)[number]) =>
   event.start === event.end
@@ -84,7 +84,7 @@ const thisYear = today.slice(0, 4)
         <div class="ag-hero-sarah">
           <div class="ag-perch">
             <Image src={portrait} alt={AUTHOR_PHOTO_ALT} width={110} height={110} densities={[1, 2]} loading="eager" />
-            <img src={gull} width="1876" height="1498" alt="" />
+            <img src={gull} width="1635" height="1636" alt="" />
           </div>
           {agenda.phrase && <p class="font-voice">{agenda.phrase}</p>}
         </div>
@@ -204,7 +204,7 @@ const thisYear = today.slice(0, 4)
         <h2 class="ag-title">Les grands <span class="whitespace-nowrap">rendez-vous</span>{bigYears.length === 1 && ` de ${bigYears[0]}`}</h2>
         <div class:list={['ag-grid', big.length === 1 ? 'ag-grid-1' : 'ag-grid-2', pairs(big)]}>
           {big.map((event) => (
-            <EventCard event={{ ...event, name: withoutYear(event.name) }} photo={photoOf(event)} line={`${capital(when(event, today, hour))}${event.price === 'free' ? ' · gratuit' : ''}`} large />
+            <EventCard event={{ ...event, name: withoutYear(event.name) }} photo={photoOf(event)} line={[capital(when(event, today, hour)), ...(event.price === 'free' ? ['gratuit'] : [])]} large />
           ))}
         </div>
         {article && (

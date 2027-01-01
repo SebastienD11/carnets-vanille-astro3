@@ -175,6 +175,28 @@
     line-height: 1.02;
   }
 
+  /* "10h30 · Saint-Malo": a dot between two parts, and none where the line breaks (it falls outside the clip). */
+  .cv-dots {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-left: -0.85em;
+    clip-path: inset(-0.3em -0.3em -0.3em 0.85em);
+  }
+
+  .cv-dots > * {
+    position: relative;
+    min-width: 0;
+    padding-left: 0.85em;
+  }
+
+  .cv-dots > *::before {
+    content: '·';
+    content: '·' / '';
+    position: absolute;
+    left: 0.3em;
+  }
+
   .cv-h2 {
     font-size: clamp(1.625rem, 1.35rem + 1.2vw, 2.5rem);
     letter-spacing: -0.03em;
@@ -722,6 +744,15 @@ html:has(dialog[open]) {
 @layer components {
 .cv-prose .cv-embed {
   margin-top: 1.6em;
+}
+
+/* Room for the gull that stands on it. */
+.cv-prose .cv-agenda-embed {
+  margin-top: 104px;
+}
+
+.cv-prose .cv-agenda-embed + * {
+  margin-top: 2em;
 }
 
 .cv-prose .cv-embed h3 {

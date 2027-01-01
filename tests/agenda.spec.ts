@@ -31,6 +31,23 @@ test('the address of an event opens it and goes to it', async ({ page }) => {
   await expect(event.locator('h3')).toBeInViewport()
 })
 
+test('every marked day goes to an event, and none of them is over', async ({ page }) => {
+  for (const days of [0, 6]) {
+    const now = day(new Date(), days)
+    await page.clock.setFixedTime(now)
+    await page.goto(PAGE)
+    const marks = page.locator('.ag-calendar a')
+    for (const mark of await marks.all()) {
+      const slug = (await mark.getAttribute('href'))!.slice(1)
+      expect(await mark.getAttribute('data-day'), slug).toBeTruthy()
+      expect((await mark.getAttribute('data-day'))! >= parisDay(now), slug).toBe(true)
+      await mark.click()
+      await expect(page.locator(`[id="${slug}"]`)).toHaveAttribute('open', '')
+      await expect(page.locator(`[id="${slug}"] h3`)).toBeInViewport()
+    }
+  }
+})
+
 test('the calendar file is a real one', async ({ page, request }) => {
   await page.goto(PAGE)
   const slug = await events(page).first().getAttribute('id')
@@ -89,6 +106,13 @@ for (const [name, width] of [['desktop', 1440], ['phone', 390]] as const) {
     const [title, box, section] = await Promise.all([page.locator('h1'), block, page.getByRole('heading', { level: 2, name: 'en hiver' })].map((element) => element.boundingBox()))
     expect(box!.y).toBeGreaterThan(title!.y)
     expect(section!.y).toBeGreaterThan(box!.y)
+    if (name === 'desktop') {
+      // After the first paragraph, with the gull above it clear of the text.
+      const text = await page.locator('.cv-prose > p').first().boundingBox()
+      const gull = await block.locator('img').first().boundingBox()
+      expect(gull!.y).toBeGreaterThan(text!.y + text!.height)
+      expect(await page.locator('.cv-prose > p').first().evaluate((first) => first.nextElementSibling?.id)).toBe('ce-week-end')
+    }
     await block.getByRole('link', { name: 'Voir tout l’agenda' }).click()
     await expect(page).toHaveURL(new RegExp(`${PAGE}$`))
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Ce week-end')

@@ -32,11 +32,12 @@ const time = hoursOf(event)
     </span>
     <span class="ag-row-text">
       <h3 class="ag-name"><PlaceText text={event.name} /></h3>
-      <span class="ag-where">
-        {time && <>{time.from}{time.to && <span class="ag-when-open"> à {time.to}</span>} · </>}<PlaceText text={whereIs(event)} />
-        {extraFacts(event).map((fact) => <span class="ag-when-open"> · {fact}</span>)}
-        {event.soldOut && !boxed && <strong class="md:hidden"> · complet</strong>}
-      </span>
+      <span class="ag-where"><span class="cv-dots">
+        {time && <span>{time.from}{time.to && <span class="ag-when-open"> à {time.to}</span>}</span>}
+        <span><PlaceText text={whereIs(event)} /></span>
+        {extraFacts(event).map((fact) => <span class="ag-when-open">{fact}</span>)}
+        {event.soldOut && !boxed && <strong class="md:hidden">complet</strong>}
+      </span></span>
     </span>
     {event.soldOut && <span class="ag-sold-out">Complet</span>}
     {photo && !boxed && <Photo photo={{ ...photo, alt: '' }} budget="thumb" class="ag-thumb" />}

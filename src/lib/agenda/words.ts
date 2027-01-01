@@ -6,7 +6,7 @@ import { addDays, dayNumber, hour, shortWeekday, weekdayName } from './dates.ts'
 export const whereIs = ({ place, town }: AgendaEvent) => (place && !place.includes(town) ? `${place}, ${town}` : (place ?? town))
 
 /** What is only said once the event is open. `line` already says some of it. */
-export const extraFacts = ({ price, setting }: AgendaEvent, line = '') =>
+export const extraFacts = ({ price, setting }: AgendaEvent, line: string[] = []) =>
   [
     price === 'paid' ? 'payant' : price === 'free' && !line.includes('gratuit') ? 'gratuit' : null,
     setting === 'inside' ? 'en intérieur' : setting === 'outside' ? 'en extérieur' : null

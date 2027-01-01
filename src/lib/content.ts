@@ -75,12 +75,15 @@ export const headingsOf = (html: string) => [...html.matchAll(/<h[2-6][^>]*>([\s
 const lazyImages = (html: string) =>
   html.replace(/<img(?![^>]*\sloading=)/g, '<img loading="lazy" decoding="async"')
 
-/** Puts the small calendar before the first h2, or at the end of an article without one. */
+/** Puts the small calendar after the first paragraph of text, or at the top of an article that has none before its
+ *  first h2. */
 export function withAgenda(segments: Segment[]): Segment[] {
-  const index = segments.findIndex((segment) => segment.type === 'html' && /<h2[\s>]/.test(segment.html))
+  const index = segments.findIndex((segment) => segment.type === 'html' && segment.html.trim() !== '')
   const segment = segments[index]
-  if (segment?.type !== 'html') return [...segments, { type: 'agenda' }]
-  const at = segment.html.search(/<h2[\s>]/)
+  if (segment?.type !== 'html') return [{ type: 'agenda' }, ...segments]
+  const introduction = segment.html.split(/<h2[\s>]/)[0]
+  const paragraph = [...introduction.matchAll(/<p[\s>].*?<\/p>/gs)].find(([html]) => html.replace(/<[^>]*>|&nbsp;/g, '').trim() !== '')
+  const at = paragraph ? paragraph.index + paragraph[0].length : 0
   const parts: Segment[] = [{ type: 'html', html: segment.html.slice(0, at) }, { type: 'agenda' }, { type: 'html', html: segment.html.slice(at) }]
   return [...segments.slice(0, index), ...parts, ...segments.slice(index + 1)]
 }

@@ -1,7 +1,7 @@
 ---
 // This weekend's events in the article on the year's events, with the way to the calendar. Post.astro puts it
 // there by the article's id: nothing to add in WordPress.
-import gull from '../../icons/mascot/gull.svg?url'
+import gull from '../../icons/mascot/gull-perched.svg?url'
 import { bigEventsIn } from '../../lib/agenda/bigEvents'
 import { AGENDA } from '../../lib/agenda/page'
 import { choosePhotos } from '../../lib/agenda/photos'
@@ -41,7 +41,7 @@ const rowsOf = ({ thisWeekend, weekend }: View) => {
 ---
 
 <aside id={id} class:list={['relative text-ink', className]} aria-label="L’agenda">
-  <img src={gull} alt="" width="1876" height="1498" loading="lazy" class="pointer-events-none absolute right-4 bottom-full z-1 h-[74px] w-auto translate-y-[17px] rounded-none! bg-transparent! lg:right-8 lg:h-[95px] lg:translate-y-[22px]" />
+  <img src={gull} alt="" width="1635" height="1636" loading="lazy" class="pointer-events-none absolute right-4 bottom-full z-1 h-[74px] w-auto translate-y-[17px] rounded-none! bg-transparent! lg:right-8 lg:h-[95px] lg:translate-y-[22px]" />
   <div class="rounded-[20px] border-[2.5px] border-ink bg-vanille p-4 lg:p-7">
     <AgendaStages stages={stages}>
       {(view: View) => {
@@ -66,8 +66,11 @@ const rowsOf = ({ thisWeekend, weekend }: View) => {
                       </span>
                       <span class="min-w-0 flex-1">
                         <strong class="block font-display text-[17px] leading-tight font-extrabold tracking-tight group-hover:underline lg:text-[19px]"><PlaceText text={event.name} /></strong>
-                        <span class="mt-0.5 block text-[15px] leading-snug">
-                          {until && <span class="max-lg:hidden">Jusqu’au {until.weekday} {until.day} · </span>}{time && `${time} · `}<span class="inline-block"><PlaceText text={whereIs(event)} /></span>{event.soldOut && ' · complet'}
+                        <span class="cv-dots mt-0.5 text-[15px] leading-snug">
+                          {until && <span class="max-lg:hidden">Jusqu’au {until.weekday} {until.day}</span>}
+                          {time && <span>{time}</span>}
+                          <span><PlaceText text={whereIs(event)} /></span>
+                          {event.soldOut && <span>complet</span>}
                         </span>
                       </span>
                       {photo && <Photo photo={{ ...photo, alt: '' }} budget="thumb" class="h-[50px] w-[72px] shrink-0 rounded-[10px]! border-2 border-ink object-cover lg:h-[66px] lg:w-[100px]" />}

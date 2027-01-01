@@ -88,7 +88,10 @@ test('7 January: everything is in one place, as on the drawing', () => {
   assert.equal(view.quiet, null)
   assert.deepEqual(slugs(view.long), ['villes-imaginaires-de-bretagne', 'sainte-ouine'])
   assert.deepEqual(view.months.map(({ month, events }) => [month, events.length]), [['2027-01', 6], ['2027-02', 1]])
-  assert.deepEqual([...view.months[0].marks.keys()].filter((day) => day > '2027-01-12').map((day) => day.slice(8)), ['13', '15', '24', '29'])
+  assert.deepEqual([...view.months[0].marks.keys()].sort().map((day) => day.slice(8)), ['07', '08', '09', '10', '11', '12', '13', '15', '24', '29'])
+  // The 9th goes to an event of that day, the 10th to the festival.
+  assert.equal(view.months[0].marks.get('2027-01-09'), 'concert-de-noel-aux-bougies')
+  assert.equal(view.months[0].marks.get('2027-01-10'), 'festival-cinema-japonais-contemporain')
   assert.deepEqual(slugs(view.big), ['le-nautique-de-saint-malo', 'etonnants-voyageurs'])
 })
 
@@ -183,6 +186,14 @@ test('two events next to each other do not show the same photo when another is a
   assert.deepEqual([...chosen.values()].map(({ src }) => src), ['same', 'spare', 'same', 'spare'])
   assert.equal(choosePhotos([a, b], [])!.get('b')!.src, 'same')
   assert.equal(choosePhotos([event({ photo: null })], []).size, 0)
+})
+
+test('a photo already on the page is not shown again when another is available', () => {
+  const photo = (src: string) => ({ src: `https://x.y/${src}`, width: 1200, height: 800, alt: '' })
+  const [a, b] = [event({ slug: 'a', photo: photo('rain.jpg') }), event({ slug: 'b', photo: photo('port.jpg') })]
+  const chosen = choosePhotos([a, b], [photo('port-1024x683.jpg'), photo('cape.jpg')], [photo('rain-scaled.jpg')])
+  assert.deepEqual([...chosen.values()].map(({ src }) => src), ['https://x.y/cape.jpg', 'https://x.y/port.jpg'])
+  assert.equal(choosePhotos([a], [], [photo('rain.jpg')]).get('a')!.src, 'https://x.y/rain.jpg')
 })
 
 test('the short texts beside a name', () => {

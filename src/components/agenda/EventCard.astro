@@ -18,7 +18,7 @@ type Props = {
   /** A shorter one for phones. */
   shortDate?: string
   /** Under the name, instead of the place. */
-  line?: string
+  line?: string[]
   large?: boolean
   priority?: boolean
   class?: string
@@ -51,10 +51,11 @@ const [from, to] = look === 'panel' && date ? date.split(' → ') : []
       }
       <h3 class="ag-name"><PlaceText text={event.name} /></h3>
       <span class="ag-where">
-        <PlaceText text={line ?? whereIs(event)} />
-        {line && <span class="ag-when-open"> · <PlaceText text={whereIs(event)} /></span>}
-        {extraFacts(event, line).map((fact) => <span class="ag-when-open"> · {fact}</span>)}
-        {event.soldOut && <span class="ag-sold-out">Complet</span>}
+        <span class="cv-dots">
+          {line ? <>{line.map((part) => <span>{part}</span>)} <span class="ag-when-open"><PlaceText text={whereIs(event)} /></span></> : <span><PlaceText text={whereIs(event)} /></span>}
+          {extraFacts(event, line).map((fact) => <span class="ag-when-open">{fact}</span>)}
+          {event.soldOut && <span class="ag-sold-out">Complet</span>}
+        </span>
       </span>
     </span>
     <span class="ag-toggle"><Icon name="down" size={20} /></span>

@@ -23,6 +23,8 @@ A change in Edito shows after the next build, at night.
   "Les grands rendez-vous". The rest: the months. Each event is in one place only.
 - Sold out this weekend: a bar under the cards. No event this weekend: Sarah's articles for rain or dry
   weather, then the next three events. Rain is 1 mm or more on either day.
+- The small calendars mark every day left of an event of 14 days or less, wherever the page shows it.
+- No photo appears twice on the page while another is available.
 
 The page also holds the next two periods (Sunday, next week). `stages.js` picks the right one before anything
 is painted, and hides what is over. So it stays right for about a week without a build. After that the top
