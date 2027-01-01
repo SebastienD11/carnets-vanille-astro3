@@ -1,7 +1,7 @@
 // Gets the list of events, once per build. A build never fails because of Edito: without a good answer it
 // uses the last good list, from the site already online or from the code, whichever is newer.
 import stored from '../../data/agenda.json'
-import { parseAgenda, type Agenda } from './data'
+import { hasEventsToCome, parseAgenda, type Agenda } from './data'
 import { parisDay } from './dates'
 
 const EDITO = 'https://edito.carnetsvanille.com/agenda.json'
@@ -30,16 +30,26 @@ async function load(): Promise<Agenda> {
     const { readFile } = await import('node:fs/promises')
     return parseAgenda(JSON.parse(await readFile(process.env.AGENDA_FILE, 'utf8')))!
   }
-  try {
-    const agenda = await read(EDITO)
-    console.log(`[agenda] ${agenda.events.length} events from Edito, updated ${agenda.updatedAt}`)
-    return withQuietArticles(agenda, inCode)
-  } catch (error) {
+  const live = await read(EDITO).catch((error) => {
     console.warn(`[agenda] no list from Edito (${String(error)}), using the last good one`)
+    return null
+  })
+  if (live && hasEventsToCome(live, buildDay())) {
+    console.log(`[agenda] ${live.events.length} events from Edito, updated ${live.updatedAt}`)
+    return withQuietArticles(live, inCode)
   }
   const site = REVIEW_SITES[process.env.CLOUDFLARE_ENV ?? ''] ?? import.meta.env.BUILD_URL
   const published = await read(site + PUBLISHED).catch(() => null)
-  const agenda = published && published.updatedAt > inCode.updatedAt ? published : inCode
+  const isNewer = published && published.updatedAt > inCode.updatedAt && hasEventsToCome(published, buildDay())
+  const agenda = isNewer ? published : inCode
+  // Edito gave an empty list. That is a fault on its side as long as the last good one has events to come.
+  if (live) {
+    if (!hasEventsToCome(agenda, buildDay())) {
+      console.warn('[agenda] no event to come from Edito, nor in the last good list')
+      return withQuietArticles(live, inCode)
+    }
+    console.warn('[agenda] the list from Edito is empty, using the last good one')
+  }
   console.warn(`[agenda] ${agenda.events.length} events from ${agenda === inCode ? 'the code' : site}, updated ${agenda.updatedAt}`)
   return withQuietArticles(agenda, inCode)
 }

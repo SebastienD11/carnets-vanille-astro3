@@ -148,3 +148,5 @@ export function parseAgenda(value: unknown, left: string[] = []): Agenda | null 
     events: [...events.values()].sort(byDate)
   }
 }
+
+export const hasEventsToCome = ({ events }: Agenda, today: string) => events.some(({ end }) => end >= today)

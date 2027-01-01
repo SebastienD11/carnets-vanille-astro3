@@ -5,7 +5,7 @@ import sample from './agenda-sample.json' with { type: 'json' }
 import stored from '../src/data/agenda.json' with { type: 'json' }
 import { bigEventsIn } from '../src/lib/agenda/bigEvents.ts'
 import { calendarFile } from '../src/lib/agenda/calendarFile.ts'
-import { parseAgenda, type Agenda, type AgendaEvent } from '../src/lib/agenda/data.ts'
+import { hasEventsToCome, parseAgenda, type Agenda, type AgendaEvent } from '../src/lib/agenda/data.ts'
 import { hour, isDay, parisDay, range } from '../src/lib/agenda/dates.ts'
 import { choosePhotos } from '../src/lib/agenda/photos.ts'
 import { eventSchema } from '../src/lib/agenda/schema.ts'
@@ -205,4 +205,11 @@ test('the short texts beside a name', () => {
   assert.equal(dayLabel(event({ start: '2027-02-19', end: '2027-02-21' }), '2027-02-01').day, '19–21')
   assert.deepEqual(dayLabel(event({ start: '2027-01-06', end: '2027-01-12' }), '2027-01-09'), { until: true, day: '12', weekday: 'mardi', shortWeekday: 'mar.' })
   assert.equal(datesTogether('Rien de prévu les 2 et 3 janvier, et').replaceAll('\u00a0', '_'), 'Rien de prévu les_2_et_3_janvier, et')
+})
+
+test('a list counts while it has an event to come', () => {
+  const last = event({ start: '2027-02-01', end: '2027-02-03' })
+  assert.equal(hasEventsToCome(withEvents(last), '2027-02-03'), true)
+  assert.equal(hasEventsToCome(withEvents(last), '2027-02-04'), false)
+  assert.equal(hasEventsToCome(withEvents(), '2027-02-01'), false)
 })

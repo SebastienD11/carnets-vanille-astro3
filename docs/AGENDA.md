@@ -6,7 +6,8 @@ build. Nothing is added in WordPress: the block recognises the article by its id
 ## Where the events come from
 
 1. `https://edito.carnetsvanille.com/agenda.json`, with a limit of 8 seconds.
-2. If it does not answer, or the answer is not a valid list: the last list the site published
+2. If it does not answer, or the answer is not a valid list, or is empty while the last good list still has
+   events to come: the last list the site published
    (`/data/agenda.json`), or `src/data/agenda.json` stored with the code, whichever is newer.
 
 A build never fails because of Edito. The build log says which list was used (`[agenda]`). A wrong event is
