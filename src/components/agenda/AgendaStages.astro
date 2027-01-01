@@ -1,0 +1,24 @@
+---
+// The same content, prepared for today and for the next days. stages.js shows the one that fits the reader's
+// day, before anything is painted. The others wait in <template>: no photo of theirs is downloaded.
+import type { Stage } from '../../lib/agenda/view'
+import script from './stages.js?raw'
+
+type Props = { stages: Stage[] }
+
+const { stages } = Astro.props
+const contents = await Promise.all(stages.map((stage) => Astro.slots.render('default', [stage.view])))
+---
+
+<div data-agenda-stages>
+  {
+    contents.map((html, index) =>
+      index === 0 ? (
+        <div data-until={stages[index].until} set:html={html} />
+      ) : (
+        <template data-until={stages[index].until} set:html={html} />
+      )
+    )
+  }
+</div>
+<script is:inline set:html={script} />

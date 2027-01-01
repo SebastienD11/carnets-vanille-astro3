@@ -34,7 +34,7 @@ const slugify = (text: string) =>
     .replace(/^-|-$/g, '')
 
 export type TocEntry = { id: string; text: string }
-export type Segment = { type: 'html'; html: string } | { type: 'ebook-buy' } | { type: 'ebook-sample' }
+export type Segment = { type: 'html'; html: string } | { type: 'ebook-buy' } | { type: 'ebook-sample' } | { type: 'agenda' }
 
 const SHORTCODE =
   /(?:<p[^>]*>\s*)?<(\w+)\s+(shortcode_ebook_banner|shortcode_free_ebook_banner)[^>]*>\s*<\/\1>(?:\s*<\/p>)?/g
@@ -69,8 +69,21 @@ function addHeadingAnchors(html: string) {
   return { html: output, toc }
 }
 
+/** The text of every heading in an article. */
+export const headingsOf = (html: string) => [...html.matchAll(/<h[2-6][^>]*>([\s\S]*?)<\/h[2-6]>/g)].map(([, inner]) => stripTags(inner))
+
 const lazyImages = (html: string) =>
   html.replace(/<img(?![^>]*\sloading=)/g, '<img loading="lazy" decoding="async"')
+
+/** Puts the small calendar before the first h2, or at the end of an article without one. */
+export function withAgenda(segments: Segment[]): Segment[] {
+  const index = segments.findIndex((segment) => segment.type === 'html' && /<h2[\s>]/.test(segment.html))
+  const segment = segments[index]
+  if (segment?.type !== 'html') return [...segments, { type: 'agenda' }]
+  const at = segment.html.search(/<h2[\s>]/)
+  const parts: Segment[] = [{ type: 'html', html: segment.html.slice(0, at) }, { type: 'agenda' }, { type: 'html', html: segment.html.slice(at) }]
+  return [...segments.slice(0, index), ...parts, ...segments.slice(index + 1)]
+}
 
 export function processContent(raw: string) {
   const { html, toc } = addHeadingAnchors(markAdviceBlocks(lazyImages(replaceInternalLinks(raw))))

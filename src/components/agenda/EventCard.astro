@@ -1,0 +1,63 @@
+---
+// An event with its photo. Closed: the name on the photo ("photo"), or a colour panel beside it ("panel").
+// Opened: one wide coloured box. <details> brings the keyboard, and works without any script.
+import type { AgendaEvent } from '../../lib/agenda/data'
+import type { Photo as PhotoData } from '../../lib/content'
+import Icon from '../Icon.astro'
+import Photo from '../Photo.astro'
+import PlaceText from '../PlaceText.astro'
+import EventBody from './EventBody.astro'
+import { extraFacts, whereIs } from '../../lib/agenda/words'
+
+type Props = {
+  event: AgendaEvent
+  photo?: PhotoData
+  look?: 'photo' | 'panel'
+  /** In the yellow tag, or the large line of a panel. */
+  date?: string
+  /** A shorter one for phones. */
+  shortDate?: string
+  /** Under the name, instead of the place. */
+  line?: string
+  large?: boolean
+  priority?: boolean
+  class?: string
+}
+
+const { event, photo, look = 'photo', date, shortDate, line, large, priority, class: className } = Astro.props
+const [from, to] = look === 'panel' && date ? date.split(' → ') : []
+---
+
+<details id={event.slug} data-ends={event.end} class:list={['ag-card', `ag-card-${look}`, large && 'ag-card-large', className]}>
+  <summary>
+    {photo && <Photo photo={{ ...photo, alt: '' }} budget={large ? 'feature' : 'card'} priority={priority} class="ag-photo" />}
+    {
+      look === 'photo' && date && (
+        <span class="ag-tags">
+          <span class="ag-tag">
+            {shortDate ? <><span class="sm:hidden">{shortDate}</span><span class="max-sm:hidden">{date}</span></> : date}
+          </span>
+        </span>
+      )
+    }
+    <span class="ag-text">
+      {
+        look === 'panel' && (
+          <span class="ag-period">
+            {from}
+            {to && <><Icon name="arrow" size={20} /><span class="sr-only">&nbsp;au&nbsp;</span>{to}</>}
+          </span>
+        )
+      }
+      <h3 class="ag-name"><PlaceText text={event.name} /></h3>
+      <span class="ag-where">
+        <PlaceText text={line ?? whereIs(event)} />
+        {line && <span class="ag-when-open"> · <PlaceText text={whereIs(event)} /></span>}
+        {extraFacts(event, line).map((fact) => <span class="ag-when-open"> · {fact}</span>)}
+        {event.soldOut && <span class="ag-sold-out">Complet</span>}
+      </span>
+    </span>
+    <span class="ag-toggle"><Icon name="down" size={20} /></span>
+  </summary>
+  <EventBody event={event} photo={photo} />
+</details>

@@ -1,0 +1,49 @@
+---
+// The small calendar beside a month's events. A marked day opens its event.
+import { addDays, dayAndMonth, lengthInDays, monthName, weekdayOf } from '../../lib/agenda/dates'
+import type { AgendaEvent } from '../../lib/agenda/data'
+import type { Month } from '../../lib/agenda/view'
+
+type Props = { month: Month; today: string; events: AgendaEvent[] }
+
+const { month, today, events } = Astro.props
+const first = `${month.month}-01`
+const nextMonth = addDays(first, 31).slice(0, 7)
+const days = Array.from({ length: lengthInDays(first, `${nextMonth}-01`) - 1 }, (_, index) => addDays(first, index))
+const cells = [...Array.from({ length: weekdayOf(first) }, () => null), ...days]
+const weeks = Array.from({ length: Math.ceil(cells.length / 7) }, (_, week) => Array.from({ length: 7 }, (_, day) => cells[week * 7 + day] ?? null))
+const nameOf = (slug: string) => events.find((event) => event.slug === slug)?.name
+---
+
+<table class="ag-calendar">
+  <caption class="sr-only">Les jours avec un événement, {monthName(month.month)}</caption>
+  <thead>
+    <tr>
+      {['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'].map((name) => (
+        <th scope="col" abbr={name}><span aria-hidden="true">{name[0].toUpperCase()}</span><span class="sr-only">{name}</span></th>
+      ))}
+    </tr>
+  </thead>
+  <tbody>
+    {
+      weeks.map((week) => (
+        <tr>
+          {week.map((day) => {
+            if (!day) return <td />
+            const slug = month.marks.get(day)
+            const state = { 'data-day': day, 'data-past': day < today || undefined, 'aria-current': day === today ? ('date' as const) : undefined }
+            return (
+              <td>
+                {slug ? (
+                  <a href={`#${slug}`} aria-label={`${dayAndMonth(day)} : ${nameOf(slug)}`} {...state}>{Number(day.slice(8))}</a>
+                ) : (
+                  <span {...state}>{Number(day.slice(8))}</span>
+                )}
+              </td>
+            )
+          })}
+        </tr>
+      ))
+    }
+  </tbody>
+</table>

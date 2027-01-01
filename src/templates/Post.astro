@@ -4,9 +4,10 @@ import { getRelativeLocaleUrl } from 'astro:i18n'
 import { decode } from 'html-entities'
 import portrait from '../images/sarah.webp'
 import { useTranslations } from '../i18n/ui'
-import { featuredPhoto, formatDate, formatMonth, processContent } from '../lib/content'
-import { AUTHOR_PHOTO_ALT, getSite } from '../lib/site'
+import { featuredPhoto, formatDate, formatMonth, processContent, withAgenda } from '../lib/content'
+import { AUTHOR_PHOTO_ALT, EVENTS_POST_ID, getSite } from '../lib/site'
 import { getCommentsFor, getRelatedPosts, getTermsOf, type Post } from '../lib/wordpress'
+import AgendaBlock from '../components/agenda/AgendaBlock.astro'
 import ArticleBody from '../components/ArticleBody.astro'
 import CommentForm from '../components/CommentForm.astro'
 import CommentItem from '../components/CommentItem.astro'
@@ -27,7 +28,12 @@ const site = getSite(lang)
 
 const title = decode(post.title.rendered)
 const photo = featuredPhoto(post)
-const { segments, toc } = processContent(post.content.rendered)
+const content = processContent(post.content.rendered)
+// The article on the year's events shows this weekend's: before its first section on desktop, right under the
+// title on phones and tablets. Only one of the two is ever displayed.
+const hasAgenda = post.id === EVENTS_POST_ID
+const segments = hasAgenda ? withAgenda(content.segments) : content.segments
+const { toc } = content
 const { categories, tags } = await getTermsOf(post, lang)
 const related = await getRelatedPosts(post, lang)
 const comments = await getCommentsFor(post.id, lang)
@@ -50,10 +56,16 @@ const TOC_PREVIEW = 3
 
 <main>
   <article>
-    <div class="cv-container flex flex-col gap-3 pt-0 lg:gap-4 lg:pt-10">
+    <div class:list={['cv-container flex flex-col gap-3 lg:gap-4 lg:pt-10', hasAgenda && 'pt-5']}>
       {photo && (
-        <div class="order-first -mx-4 lg:order-last lg:mx-0 lg:mt-3">
-          <Photo photo={photo} budget="hero" priority transition="hero" class="aspect-[3/2] w-full object-cover lg:aspect-[7/3] lg:rounded-lg" />
+        <div class:list={['lg:order-last lg:mt-3', hasAgenda ? 'order-last mt-4' : 'order-first -mx-4 lg:mx-0']}>
+          <Photo
+            photo={photo}
+            budget="hero"
+            priority
+            transition="hero"
+            class={`w-full object-cover lg:aspect-[7/3] lg:rounded-lg ${hasAgenda ? 'aspect-[5/3] rounded-lg' : 'aspect-[3/2]'}`}
+          />
         </div>
       )}
       <div class="flex flex-col gap-3 lg:gap-4">
@@ -80,6 +92,7 @@ const TOC_PREVIEW = 3
           </p>
         </div>
       </div>
+      {hasAgenda && <AgendaBlock class="-mx-2 mt-10 lg:hidden" />}
     </div>
 
     <div class="cv-container mt-6 lg:mt-10 lg:grid lg:grid-cols-[260px_minmax(0,760px)] lg:justify-between lg:gap-12">
@@ -90,6 +103,11 @@ const TOC_PREVIEW = 3
               <nav aria-label={t('article.toc')}>
                 <p class="mb-3 font-display text-lg font-extrabold tracking-tight">{t('article.toc')}</p>
                 <ol class="flex flex-col gap-2.5 text-sm leading-snug" data-toc>
+                  {hasAgenda && (
+                    <li>
+                      <a href="#ce-week-end" class="text-muted hover:text-body aria-[current=true]:font-extrabold aria-[current=true]:text-body">Ce week-end</a>
+                    </li>
+                  )}
                   {toc.map((entry) => (
                     <li>
                       <a href={`#${entry.id}`} class="text-muted hover:text-body aria-[current=true]:font-extrabold aria-[current=true]:text-body">{entry.text}</a>

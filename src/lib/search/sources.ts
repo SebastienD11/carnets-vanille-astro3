@@ -1,8 +1,10 @@
 // What the search list holds: every published post and page of one language. Runs at build time only.
 import { getImage } from 'astro:assets'
+import { AGENDA } from '../agenda/page'
+import { getAgenda } from '../agenda/source'
 import { decode } from 'html-entities'
 import { featuredPhoto, type Photo } from '../content'
-import { getSite, type SearchTopic } from '../site'
+import { EVENTS_POST_ID, getSite, type SearchTopic } from '../site'
 import { getSnapshot, type Post } from '../wordpress'
 import type { Snapshot } from '../wordpress/snapshot'
 import type { SearchSource } from './build'
@@ -31,6 +33,22 @@ const fits = (topic: SearchTopic, post: Post) =>
 export function topicOf(post: Post, topics: SearchTopic[], snapshot: Snapshot): string {
   const topic = topics.find((topic) => fits(topic, post))
   return topic?.label ?? decode(snapshot.categoriesById.get(post.categories?.[0])?.name ?? '')
+}
+
+/** The calendar is not in WordPress. It is found by the names of its events, and by the words below. */
+async function calendar(snapshot: Snapshot): Promise<SearchSource> {
+  const { events } = await getAgenda()
+  const article = snapshot.postsById.get(EVENTS_POST_ID)
+  return {
+    title: AGENDA.name,
+    href: AGENDA.path,
+    topic: 'Les événements',
+    ...(await photoFiles(article ? featuredPhoto(article) : null)),
+    boost: 1.15,
+    headings: events.map(({ name }) => name),
+    labels: ['Les événements', 'agenda, calendrier, sorties, ce week-end'],
+    text: events.map(({ town, place, words }) => [town, place, words].filter(Boolean).join(' ')).join(' ')
+  }
 }
 
 export async function getSearchSources(lang: string): Promise<SearchSource[]> {
@@ -75,5 +93,5 @@ export async function getSearchSources(lang: string): Promise<SearchSource[]> {
         text: decode(page.yoast_head_json?.description ?? '')
       })
     )
-  return [...(await Promise.all(posts)), ...pages]
+  return [...(await Promise.all(posts)), ...pages, ...(lang === 'fr' ? [await calendar(snapshot)] : [])]
 }

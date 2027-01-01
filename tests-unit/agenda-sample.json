@@ -1,0 +1,389 @@
+{
+  "version": 1,
+  "updatedAt": "2027-01-01T22:00:00Z",
+  "phrase": "Je regarde tout ce qui se passe dans le coin, et je garde ce qui vaut la sortie.",
+  "weather": {
+    "source": "MET Norway",
+    "checkedAt": "2027-01-01T19:16:00Z",
+    "days": [
+      {
+        "date": "2027-01-02",
+        "rain": true,
+        "mm": 7.9
+      },
+      {
+        "date": "2027-01-03",
+        "rain": true,
+        "mm": 1.8
+      },
+      {
+        "date": "2027-01-09",
+        "rain": false,
+        "mm": 0.5
+      },
+      {
+        "date": "2027-01-10",
+        "rain": true,
+        "mm": 2.1
+      }
+    ]
+  },
+  "quiet": {
+    "rain": [
+      "/saint-malo-quand-il-pleut/",
+      "/creperies-saint-malo/",
+      "/activites-interieures-enfants-saint-malo/"
+    ],
+    "dry": [
+      "/gr34-cote-demeraude/",
+      "/pointe-du-grouin-cancale/",
+      "/cap-frehel/"
+    ],
+    "chosen": []
+  },
+  "events": [
+    {
+      "slug": "festival-cinema-japonais-contemporain",
+      "name": "Festival annuel de cinéma japonais contemporain",
+      "kind": "cinema",
+      "start": "2027-01-06",
+      "end": "2027-01-12",
+      "startTime": null,
+      "endTime": null,
+      "town": "Dinard",
+      "place": null,
+      "price": "paid",
+      "setting": "inside",
+      "soldOut": false,
+      "url": "https://example.com/",
+      "words": null,
+      "articles": [],
+      "photo": {
+        "src": "https://content.carnetsvanille.com/wp-content/uploads/2021/12/hitchcock-dinard.jpg",
+        "width": 1872,
+        "height": 1053,
+        "alt": "Statue d’Alfred Hitchcock à Dinard"
+      }
+    },
+    {
+      "slug": "course-du-petit-gue",
+      "name": "Course du petit Gué",
+      "kind": "race",
+      "start": "2027-01-09",
+      "end": "2027-01-09",
+      "startTime": "10:30",
+      "endTime": null,
+      "town": "Dol-de-Bretagne",
+      "place": null,
+      "price": "paid",
+      "setting": "outside",
+      "soldOut": false,
+      "url": "https://example.com/",
+      "words": null,
+      "articles": [],
+      "photo": {
+        "src": "https://content.carnetsvanille.com/wp-content/uploads/2024/04/cathedrale-dol-de-bretagne.jpg",
+        "width": 1872,
+        "height": 1053,
+        "alt": "La cathédrale de Dol-de-Bretagne"
+      }
+    },
+    {
+      "slug": "les-petites-oreilles",
+      "name": "Les Petites Oreilles",
+      "kind": "book",
+      "start": "2027-01-09",
+      "end": "2027-01-09",
+      "startTime": "10:30",
+      "endTime": null,
+      "town": "Saint-Malo",
+      "place": null,
+      "price": "free",
+      "setting": "inside",
+      "soldOut": true,
+      "url": "https://example.com/",
+      "words": null,
+      "articles": [],
+      "photo": {
+        "src": "https://content.carnetsvanille.com/wp-content/uploads/2022/11/rue-st-malo.jpg",
+        "width": 1872,
+        "height": 1053,
+        "alt": "Une rue de Saint-Malo"
+      }
+    },
+    {
+      "slug": "concert-de-noel-aux-bougies",
+      "name": "Concert de Noël aux bougies à la Chipaudière",
+      "kind": "concert",
+      "start": "2027-01-09",
+      "end": "2027-01-09",
+      "startTime": null,
+      "endTime": null,
+      "town": "Saint-Malo",
+      "place": null,
+      "price": "paid",
+      "setting": "inside",
+      "soldOut": false,
+      "url": "https://example.com/",
+      "words": null,
+      "articles": [],
+      "photo": {
+        "src": "https://content.carnetsvanille.com/wp-content/uploads/2020/12/st-malo-noel.jpg",
+        "width": 1872,
+        "height": 1054,
+        "alt": "Saint-Malo à Noël"
+      }
+    },
+    {
+      "slug": "mercredi-mystere",
+      "name": "Mercredi Mystère",
+      "kind": "games",
+      "start": "2027-01-13",
+      "end": "2027-01-13",
+      "startTime": "14:00",
+      "endTime": null,
+      "town": "Saint-Malo",
+      "place": null,
+      "price": "free",
+      "setting": "inside",
+      "soldOut": false,
+      "url": "https://example.com/",
+      "words": null,
+      "articles": [],
+      "photo": {
+        "src": "https://content.carnetsvanille.com/wp-content/uploads/2022/11/rue-st-malo.jpg",
+        "width": 1872,
+        "height": 1053,
+        "alt": "Une rue de Saint-Malo"
+      }
+    },
+    {
+      "slug": "villes-imaginaires-de-bretagne",
+      "name": "Villes imaginaires de Bretagne",
+      "kind": "exhibition",
+      "start": "2027-01-13",
+      "end": "2027-03-05",
+      "startTime": null,
+      "endTime": null,
+      "town": "Saint-Malo",
+      "place": null,
+      "price": "free",
+      "setting": "inside",
+      "soldOut": false,
+      "url": "https://example.com/",
+      "words": null,
+      "articles": [],
+      "photo": {
+        "src": "https://content.carnetsvanille.com/wp-content/uploads/2021/12/bon-secours-remparts.jpg",
+        "width": 1872,
+        "height": 1053,
+        "alt": "La plage de Bon-Secours vue des remparts"
+      }
+    },
+    {
+      "slug": "theatre-d-improvisation",
+      "name": "Théâtre d’improvisation",
+      "kind": "theatre",
+      "start": "2027-01-15",
+      "end": "2027-01-15",
+      "startTime": "20:15",
+      "endTime": null,
+      "town": "Saint-Malo",
+      "place": null,
+      "price": "free",
+      "setting": "inside",
+      "soldOut": false,
+      "url": "https://example.com/",
+      "words": null,
+      "articles": [],
+      "photo": {
+        "src": "https://content.carnetsvanille.com/wp-content/uploads/2021/12/saint-malo-vue-remparts.jpg",
+        "width": 1872,
+        "height": 1053,
+        "alt": "Saint-Malo vue des remparts"
+      }
+    },
+    {
+      "slug": "sainte-ouine",
+      "name": "La Sainte-Ouine, fête foraine",
+      "kind": "fair",
+      "start": "2027-01-17",
+      "end": "2027-02-08",
+      "startTime": null,
+      "endTime": null,
+      "town": "Saint-Malo",
+      "place": null,
+      "price": "paid",
+      "setting": "outside",
+      "soldOut": false,
+      "url": "https://example.com/",
+      "words": "Je ne suis pas forcément fan des manèges dans les foires, mais j’adore aller me balader dans les allées de la Sainte-Ouine.",
+      "articles": [
+        "/se-garer-saint-malo/",
+        "/saint-malo-quand-il-pleut/"
+      ],
+      "photo": {
+        "src": "https://content.carnetsvanille.com/wp-content/uploads/2024/03/sainte-ouine-saint-malo.jpg",
+        "width": 1872,
+        "height": 1053,
+        "alt": "La Sainte-Ouine à Saint-Malo"
+      }
+    },
+    {
+      "slug": "apres-midi-jeux",
+      "name": "Après-midi jeux",
+      "kind": "games",
+      "start": "2027-01-24",
+      "end": "2027-01-24",
+      "startTime": "14:00",
+      "endTime": null,
+      "town": "Saint-Malo",
+      "place": null,
+      "price": "free",
+      "setting": "inside",
+      "soldOut": false,
+      "url": "https://example.com/",
+      "words": null,
+      "articles": [],
+      "photo": {
+        "src": "https://content.carnetsvanille.com/wp-content/uploads/2021/12/vue-sur-fort-national-remparts.jpg",
+        "width": 1872,
+        "height": 1053,
+        "alt": "Le Fort National vu des remparts"
+      }
+    },
+    {
+      "slug": "concert-du-nouvel-an",
+      "name": "Concert du Nouvel An",
+      "kind": "concert",
+      "start": "2027-01-24",
+      "end": "2027-01-24",
+      "startTime": "16:00",
+      "endTime": null,
+      "town": "Saint-Malo",
+      "place": null,
+      "price": "free",
+      "setting": "inside",
+      "soldOut": false,
+      "url": "https://example.com/",
+      "words": null,
+      "articles": [],
+      "photo": {
+        "src": "https://content.carnetsvanille.com/wp-content/uploads/2020/07/vue-st-malo.jpg",
+        "width": 1873,
+        "height": 1054,
+        "alt": "Vue sur Saint-Malo"
+      }
+    },
+    {
+      "slug": "nuit-des-conservatoires",
+      "name": "Nuit des Conservatoires",
+      "kind": "concert",
+      "start": "2027-01-29",
+      "end": "2027-01-29",
+      "startTime": "18:30",
+      "endTime": null,
+      "town": "Saint-Malo",
+      "place": null,
+      "price": "free",
+      "setting": "inside",
+      "soldOut": false,
+      "url": "https://example.com/",
+      "words": null,
+      "articles": [],
+      "photo": {
+        "src": "https://content.carnetsvanille.com/wp-content/uploads/2021/05/remparts-saint-malo.jpg",
+        "width": 1872,
+        "height": 1054,
+        "alt": "Les remparts de Saint-Malo"
+      }
+    },
+    {
+      "slug": "soiree-jeux",
+      "name": "Soirée jeux",
+      "kind": "games",
+      "start": "2027-01-29",
+      "end": "2027-01-29",
+      "startTime": "20:00",
+      "endTime": null,
+      "town": "Saint-Malo",
+      "place": null,
+      "price": "free",
+      "setting": "inside",
+      "soldOut": false,
+      "url": "https://example.com/",
+      "words": null,
+      "articles": [],
+      "photo": {
+        "src": "https://content.carnetsvanille.com/wp-content/uploads/2021/02/plage-du-sillon.jpg",
+        "width": 1872,
+        "height": 1052,
+        "alt": "La plage du Sillon"
+      }
+    },
+    {
+      "slug": "visite-batisseuses-du-moyen-age",
+      "name": "Visite insolite : les Bâtisseuses du Moyen Âge",
+      "kind": "visit",
+      "start": "2027-02-07",
+      "end": "2027-02-07",
+      "startTime": "10:00",
+      "endTime": null,
+      "town": "Dinan",
+      "place": null,
+      "price": null,
+      "setting": null,
+      "soldOut": false,
+      "url": "https://example.com/",
+      "words": null,
+      "articles": [],
+      "photo": {
+        "src": "https://content.carnetsvanille.com/wp-content/uploads/2021/10/rue-dinan2.jpg",
+        "width": 1872,
+        "height": 1052,
+        "alt": "Une rue de Dinan"
+      }
+    },
+    {
+      "slug": "le-nautique-de-saint-malo",
+      "name": "Le Nautique de Saint-Malo",
+      "kind": "sea",
+      "start": "2027-04-08",
+      "end": "2027-04-11",
+      "startTime": null,
+      "endTime": null,
+      "town": "Saint-Malo",
+      "place": null,
+      "price": "free",
+      "setting": "outside",
+      "soldOut": false,
+      "url": "https://example.com/",
+      "words": null,
+      "articles": [],
+      "photo": null
+    },
+    {
+      "slug": "etonnants-voyageurs",
+      "name": "Festival Étonnants Voyageurs",
+      "kind": "book",
+      "start": "2027-05-15",
+      "end": "2027-05-17",
+      "startTime": null,
+      "endTime": null,
+      "town": "Saint-Malo",
+      "place": null,
+      "price": "paid",
+      "setting": "inside",
+      "soldOut": false,
+      "url": "https://example.com/",
+      "words": null,
+      "articles": [],
+      "photo": {
+        "src": "https://content.carnetsvanille.com/wp-content/uploads/2024/03/remparts-saint-malo.jpg",
+        "width": 1872,
+        "height": 1053,
+        "alt": "Les remparts de Saint-Malo"
+      }
+    }
+  ]
+}

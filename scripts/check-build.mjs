@@ -54,8 +54,10 @@ for (const file of htmlFiles) {
   if (!/<title>[^<]+<\/title>/.test(html)) report('NO TITLE', url)
   if (url !== '/404.html' && !/<link rel="canonical"/.test(html)) report('NO CANONICAL', url)
   if (/shortcode_(free_)?ebook_banner/.test(html)) report('RAW SHORTCODE', url)
-  if ((html.match(/<h1[\s>]/g) ?? []).length !== 1 && !/\/page\/\d+\/$/.test(url) && url !== '/linktree/' && url !== '/en/linktree/') {
-    report('H1 COUNT', `${url} has ${(html.match(/<h1[\s>]/g) ?? []).length}`)
+  // What waits in a <template> is not in the page (the calendar's next days).
+  const titles = html.replace(/<template[\s\S]*?<\/template>/g, '').match(/<h1[\s>]/g) ?? []
+  if (titles.length !== 1 && !/\/page\/\d+\/$/.test(url) && url !== '/linktree/' && url !== '/en/linktree/') {
+    report('H1 COUNT', `${url} has ${titles.length}`)
   }
   const page = url.match(/\/page\/(\d+)\/$/)?.[1]
   const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1]

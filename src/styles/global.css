@@ -25,6 +25,11 @@
   --color-myrtille: #5b6cd6;
   --color-myrtille-soft: #eef0fb;
   --color-myrtille-ink: #36439a;
+  /* Outlined boxes: Sarah's advice and the calendar of events. The same in both themes. */
+  --color-box-pink: #ffb8c4;
+  --color-box-blue: #b9c4ff;
+  --color-box-green: #c6ea96;
+  --color-box-cream: #fff2d3;
 
   --radius-sm: 6px;
   --radius-md: 10px;
@@ -964,21 +969,21 @@ html:has(dialog[open]) {
 }
 
 .cv-advice[data-advice='info'] {
-  --box: #ffb8c4;
+  --box: var(--color-box-pink);
   --drawing: url('../icons/advice/info.svg?no-inline');
   --w: 122px;
   --h: 146px;
 }
 
 .cv-advice[data-advice='note'] {
-  --box: #b9c4ff;
+  --box: var(--color-box-blue);
   --drawing: url('../icons/advice/note.svg?no-inline');
   --w: 133px;
   --h: 112px;
 }
 
 .cv-advice[data-advice='other'] {
-  --box: #c6ea96;
+  --box: var(--color-box-green);
   --drawing: url('../icons/advice/other.svg?no-inline');
   --w: 104px;
   --h: 130px;

@@ -1,5 +1,6 @@
 ---
 import type { Segment } from '../lib/content'
+import AgendaBlock from './agenda/AgendaBlock.astro'
 import EbookCard from './EbookCard.astro'
 import EbookSample from './EbookSample.astro'
 
@@ -12,6 +13,7 @@ const { segments, class: className } = Astro.props
   {
     segments.map((segment, index) => {
       if (segment.type === 'html') return <Fragment set:html={segment.html} />
+      if (segment.type === 'agenda') return <AgendaBlock id="ce-week-end" class="cv-embed max-lg:hidden" />
       if (segment.type === 'ebook-buy') return <EbookCard />
       return <EbookSample uid={index} />
     })

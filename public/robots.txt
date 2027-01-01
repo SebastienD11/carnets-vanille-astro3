@@ -2,3 +2,4 @@ User-agent: *
 Disallow:
 
 Sitemap: https://content.carnetsvanille.com/sitemap_index.xml
+Sitemap: https://carnetsvanille.com/sitemap-agenda.xml

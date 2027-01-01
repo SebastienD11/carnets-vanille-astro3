@@ -140,6 +140,8 @@ const FR = {
   mentionsLegales: page(3) // mentions-legales
 }
 export const EBOOK_PAGE_ID = FR.ebook.id
+/** The article on the year's events: it holds the small calendar block, and names the big festivals. */
+export const EVENTS_POST_ID = FR.evenements.id
 
 const fr: Site = {
   hero: {

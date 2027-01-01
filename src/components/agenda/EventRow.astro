@@ -1,0 +1,46 @@
+---
+// An event in a list: its day, its name, its photo. `boxed` is the cream bar under this weekend's cards.
+import type { AgendaEvent } from '../../lib/agenda/data'
+import type { Photo as PhotoData } from '../../lib/content'
+import Icon from '../Icon.astro'
+import Photo from '../Photo.astro'
+import PlaceText from '../PlaceText.astro'
+import EventBody from './EventBody.astro'
+import { dayLabel, extraFacts, hoursOf, whereIs } from '../../lib/agenda/words'
+
+type Props = {
+  event: AgendaEvent
+  today: string
+  photo?: PhotoData
+  /** The row above has the same day: it is only read aloud. */
+  sameDay?: boolean
+  boxed?: boolean
+  class?: string
+}
+
+const { event, today, photo, sameDay, boxed, class: className } = Astro.props
+const label = dayLabel(event, today)
+const time = hoursOf(event)
+---
+
+<details id={event.slug} data-ends={event.end} class:list={['ag-row', boxed && 'ag-row-boxed', className]}>
+  <summary>
+    <span class:list={['ag-day', sameDay && 'sr-only']}>
+      <strong>{label.until && <><Icon name="arrow" size={22} /><span class="sr-only">jusqu’au&nbsp;</span></>}{label.day}</strong>
+      <span class="sm:hidden" aria-hidden="true">{label.shortWeekday}</span>
+      <span class="max-sm:sr-only">{label.weekday}</span>
+    </span>
+    <span class="ag-row-text">
+      <h3 class="ag-name"><PlaceText text={event.name} /></h3>
+      <span class="ag-where">
+        {time && <>{time.from}{time.to && <span class="ag-when-open"> à {time.to}</span>} · </>}<PlaceText text={whereIs(event)} />
+        {extraFacts(event).map((fact) => <span class="ag-when-open"> · {fact}</span>)}
+        {event.soldOut && !boxed && <strong class="md:hidden"> · complet</strong>}
+      </span>
+    </span>
+    {event.soldOut && <span class="ag-sold-out">Complet</span>}
+    {photo && !boxed && <Photo photo={{ ...photo, alt: '' }} budget="thumb" class="ag-thumb" />}
+    <span class="ag-toggle"><Icon name="down" size={20} /></span>
+  </summary>
+  <EventBody event={event} plain={!boxed} />
+</details>

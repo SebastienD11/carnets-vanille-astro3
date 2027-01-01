@@ -49,6 +49,7 @@ src/
 │   ├── content.ts    # WordPress HTML: shortcodes, heading anchors, dates, SEO
 │   ├── site.ts       # Navigation, identity copy, feature switches
 │   ├── search/       # Search: list made by the build, ranking and panel in the browser
+│   ├── agenda/       # Calendar of events: the list from Edito, what shows when, calendar files. See docs/AGENDA.md
 │   ├── gull/         # The gull on the Home (eyes, sneeze, bad mood, feather, sound), and the newsletter gull that flies to the panel
 │   ├── forms/        # What the comment and newsletter forms may send
 │   ├── checkout.ts   # What is on sale, and its price
@@ -58,6 +59,7 @@ src/
 │   ├── [...path].astro   # Every WordPress page, in both languages
 │   ├── 404.astro
 │   ├── telechargement.astro, en/download.astro   # Download page after a purchase
+│   ├── agenda/           # Calendar of events and its .ics files
 │   ├── data/             # Files the Worker reads instead of WordPress
 │   ├── search/           # The list of pages the search panel downloads
 │   └── api/              # Comments, MailerLite, Stripe
@@ -81,6 +83,8 @@ Search runs in the browser. The build writes the words of every published post a
 `/search/fr.json` and `/search/en.json`, and the search panel downloads its language's list when it opens. The
 ranking and the related words (galette and crêperie) are in `src/lib/search/engine.ts`, the suggestions and the
 topic shown under each result in `src/lib/site.ts`. New articles are found after the next build.
+
+The calendar of events comes from Edito, not WordPress: see `docs/AGENDA.md`.
 
 In `astro dev` the data is cached in `.astro/wp-*.json` for an hour. Delete those files to force a refresh.
 
