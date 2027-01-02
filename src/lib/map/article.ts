@@ -166,7 +166,7 @@ export function writeNumbers(html: string, { places, headings }: Numbered<Named>
     const number = headings.get(rank++)
     if (!number) return whole
     // An anchor the article already has is kept: links may rely on it. So the number carries the map's.
-    return `<h${level}${attrs}><span class="cv-number cv-number-${places[number - 1].type}" id="${anchorOf(places[number - 1].id)}">${number}</span> ${inner}</h${level}>`
+    return `<h${level}${attrs}><span class="cv-number" id="${anchorOf(places[number - 1].id)}">${number}</span> ${inner}</h${level}>`
   })
   return { html: output, before: rank }
 }

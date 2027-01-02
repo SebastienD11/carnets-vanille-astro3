@@ -7,10 +7,16 @@ How the site is built and organized: `README.md`. The calendar: `docs/AGENDA.md`
 No black line around anything: card, photo, block, map, pin, filter, button, label, panel. No light line in dark mode
 either. `tests/no-lines.spec.ts` opens each kind of page and fails on one. Its list of exceptions is short and named.
 
+The colours are the palette of Sarah, at the top of `src/styles/global.css`: deep blue, turquoise, green, dark green,
+yellow, cream and sand. No lilac, pink, light green or pale yellow, and no colour written by hand in a page.
+
 | For | Use (tokens in `src/styles/global.css`) |
 | :-- | :-- |
 | Box, tag, secondary button on a white page | cream, `--cv-tint` / `bg-tint` (`.cv-btn-soft`, `.cv-chip`). One cream, and no grey box |
 | Secondary button on a coloured card | white, `.cv-btn-white` |
+| Box of the calendar or of an advice | turquoise, sand, cream or yellow, with black text, the same in both themes |
+| Link | `--cv-link`: deep blue, turquoise in dark mode |
+| Success, error | `text-green`, `text-red`, on `bg-sand` |
 | Main button | `.cv-btn-dark` (vanille in dark mode), or `.cv-btn-ink` on vanille |
 | Corners of cards, photos, blocks | `--radius-lg` (16px) |
 | Shape of buttons, filters, labels | `--radius-pill` |

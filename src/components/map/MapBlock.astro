@@ -50,7 +50,7 @@ const sidesOf = (index: number) => Object.fromEntries(namesOf(index).map(([key, 
     }
     <ol>
       {
-        places.map(({ id, name, type }, index) => (
+        places.map(({ id, name }, index) => (
           <li
             style={styleOf(index)}
             {...sidesOf(index)}
@@ -58,7 +58,7 @@ const sidesOf = (index: number) => Object.fromEntries(namesOf(index).map(([key, 
             data-narrow-away={frames.narrow.pins[index].away !== null}
           >
             <a href={inHeadings.has(id) ? `#${anchorOf(id)}` : `${MAP_PATHS[lang]}?lieu=${id}`} title={name}>
-              <b class={`cv-number cv-number-${type}`}>{index + 1}</b><span lang={langOfSource(lang)}>{name}</span>
+              <b class="cv-number">{index + 1}</b><span lang={langOfSource(lang)}>{name}</span>
             </a>
           </li>
         ))

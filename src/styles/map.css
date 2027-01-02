@@ -8,11 +8,12 @@
   --mp-float: 0 1px 2px rgb(28 25 23 / 0.12), 0 2px 9px rgb(28 25 23 / 0.16);
   /* Around the pins. */
   --mp-ring: #fff;
-  /* Parking, hotels and shops, when too small for an icon. */
+  /* Beaches, children, parking, hotels and shops, when too small for an icon. */
   --mp-plain-dot: #8c857f;
   --mp-chosen: var(--color-ink);
   --mp-chosen-text: #fff;
   --mp-halo: #fbf4e2;
+  --mp-manger: var(--color-deep-blue);
   /* The site's header. */
   --mp-bar: 57px;
   /* How much of the map the sheet covers on phones. */
@@ -28,6 +29,7 @@
   --mp-chosen: var(--color-vanille);
   --mp-chosen-text: var(--color-ink);
   --mp-halo: #1c1917;
+  --mp-manger: var(--color-blue);
 }
 
 .mp [hidden] {
@@ -255,8 +257,8 @@
   border-width: 2px;
 }
 
-/* Too small for an icon, a white one would be lost on a road or a beach. */
-.mp-pin[data-level='dot'] :is(.mp-boutique, .mp-dormir, .mp-garer) {
+/* Too small for an icon, a light one would be lost on a road or a beach. */
+.mp-pin[data-level='dot'] :is(.mp-plage, .mp-enfants, .mp-boutique, .mp-dormir, .mp-garer) {
   background: var(--mp-plain-dot);
 }
 
@@ -459,7 +461,7 @@
   translate: -50% -50%;
   border: 3.5px solid #fff;
   border-radius: 50%;
-  background: var(--color-myrtille);
+  background: var(--color-blue);
   box-shadow: 0 1px 5px rgb(28 25 23 / 0.5);
 }
 
@@ -467,24 +469,27 @@
   pointer-events: none !important;
 }
 
-.mp-manger {
-  background: var(--color-box-pink);
+/* One colour for each kind of place, the same in the list and on the map. Events are yellow. The icon always says
+   the kind too. */
+.mp .mp-manger {
+  background: var(--mp-manger);
+  color: #fff;
 }
 
 .mp-voir {
-  background: var(--color-box-blue);
+  background: var(--color-turquoise);
 }
 
 .mp-enfants {
-  background: var(--color-box-green);
+  background: var(--color-sand);
 }
 
-/* The cream is for the list: on the map, these are white. */
+/* The cream is for the list: on the map, all but the beaches are white. */
 .mp-plage,
 .mp-boutique,
 .mp-dormir,
 .mp-garer {
-  background: var(--color-vanille-soft);
+  background: var(--color-cream);
 }
 
 .mp-dot:is(.mp-boutique, .mp-dormir, .mp-garer) {

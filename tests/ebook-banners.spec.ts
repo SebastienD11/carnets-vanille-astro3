@@ -92,7 +92,7 @@ test.describe('Free excerpt banner', () => {
   })
 })
 
-const CREAM = 'rgb(255, 246, 204)'
+const CREAM = 'rgb(246, 241, 230)'
 const INK = 'rgb(28, 25, 23)'
 const VANILLE = 'rgb(255, 207, 0)'
 const WHITE = 'rgb(255, 255, 255)'

@@ -96,20 +96,17 @@
   min-width: 0;
   overflow: hidden;
   border-radius: var(--radius-lg);
-  background: var(--box, var(--color-vanille-soft));
+  --cv-focus: var(--color-ink);
+  background: var(--box, var(--color-cream));
   color: var(--color-ink);
 }
 
-.ag-blue {
-  --box: var(--color-box-blue);
+.ag-turquoise {
+  --box: var(--color-turquoise);
 }
 
-.ag-pink {
-  --box: var(--color-box-pink);
-}
-
-.ag-green {
-  --box: var(--color-box-green);
+.ag-sand {
+  --box: var(--color-sand);
 }
 
 .ag-card summary,
@@ -147,7 +144,7 @@
 
 .ag-card[open] summary:focus-visible .ag-toggle {
   border-radius: var(--radius-pill);
-  box-shadow: 0 0 0 3px var(--color-myrtille);
+  box-shadow: 0 0 0 3px var(--color-ink);
 }
 
 .ag-name {
@@ -206,7 +203,7 @@
 /* On phones a list says it in the line under the name. On the page itself, white would not show. */
 .ag-list .ag-sold-out {
   display: none;
-  background: var(--color-vanille-soft);
+  background: var(--color-cream);
 }
 
 .ag-where .ag-sold-out {
@@ -1199,7 +1196,7 @@
   }
 
   .ag-calendar a:hover {
-    background: #f5d52f;
+    background: var(--color-vanille-deep);
   }
 
   .ag-calendar span[data-past] {

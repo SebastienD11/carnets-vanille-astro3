@@ -3,10 +3,10 @@ import { expect, test, type Page } from './site'
 // Sarah's coloured boxes in the articles.
 const LOOKS = [
   { type: 'advice', path: '/plages-saint-malo/', color: 'rgb(255, 207, 0)' },
-  { type: 'info', path: '/saint-malo-quand-il-pleut/', color: 'rgb(255, 184, 196)' },
-  { type: 'note', path: '/forts-saint-malo/', color: 'rgb(185, 196, 255)' },
-  { type: 'other', path: '/creperies-saint-malo/', color: 'rgb(198, 234, 150)' },
-  { type: 'info', path: '/en/niagara-falls/', color: 'rgb(255, 184, 196)' }
+  { type: 'info', path: '/saint-malo-quand-il-pleut/', color: 'rgb(225, 219, 201)' },
+  { type: 'note', path: '/forts-saint-malo/', color: 'rgb(99, 194, 186)' },
+  { type: 'other', path: '/creperies-saint-malo/', color: 'rgb(246, 241, 230)' },
+  { type: 'info', path: '/en/niagara-falls/', color: 'rgb(225, 219, 201)' }
 ]
 
 const setDark = (page: Page, dark: boolean) =>

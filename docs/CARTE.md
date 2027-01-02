@@ -54,6 +54,10 @@ the old folder. Browsers keep the tiles for a year, which is why the folder chan
 
 Colours and line widths are in `src/lib/map/style.ts`, for the page and for the pictures in the articles.
 
+Each kind of place has its colour in `src/styles/map.css`, from the palette of the site: restaurants deep blue
+(lighter in dark mode), things to see turquoise, children sand, beaches cream, hotels, parking and shops white, events
+yellow. The icon always says the kind too. The numbers in the articles and on the small maps are all deep blue.
+
 ## Looking at another list
 
 Outside production builds only:

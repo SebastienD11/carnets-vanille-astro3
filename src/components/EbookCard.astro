@@ -24,15 +24,15 @@ const hover = 'motion-safe:transition-transform motion-safe:duration-300 motion-
 {
   ebook &&
     (compact ? (
-      <aside class:list={['cv-embed shrink-0 overflow-hidden rounded-lg bg-tint text-tint-ink dark:bg-card-dark dark:text-white', className]}>
+      <aside class:list={['cv-embed shrink-0 overflow-hidden rounded-lg bg-tint text-tint-ink dark:bg-surface dark:text-white', className]}>
         <EbookWall cut="top" sizes="260px" class="aspect-[53/38]" />
         <div class="flex flex-col gap-3 p-4 pt-1">
           <h3 class="text-lg leading-tight"><PlaceText text={ebook.title} /></h3>
-          <a href={ebook.href} class="cv-btn cv-btn-dark dark:hover:bg-[#f5d52f] w-full !px-2">{cta}</a>
+          <a href={ebook.href} class="cv-btn cv-btn-dark dark:hover:bg-vanille-deep w-full !px-2">{cta}</a>
         </div>
       </aside>
     ) : (
-      <aside class:list={['cv-embed group @container overflow-hidden rounded-lg bg-tint text-tint-ink dark:bg-card-dark dark:text-white', className]}>
+      <aside class:list={['cv-embed group @container overflow-hidden rounded-lg bg-tint text-tint-ink dark:bg-surface dark:text-white', className]}>
         <div class="flex flex-col @xl:flex-row">
           <EbookWall
             cut="top"
@@ -52,7 +52,7 @@ const hover = 'motion-safe:transition-transform motion-safe:duration-300 motion-
               ))}
             </ul>
             <div>
-              <a href={ebook.href} class="cv-btn cv-btn-dark dark:hover:bg-[#f5d52f] w-full @xl:w-auto">{cta}</a>
+              <a href={ebook.href} class="cv-btn cv-btn-dark dark:hover:bg-vanille-deep w-full @xl:w-auto">{cta}</a>
             </div>
           </div>
           <EbookWall

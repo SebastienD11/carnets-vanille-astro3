@@ -64,9 +64,9 @@ test('the numbers follow the headings that name one place, and the others come a
   const numbered = numberPlaces('/creperies/', html, article)!
   assert.deepEqual(numbered.places.map(({ id }) => id), ['noir', 'touline', 'gallo'])
   const { html: written } = writeNumbers(html, numbered)
-  assert.match(written, /<h3 class="x"><span class="cv-number [^"]*" id="lieu-noir">1<\/span> Grain Noir<\/h3>/)
+  assert.match(written, /<h3 class="x"><span class="cv-number" id="lieu-noir">1<\/span> Grain Noir<\/h3>/)
   assert.match(written, /id="lieu-touline">2<\/span> La Touline<\/h3>/)
-  assert.equal(written.match(/cv-number /g)!.length, 2)
+  assert.equal(written.match(/"cv-number"/g)!.length, 2)
   assert.ok(written.startsWith('<h2 id="a">Mes crêperies</h2>'))
 })
 
