@@ -7,6 +7,11 @@ import { isDay } from './dates.ts'
 export const KINDS = ['cinema', 'concert', 'theatre', 'exhibition', 'fair', 'race', 'sea', 'games', 'book', 'visit', 'other'] as const
 export type Kind = (typeof KINDS)[number]
 
+export const WEEK = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const
+export type Weekday = (typeof WEEK)[number]
+/** Hours that change with the day. `to` is null when only the start is known. */
+export type EventHours = ({ days: Weekday[] } | { dates: string[] }) & { from: string; to: string | null }
+
 export type AgendaPhoto = { src: string; width: number; height: number; alt: string }
 
 export type AgendaEvent = {
@@ -20,12 +25,19 @@ export type AgendaEvent = {
   startTime: string | null
   endTime: string | null
   town: string
+  /** The name of the venue. */
   place: string | null
   address: string | null
   /** Where the map shows it (see docs/CARTE.md). Both are null when Edito does not know. */
   lat: number | null
   lon: number | null
+  hours: EventHours[] | null
   price: 'free' | 'paid' | null
+  prices: { label: string | null; amount: number }[] | null
+  priceNote: string | null
+  booking: 'none' | 'advised' | 'required' | null
+  /** Null is unknown. Without a `min` or a `max` it is open to all. */
+  age: { min: number | null; max: number | null } | null
   setting: 'inside' | 'outside' | null
   soldOut: boolean
   url: string | null
@@ -67,6 +79,38 @@ function address(value: unknown) {
   }
 }
 
+const orNull = <T,>(items: T[]) => (items.length > 0 ? items : null)
+
+const openingHours = (value: unknown) =>
+  orNull(
+    list(value).flatMap((item): EventHours[] => {
+      const row = record(item)
+      const from = row && time(row.from)
+      if (!from) return []
+      const when = { from, to: time(row.to) }
+      const days = WEEK.filter((day) => list(row.days).includes(day))
+      if (days.length > 0) return [{ days, ...when }]
+      const dates = [...new Set(list(row.dates).filter(isDay))].sort()
+      return dates.length > 0 ? [{ dates, ...when }] : []
+    })
+  )
+
+const amounts = (value: unknown) =>
+  orNull(
+    list(value).flatMap((item) => {
+      const given = record(item)
+      return given && typeof given.amount === 'number' && given.amount >= 0 && Number.isFinite(given.amount) ? [{ label: text(given.label), amount: given.amount }] : []
+    })
+  )
+
+function ages(value: unknown): AgendaEvent['age'] {
+  const given = record(value)
+  const known = (age: unknown): age is number | null => age === null || (Number.isInteger(age) && (age as number) >= 0 && (age as number) < 120)
+  if (!given || !known(given.min) || !known(given.max)) return null
+  const { min, max } = given
+  return min !== null && max !== null && min > max ? null : { min, max }
+}
+
 /** Photos come from the blog's WordPress library only: the build would have to fetch any other address. */
 function photo(value: unknown): AgendaPhoto | null {
   const given = record(value)
@@ -99,7 +143,12 @@ function event(value: unknown): AgendaEvent | null {
     address: text(given.address),
     lat: position?.lat ?? null,
     lon: position?.lon ?? null,
+    hours: openingHours(given.hours),
     price: oneOf(given.price, ['free', 'paid']),
+    prices: amounts(given.prices),
+    priceNote: text(given.priceNote),
+    booking: oneOf(given.booking, ['none', 'advised', 'required']),
+    age: ages(given.age),
     setting: oneOf(given.setting, ['inside', 'outside']),
     soldOut: given.soldOut === true,
     url: address(given.url),

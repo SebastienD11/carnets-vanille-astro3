@@ -10,6 +10,7 @@ import { getSnapshot } from '../../lib/wordpress'
 import Icon from '../Icon.astro'
 import Photo from '../Photo.astro'
 import PlaceText from '../PlaceText.astro'
+import EventFacts from './EventFacts.astro'
 
 type Props = {
   event: AgendaEvent
@@ -35,6 +36,7 @@ const articles = event.articles.flatMap((path) => postsBySlug.get(path.replaceAl
         </div>
       )
     }
+    <EventFacts event={event} />
     <div class="ag-actions">
       <a href={`/agenda/${event.slug}.ics`} class:list={['cv-btn ag-btn', plain ? 'cv-btn-dark' : 'cv-btn-ink']}>
         <Icon name="calendarPlus" size={20} />

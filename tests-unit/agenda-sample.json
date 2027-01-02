@@ -66,7 +66,41 @@
       },
       "address": null,
       "lat": 48.6335,
-      "lon": -2.0598
+      "lon": -2.0598,
+      "hours": [
+        {
+          "days": [
+            "wed",
+            "sat",
+            "sun"
+          ],
+          "from": "14:00",
+          "to": "22:00"
+        },
+        {
+          "dates": [
+            "2027-01-12"
+          ],
+          "from": "18:00",
+          "to": null
+        }
+      ],
+      "prices": [
+        {
+          "label": "Adulte",
+          "amount": 7.5
+        },
+        {
+          "label": "Réduit",
+          "amount": 5
+        }
+      ],
+      "priceNote": "Pass pour tout le festival à l’accueil",
+      "booking": "advised",
+      "age": {
+        "min": null,
+        "max": null
+      }
     },
     {
       "slug": "course-du-petit-gue",
@@ -101,9 +135,9 @@
       "start": "2027-01-09",
       "end": "2027-01-09",
       "startTime": "10:30",
-      "endTime": null,
+      "endTime": "11:15",
       "town": "Saint-Malo",
-      "place": null,
+      "place": "Médiathèque René Couanau",
       "price": "free",
       "setting": "inside",
       "soldOut": true,
@@ -116,9 +150,14 @@
         "height": 1053,
         "alt": "Une rue de Saint-Malo"
       },
-      "address": null,
+      "address": "2 rue Nicolas Bouvier, 35400 Saint-Malo",
       "lat": 48.64689,
-      "lon": -2.0072
+      "lon": -2.0072,
+      "booking": "required",
+      "age": {
+        "min": 0,
+        "max": 3
+      }
     },
     {
       "slug": "concert-de-noel-aux-bougies",
@@ -129,7 +168,7 @@
       "startTime": null,
       "endTime": null,
       "town": "Saint-Malo",
-      "place": null,
+      "place": "Malouinière de la Chipaudière",
       "price": "paid",
       "setting": "inside",
       "soldOut": false,
@@ -144,7 +183,17 @@
       },
       "address": null,
       "lat": 48.6367,
-      "lon": -1.957
+      "lon": -1.957,
+      "prices": [
+        {
+          "label": null,
+          "amount": 15
+        }
+      ],
+      "age": {
+        "min": 6,
+        "max": null
+      }
     },
     {
       "slug": "mercredi-mystere",
@@ -251,7 +300,24 @@
       },
       "address": null,
       "lat": 48.6498,
-      "lon": -2.0195
+      "lon": -2.0195,
+      "hours": [
+        {
+          "days": [
+            "wed"
+          ],
+          "from": "14:00",
+          "to": "20:00"
+        },
+        {
+          "days": [
+            "sat",
+            "sun"
+          ],
+          "from": "11:00",
+          "to": "20:00"
+        }
+      ]
     },
     {
       "slug": "apres-midi-jeux",

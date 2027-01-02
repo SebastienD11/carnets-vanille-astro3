@@ -7,7 +7,6 @@ import Icon from '../Icon.astro'
 import Photo from '../Photo.astro'
 import PlaceText from '../PlaceText.astro'
 import EventBody from './EventBody.astro'
-import { extraFacts, whereIs } from '../../lib/agenda/words'
 
 type Props = {
   event: AgendaEvent
@@ -17,14 +16,16 @@ type Props = {
   date?: string
   /** A shorter one for phones. */
   shortDate?: string
-  /** Under the name, instead of the place. */
+  /** Under the name, instead of the town. Once open, the town is there too. */
   line?: string[]
+  /** Only there while closed: once open, it has its own line below. */
+  lineClosed?: string[]
   large?: boolean
   priority?: boolean
   class?: string
 }
 
-const { event, photo, look = 'photo', date, shortDate, line, large, priority, class: className } = Astro.props
+const { event, photo, look = 'photo', date, shortDate, line, lineClosed, large, priority, class: className } = Astro.props
 const [from, to] = look === 'panel' && date ? date.split(' → ') : []
 ---
 
@@ -52,8 +53,9 @@ const [from, to] = look === 'panel' && date ? date.split(' → ') : []
       <h3 class="ag-name"><PlaceText text={event.name} /></h3>
       <span class="ag-where">
         <span class="cv-dots">
-          {line ? <>{line.map((part) => <span>{part}</span>)} <span class="ag-when-open"><PlaceText text={whereIs(event)} /></span></> : <span><PlaceText text={whereIs(event)} /></span>}
-          {extraFacts(event, line).map((fact) => <span class="ag-when-open">{fact}</span>)}
+          {line?.map((part) => <span>{part}</span>)}
+          {lineClosed?.map((part) => <span class="ag-when-closed">{part}</span>)}
+          <span class={line && 'ag-when-open'}><PlaceText text={event.town} /></span>
           {event.soldOut && <span class="ag-sold-out">Complet</span>}
         </span>
       </span>

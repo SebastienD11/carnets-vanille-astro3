@@ -6,7 +6,7 @@ import Icon from '../Icon.astro'
 import Photo from '../Photo.astro'
 import PlaceText from '../PlaceText.astro'
 import EventBody from './EventBody.astro'
-import { dayLabel, extraFacts, hoursOf, whereIs } from '../../lib/agenda/words'
+import { dayLabel, hoursOf } from '../../lib/agenda/words'
 
 type Props = {
   event: AgendaEvent
@@ -33,9 +33,8 @@ const time = hoursOf(event)
     <span class="ag-row-text">
       <h3 class="ag-name"><PlaceText text={event.name} /></h3>
       <span class="ag-where"><span class="cv-dots">
-        {time && <span>{time.from}{time.to && <span class="ag-when-open"> à {time.to}</span>}</span>}
-        <span><PlaceText text={whereIs(event)} /></span>
-        {extraFacts(event).map((fact) => <span class="ag-when-open">{fact}</span>)}
+        {time && <span>{time.from}</span>}
+        <span><PlaceText text={event.town} /></span>
         {event.soldOut && !boxed && <strong class="md:hidden">complet</strong>}
       </span></span>
     </span>

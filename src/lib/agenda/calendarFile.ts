@@ -1,6 +1,7 @@
 // The .ics file behind "Ajouter à mon calendrier" (RFC 5545).
 import type { AgendaEvent } from './data.ts'
 import { addDays } from './dates.ts'
+import { ageOf, priceOf, whenOf } from './facts.ts'
 
 const PAGE = 'https://carnetsvanille.com/agenda/'
 
@@ -38,6 +39,17 @@ export function parisInstant(day: string, time: string): Date {
 
 const stamp = (date: Date) => `${compact(date.toISOString().slice(0, 19))}Z`
 
+/** What the calendar has no field for: the hours that change with the day, the price, the age. */
+function factLines(event: AgendaEvent) {
+  const when = event.hours && !(event.startTime && event.start === event.end) ? whenOf(event, 'fr') : null
+  const price = priceOf(event, 'fr')
+  return [
+    ...(when ? ('rows' in when ? when.rows.map(({ days, hours }) => `${days} : ${hours}`) : [when.text]) : []),
+    ...(price ? [price.main.join(', '), ...price.notes] : []),
+    ageOf(event, 'fr')
+  ]
+}
+
 export function calendarFile(event: AgendaEvent, updatedAt: string) {
   const link = `${PAGE}#${event.slug}`
   const timed = event.startTime !== null && event.start === event.end
@@ -56,8 +68,9 @@ export function calendarFile(event: AgendaEvent, updatedAt: string) {
   }
   lines.push(
     `SUMMARY:${escape(event.name)}`,
-    `LOCATION:${escape([event.place, event.town].filter(Boolean).join(', '))}`,
-    `DESCRIPTION:${escape([event.soldOut && 'Complet.', event.words, event.url, link].filter(Boolean).join('\n'))}`,
+    `LOCATION:${escape(event.address ? [event.place, event.address].filter(Boolean).join(', ') : [event.place, event.town].filter(Boolean).join(', '))}`,
+    ...(event.lat !== null ? [`GEO:${event.lat};${event.lon}`] : []),
+    `DESCRIPTION:${escape([event.soldOut && 'Complet.', event.words, ...factLines(event), event.url, link].filter(Boolean).join('\n'))}`,
     `URL:${link}`,
     'END:VEVENT',
     'END:VCALENDAR'

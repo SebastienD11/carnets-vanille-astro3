@@ -97,7 +97,7 @@ export function datesOf(events: DatedEvent[], today: string): string {
   const last = days.at(-1)!
   if (days.length === 1) return dayAndShortMonth(last)
   if (days.length > 3 || monthOf(days[0]) !== monthOf(last)) return `${days.length} dates dès le ${dayAndShortMonth(days[0])}`
-  return `${days.slice(0, -1).map(dayNumber).join(', ')} et ${dayAndShortMonth(last)}`
+  return `${days.slice(0, -1).map((day) => dayNumber(day)).join(', ')} et ${dayAndShortMonth(last)}`
 }
 
 const LABEL_HEIGHT = 34

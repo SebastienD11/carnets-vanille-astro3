@@ -7,10 +7,11 @@ import { bigEventsIn } from '../src/lib/agenda/bigEvents.ts'
 import { calendarFile } from '../src/lib/agenda/calendarFile.ts'
 import { hasEventsToCome, parseAgenda, type Agenda, type AgendaEvent } from '../src/lib/agenda/data.ts'
 import { hour, isDay, parisDay, range } from '../src/lib/agenda/dates.ts'
+import { ageOf, priceOf, settingOf, venueOf, whenOf } from '../src/lib/agenda/facts.ts'
 import { articlePhoto, choosePhotos } from '../src/lib/agenda/photos.ts'
 import { eventSchema } from '../src/lib/agenda/schema.ts'
 import { quietWords, skyOf, stagesFrom, viewOn, weekendDates, weekendOf, weekendWhen, when } from '../src/lib/agenda/view.ts'
-import { dayLabel, datesTogether, extraFacts, whereIs } from '../src/lib/agenda/words.ts'
+import { dayLabel, datesTogether, whereIs } from '../src/lib/agenda/words.ts'
 
 const agenda = parseAgenda(sample)!
 const isBig = bigEventsIn(['Du 16 au 19 avril 2026 : Salon Nautique de Saint-Malo', 'Du vendredi 23 au dimanche 25 mai 2026 : Festival Étonnants Voyageurs', 'Que faire en mai à Saint-Malo ?'])
@@ -138,7 +139,7 @@ test('dates are written as people say them', () => {
   assert.equal(when(event({ start: '2027-01-06', end: '2027-01-12' }), '2027-01-01', hour, true), 'du mercredi 6 au mardi 12 janvier')
   assert.equal(range('2027-01-28', '2027-02-01'), '28 janvier au 1er février')
   assert.equal(weekendDates(weekendOf('2027-07-31')), 'Samedi 31 juillet et dimanche 1er août')
-  assert.deepEqual(['14:00', '09:05'].map(hour), ['14h', '9h05'])
+  assert.deepEqual(['14:00', '09:05'].map((time) => hour(time)), ['14h', '9h05'])
 })
 
 test('the calendar file is right for hours, whole days and nights', () => {
@@ -158,10 +159,11 @@ test('the calendar file is right for hours, whole days and nights', () => {
 })
 
 test('search engines only get what is known', () => {
-  const known = eventSchema(event({ start: '2027-07-09', end: '2027-07-09', startTime: '10:30', endTime: null, price: null, url: null }))
+  const known = eventSchema(event({ start: '2027-07-09', end: '2027-07-09', startTime: '10:30', endTime: null, price: null, prices: null, url: null }))
   assert.equal(known.startDate, '2027-07-09T10:30:00+02:00')
   assert.ok(!('endDate' in known) && !('isAccessibleForFree' in known) && !('offers' in known) && !('description' in known))
-  assert.equal(eventSchema(event({ soldOut: true })).offers?.availability, 'https://schema.org/SoldOut')
+  const { offers } = eventSchema(event({ soldOut: true, prices: null }))
+  assert.ok(offers && 'availability' in offers && offers.availability === 'https://schema.org/SoldOut')
 })
 
 test('big festivals are the ones named in the article', () => {
@@ -209,8 +211,6 @@ test('the short texts beside a name', () => {
   assert.equal(whereIs(event({ place: 'Le Grand Large', town: 'Saint-Malo' })), 'Le Grand Large, Saint-Malo')
   assert.equal(whereIs(event({ place: 'Port de Saint-Malo', town: 'Saint-Malo' })), 'Port de Saint-Malo')
   assert.equal(whereIs(event({ place: null, town: 'Dinard' })), 'Dinard')
-  assert.deepEqual(extraFacts(event({ price: 'free', setting: 'outside' })), ['gratuit', 'en extérieur'])
-  assert.deepEqual(extraFacts(event({ price: null, setting: null })), [])
   assert.equal(dayLabel(event({ start: '2027-02-19', end: '2027-02-21' }), '2027-02-01').day, '19–21')
   assert.deepEqual(dayLabel(event({ start: '2027-01-06', end: '2027-01-12' }), '2027-01-09'), { until: true, day: '12', weekday: 'mardi', shortWeekday: 'mar.' })
   assert.equal(datesTogether('Rien de prévu les 2 et 3 janvier, et').replaceAll('\u00a0', '_'), 'Rien de prévu les_2_et_3_janvier, et')
@@ -221,4 +221,50 @@ test('a list counts while it has an event to come', () => {
   assert.equal(hasEventsToCome(withEvents(last), '2027-02-03'), true)
   assert.equal(hasEventsToCome(withEvents(last), '2027-02-04'), false)
   assert.equal(hasEventsToCome(withEvents(), '2027-02-01'), false)
+})
+
+const open = (fields: object) => parseAgenda({ ...sample, events: [{ ...sample.events[1], hours: null, prices: null, priceNote: null, booking: null, age: null, place: null, address: null, ...fields }] })!.events[0]
+const night = { start: '2026-11-27', end: '2027-01-02', startTime: null }
+
+test('the new fields are checked one by one, and a list without them still works', () => {
+  const { hours, prices, priceNote, booking, age } = parseAgenda({ ...sample, events: [{ slug: 'a', name: 'A', town: 'Dinard', start: '2027-01-09' }] })!.events[0]
+  assert.deepEqual([hours, prices, priceNote, booking, age], [null, null, null, null, null])
+  const wrong = open({ hours: [{ days: ['lundi'], from: '11:00', to: null }, { days: ['wed'], from: '25:00' }, 3], prices: [{ label: 'Adulte', amount: '9' }], booking: 'maybe', age: { min: 12, max: 3 } })
+  assert.deepEqual([wrong.hours, wrong.prices, wrong.booking, wrong.age], [null, null, null, null])
+  assert.deepEqual(open({ hours: [{ days: ['sun', 'wed'], from: '11:00', to: null }] }).hours, [{ days: ['wed', 'sun'], from: '11:00', to: null }])
+})
+
+test('hours that change with the day, in both languages', () => {
+  const market = open({ ...night, hours: [{ days: ['wed', 'sun'], from: '11:00', to: '20:00' }, { days: ['tue', 'wed', 'thu'], from: '14:00', to: null }, { dates: ['2026-12-24', '2026-12-31', '2027-01-02'], from: '11:00', to: '18:00' }] })
+  assert.deepEqual(whenOf(market, 'fr'), { rows: [{ days: 'Mercredi et dimanche', hours: '11h à 20h' }, { days: 'Du mardi au jeudi', hours: '14h' }, { days: '24 et 31 déc., 2 janv.', hours: '11h à 18h' }] })
+  assert.deepEqual(whenOf(market, 'en'), { rows: [{ days: 'Wednesday and Sunday', hours: '11am to 8pm' }, { days: 'Tuesday to Thursday', hours: '2pm' }, { days: '24 and 31 Dec, 2 Jan', hours: '11am to 6pm' }] })
+  assert.deepEqual(whenOf(open({ ...night, hours: [{ days: ['wed'], from: '14:00', to: null }] }), 'fr'), { text: 'Mercredi à 14h' })
+  const day = open({ start: '2027-01-09', end: '2027-01-09', startTime: '10:30', endTime: '11:15' })
+  assert.deepEqual([whenOf(day, 'fr'), whenOf(day, 'en')], [{ text: 'Samedi 9 janvier, de 10h30 à 11h15' }, { text: 'Saturday 9 January, 10:30am to 11:15am' }])
+  assert.equal(whenOf(open({ startTime: null }), 'fr'), null)
+})
+
+test('price, booking, age and venue: what is unknown has no line', () => {
+  const nothing = open({ price: null, setting: null })
+  assert.deepEqual([priceOf(nothing, 'fr'), ageOf(nothing, 'fr'), venueOf(nothing), settingOf(nothing, 'fr')], [null, null, null, null])
+  assert.deepEqual(priceOf(open({ price: 'free', booking: 'required' }), 'fr')?.main, ['Gratuit, sur inscription'])
+  assert.deepEqual(priceOf(open({ price: 'free', booking: 'required' }), 'en')?.main, ['Free, booking required'])
+  const paid = open({ price: 'paid', booking: 'advised', prices: [{ label: 'Adulte', amount: 9 }, { label: 'Enfant', amount: 7.5 }], priceNote: 'Sur place' })
+  assert.deepEqual(priceOf(paid, 'fr'), { main: ['Adulte 9\u00a0€', 'Enfant 7,50\u00a0€'], notes: ['Réservation conseillée', 'Sur place'] })
+  const ages = [[null, null], [3, null], [1, null], [null, 12], [0, 3]].map(([min, max]) => open({ age: { min, max } }))
+  assert.deepEqual(ages.map((event) => ageOf(event, 'fr')), ['Tout public', 'Dès 3 ans', 'Dès 1 an', 'Jusqu’à 12 ans', 'De 0 à 3 ans'])
+  assert.equal(ageOf(ages[0], 'en'), 'All ages')
+  assert.deepEqual(venueOf(open({ place: 'Médiathèque', address: '2 rue Nicolas Bouvier, 35400 Saint-Malo' })), { name: 'Médiathèque', address: '2 rue Nicolas Bouvier, Saint-Malo' })
+})
+
+test('search engines and the calendar file get the venue, the hours and the prices', () => {
+  const market = open({ ...night, place: 'Esplanade Saint-Vincent', address: '1 esplanade Saint-Vincent, 35400 Saint-Malo', lat: 48.65, lon: -2.02, price: 'paid', prices: [{ label: 'Adulte', amount: 9 }], age: { min: 3, max: null }, hours: [{ days: ['wed'], from: '14:00', to: null }, { dates: ['2026-12-24'], from: '11:00', to: '18:00' }] })
+  const schema = JSON.parse(JSON.stringify(eventSchema(market)))
+  assert.deepEqual(schema.location.address, { '@type': 'PostalAddress', streetAddress: '1 esplanade Saint-Vincent', postalCode: '35400', addressLocality: 'Saint-Malo', addressCountry: 'FR' })
+  assert.deepEqual(schema.eventSchedule.map(({ startTime, endTime }: { startTime: string; endTime?: string }) => [startTime, endTime]), [['14:00', undefined], ['11:00', '18:00']])
+  assert.deepEqual(schema.offers, [{ '@type': 'Offer', url: market.url, name: 'Adulte', price: 9, priceCurrency: 'EUR' }].map((offer) => JSON.parse(JSON.stringify(offer))))
+  assert.equal(schema.typicalAgeRange, '3-')
+  const file = calendarFile(market, agenda.updatedAt).replaceAll('\r\n ', '')
+  assert.match(file, /LOCATION:Esplanade Saint-Vincent\\, 1 esplanade Saint-Vincent\\, 35400 Saint-Malo\r\nGEO:48\.65;-2\.02/)
+  assert.match(file, /Mercredi : 14h\\n24 déc\. : 11h à 18h\\nAdulte 9\u00a0€\\nDès 3 ans/)
 })

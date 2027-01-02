@@ -222,7 +222,7 @@ const thisYear = today.slice(0, 4)
         <h2 class="ag-title">Les grands <span class="whitespace-nowrap">rendez-vous</span>{bigYears.length === 1 && ` de ${bigYears[0]}`}</h2>
         <div class:list={['ag-grid', big.length === 1 ? 'ag-grid-1' : 'ag-grid-2', pairs(big)]}>
           {big.map((event) => (
-            <EventCard event={{ ...event, name: withoutYear(event.name) }} photo={photoOf(event)} line={[capital(when(event, today, hour)), ...(event.price === 'free' ? ['gratuit'] : [])]} large />
+            <EventCard event={{ ...event, name: withoutYear(event.name) }} photo={photoOf(event)} line={[capital(when(event, today, hour))]} lineClosed={event.price === 'free' ? ['gratuit'] : []} large />
           ))}
         </div>
       </section>

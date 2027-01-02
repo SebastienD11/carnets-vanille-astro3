@@ -1,0 +1,75 @@
+---
+// What is known of an opened event, one line for each thing. Nothing at all when nothing is known.
+import type { AgendaEvent } from '../../lib/agenda/data'
+import { ageOf, priceOf, settingOf, venueOf, whenOf } from '../../lib/agenda/facts'
+import { useTranslations } from '../../i18n/ui'
+import { MAP_PATH } from '../../lib/map/path'
+import { hasMap } from '../../lib/map/source'
+import Icon from '../Icon.astro'
+import PlaceText from '../PlaceText.astro'
+
+type Props = { event: AgendaEvent }
+
+const { event } = Astro.props
+const lang = Astro.currentLocale as string
+const t = useTranslations(lang as 'fr')
+const when = whenOf(event, lang)
+const venue = venueOf(event)
+const price = priceOf(event, lang)
+const age = ageOf(event, lang)
+const setting = settingOf(event, lang)
+const map = event.lat !== null && (await hasMap()) ? `${MAP_PATH}?sortie=${event.slug}` : null
+const hasWhere = !!venue || !!map
+const hasMore = !!price || !!age || !!setting
+// A table of hours is tall: the place then goes beside it.
+const whereBeside = !!when && 'rows' in when
+---
+
+{
+  (when || hasWhere || hasMore) && (
+    <div class="ag-facts">
+      {[false, true].map((beside) => {
+        const showWhere = hasWhere && whereBeside === beside
+        return (beside ? showWhere || hasMore : when || showWhere) ? (
+          <ul>
+            {!beside && when && (
+              <li>
+                <Icon name="clock" size={20} />
+                {'rows' in when ? (
+                  <table class="ag-hours">
+                    <tbody>
+                      {when.rows.map(({ days, hours }) => <tr><th scope="row">{days}</th><td>{hours}</td></tr>)}
+                    </tbody>
+                  </table>
+                ) : (
+                  <strong>{when.text}</strong>
+                )}
+              </li>
+            )}
+            {showWhere && (
+              <li>
+                <Icon name="pin" size={20} />
+                <div>
+                  {venue && <strong><PlaceText text={venue.name} /></strong>}
+                  {venue?.address && <p><PlaceText text={venue.address} /></p>}
+                  {map && <a href={map}><span class="cv-text-link">{t('event.map')}</span></a>}
+                </div>
+              </li>
+            )}
+            {beside && price && (
+              <li>
+                <Icon name="ticket" size={20} />
+                <div>
+                  <strong class="cv-dots">{price.main.map((part) => <span>{part}</span>)}</strong>
+                  {price.notes.map((note) => <p>{note}</p>)}
+                </div>
+              </li>
+            )}
+            {beside && age && <li><Icon name="child" size={20} /><strong>{age}</strong></li>}
+            {beside && setting && <li><Icon name={event.setting === 'inside' ? 'house' : 'tree'} size={20} /><strong>{setting}</strong></li>}
+          </ul>
+        ) : null
+      })}
+    </div>
+  )
+}

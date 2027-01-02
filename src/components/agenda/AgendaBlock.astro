@@ -7,7 +7,7 @@ import { AGENDA } from '../../lib/agenda/page'
 import { choosePhotos } from '../../lib/agenda/photos'
 import { buildDay, getAgenda } from '../../lib/agenda/source'
 import { quietWords, stagesFrom, weekendDates, type View } from '../../lib/agenda/view'
-import { datesTogether, dayLabel, hoursOf, whereIs } from '../../lib/agenda/words'
+import { datesTogether, dayLabel, hoursOf } from '../../lib/agenda/words'
 import { dayNumber } from '../../lib/agenda/dates'
 import { featuredPhoto, headingsOf } from '../../lib/content'
 import { EVENTS_POST_ID } from '../../lib/site'
@@ -69,7 +69,7 @@ const rowsOf = ({ thisWeekend, weekend }: View) => {
                         <span class="cv-dots mt-0.5 text-[15px] leading-snug">
                           {until && <span class="max-lg:hidden">Jusqu’au {until.weekday} {until.day}</span>}
                           {time && <span>{time}</span>}
-                          <span><PlaceText text={whereIs(event)} /></span>
+                          <span><PlaceText text={event.town} /></span>
                           {event.soldOut && <span>complet</span>}
                         </span>
                       </span>

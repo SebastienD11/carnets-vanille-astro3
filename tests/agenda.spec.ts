@@ -31,6 +31,23 @@ test('the address of an event opens it and goes to it', async ({ page }) => {
   await expect(event.locator('h3')).toBeInViewport()
 })
 
+test('an opened event does not move, and its map link opens the map on it', async ({ page }) => {
+  await page.goto(PAGE)
+  const event = events(page).filter({ has: page.getByRole('link', { name: 'Voir sur la carte', includeHidden: true }) }).last()
+  test.skip((await event.count()) === 0, 'no event with a position')
+  const slug = (await event.getAttribute('id'))!
+  const name = (await event.locator('h3').textContent())!.trim()
+  const summary = event.locator('summary')
+  await summary.scrollIntoViewIfNeeded()
+  const before = (await summary.boundingBox())!.y
+  await summary.click()
+  await expect(event).toHaveAttribute('open', '')
+  expect(Math.abs((await summary.boundingBox())!.y - before)).toBeLessThan(1)
+  await event.getByRole('link', { name: 'Voir sur la carte' }).click()
+  await expect(page).toHaveURL(new RegExp(`/carte/\\?sortie=${slug}$`))
+  await expect(page.locator('[data-chosen]')).toContainText(name)
+})
+
 test('every marked day goes to an event, and none of them is over', async ({ page }) => {
   for (const days of [0, 6]) {
     const now = day(new Date(), days)

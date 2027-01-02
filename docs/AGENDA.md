@@ -17,6 +17,16 @@ left out, a wrong field is emptied, a photo that no longer exists is replaced by
 
 A change in Edito shows after the next build, at night.
 
+## An opened event
+
+One line for each thing known: hours, place, price, age, inside or outside (`src/lib/agenda/facts.ts` writes them,
+`EventFacts.astro` shows them, the event's data for search engines and its calendar file say the same). What Edito
+leaves empty has no line, and is never guessed:
+
+- `hours` changes with the day: a small table. `to` empty: only the start is known, and only the start shows.
+- `age` empty is unknown: no line. An age without `min` and `max` is "Tout public".
+- "Voir sur la carte" opens the map on the event (`?sortie=`). It needs a position, and a map page (docs/CARTE.md).
+
 ## What shows when
 
 - This weekend is the coming one from Monday, the current one on Saturday and Sunday. An event counts when it
