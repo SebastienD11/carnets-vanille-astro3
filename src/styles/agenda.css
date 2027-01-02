@@ -1,0 +1,1130 @@
+/* The calendar of events (/agenda/). Loaded by that page only.
+   Boxes are those of Sarah's advice blocks: the same colours and corner in both themes. */
+.ag-page {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+  padding-bottom: 48px;
+}
+
+.ag-title {
+  font-size: 1.5rem;
+  letter-spacing: -0.03em;
+}
+
+.ag-grid {
+  display: grid;
+  gap: 10px;
+}
+
+/* ---- Top of the page ---- */
+
+.ag-hero {
+  position: relative;
+  padding-top: 76px;
+}
+
+.ag-hero-words {
+  min-width: 0;
+}
+
+.ag-hero .cv-h1 {
+  text-wrap: wrap;
+}
+
+.ag-subtitle {
+  margin-top: 10px;
+  font-size: 1.0625rem;
+  font-weight: 800;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+/* The cards start on the yellow and end below it. */
+.ag-hero {
+  padding-bottom: 168px;
+}
+
+.ag-weekend {
+  display: grid;
+  gap: 10px;
+  margin-top: -150px;
+}
+
+/* On phones the gull stands on the first card, beside the words. */
+.ag-hero-quiet .ag-hero-words {
+  padding-right: 108px;
+}
+
+.ag-hero-quiet .cv-h1 {
+  margin-right: -108px;
+}
+
+.ag-hero-gull {
+  position: absolute;
+  right: 16px;
+  bottom: 148px;
+  width: auto;
+  height: 134px;
+}
+
+.ag-hero-busy .ag-hero-words {
+  padding-right: 116px;
+}
+
+.ag-hero-busy .cv-h1 {
+  max-width: 8.5em;
+  margin-right: -40px;
+}
+
+.ag-hero-sarah p,
+.ag-perch > :first-child {
+  display: none;
+}
+
+.ag-perch img:last-child {
+  position: absolute;
+  right: 20px;
+  bottom: 162px;
+  width: auto;
+  height: 84px;
+}
+
+/* Reached by its address, an event stands clear of the sticky header. */
+[data-ends] {
+  scroll-margin-top: 12px;
+}
+
+/* ---- Boxes: an event, an idea, the events article, a bar of the weekend ---- */
+
+.ag-card,
+.ag-row-boxed {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--cv-tint);
+  color: var(--cv-tint-ink);
+  --cv-focus: var(--cv-tint-ink);
+}
+
+/* The same in both themes. */
+.ag-turquoise {
+  background: var(--color-turquoise);
+  color: var(--color-ink);
+  --cv-focus: var(--color-ink);
+  --cv-muted: var(--color-ink);
+  --line-yellow: var(--line-dark);
+  --line-yellow-dotted: var(--line-dark-dotted);
+}
+
+.dark .ag-turquoise .cv-btn-dark {
+  background: var(--color-ink);
+  color: #fff;
+}
+
+.ag-name {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.ag-where {
+  display: block;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.ag-tag,
+.ag-sold-out {
+  display: inline-block;
+  padding: 4.5px 12.5px;
+  border-radius: var(--radius-pill);
+  background: var(--color-vanille);
+  color: var(--color-ink);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.ag-sold-out {
+  background: #fff;
+}
+
+/* On phones a list says it in the line under the name. On the page itself, white would not show. */
+.ag-list .ag-sold-out {
+  display: none;
+  background: var(--color-cream);
+}
+
+/* ---- The card of an event ---- */
+
+.ag-event {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+}
+
+.ag-event > .ag-photo {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 358 / 190;
+  object-fit: cover;
+}
+
+.ag-event-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 20px;
+}
+
+.ag-event .ag-tags,
+.ag-period {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ag-event .ag-name {
+  margin-top: 12px;
+  font-size: 1.5rem;
+}
+
+.ag-event .ag-where {
+  margin-top: 8px;
+  color: var(--cv-muted);
+  font-size: 1rem;
+}
+
+/* An event that runs for weeks: its dates are what counts. */
+.ag-period {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.ag-period > :first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 10px;
+}
+
+.ag-period .ag-sold-out {
+  font-family: var(--font-sans);
+  letter-spacing: 0;
+}
+
+.ag-event-long .ag-name {
+  margin-top: 8px;
+  font-family: var(--font-sans);
+  font-size: 1.125rem;
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+
+.ag-event-long .ag-where {
+  margin-top: 4px;
+}
+
+.ag-event-body > :is(.ag-words, .ag-facts, .ag-articles) {
+  margin-top: 20px;
+  margin-bottom: 0;
+}
+
+/* At the bottom, on the same line in every card beside it. */
+.ag-event .ag-actions {
+  flex-flow: row wrap;
+  margin-top: auto;
+  padding-top: 28px;
+}
+
+.ag-event .ag-actions .cv-btn {
+  padding-inline: 12px;
+}
+
+@container (max-width: 357px) {
+  .ag-event .ag-actions {
+    flex-direction: column;
+  }
+}
+
+@container (min-width: 420px) {
+  .ag-event .ag-actions .cv-btn {
+    padding-inline: 20px;
+  }
+}
+
+/* Alone on its line: the photo beside the words, as tall as they are. It leaves them 300px at least. */
+@container (min-width: 600px) {
+  .ag-event > .ag-photo {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: min(50%, 100% - 348px);
+    height: 100%;
+    aspect-ratio: auto;
+  }
+
+  .ag-event > .ag-photo + .ag-event-body {
+    min-height: 360px;
+    margin-left: min(50%, 100% - 348px);
+  }
+}
+
+/* Both buttons do not fit beside that photo yet. */
+@container (min-width: 600px) and (max-width: 799px) {
+  .ag-event > .ag-photo + .ag-event-body > .ag-actions {
+    flex-direction: column;
+  }
+}
+
+/* ---- The ideas of a quiet weekend, and the events article: links ---- */
+
+/* The whole box can be pressed. */
+:is(.ag-idea, .ag-article) a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+/* The outline of the focus is drawn inside: the box hides what goes past it. */
+:is(.ag-idea, .ag-article) a:focus-visible {
+  outline: none;
+}
+
+:is(.ag-idea, .ag-article) a:focus-visible::after {
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 3px var(--color-ink),
+    inset 0 0 0 6px #fff;
+}
+
+/* Name on the photo. The dark fade grows with the text: where the first line starts, it is already dark
+   enough for white letters on a white photo (4.5 to 1). */
+.ag-idea {
+  min-height: 210px;
+  background: none;
+  color: #fff;
+}
+
+.ag-idea-large {
+  min-height: 236px;
+}
+
+/* Waiting behind the photo. One pixel smaller, or it shows as a dark hair line at the corners. */
+.ag-idea::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  background: var(--color-ink);
+  pointer-events: none;
+}
+
+.ag-idea .ag-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ag-idea > a {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 100%;
+}
+
+.ag-idea .ag-tags {
+  position: absolute;
+  z-index: 1;
+  top: 14px;
+  left: 14px;
+  right: 14px;
+  display: flex;
+}
+
+.ag-idea .ag-text {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 72px 18px 16px;
+  background: linear-gradient(to top, rgb(20 17 15 / 0.88), rgb(20 17 15 / 0.64) calc(100% - 68px), transparent);
+}
+
+.ag-idea .ag-name {
+  font-size: 1.25rem;
+}
+
+.ag-idea-large .ag-name {
+  font-size: 1.625rem;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ag-idea .ag-photo {
+    transition: scale 300ms;
+  }
+
+  .ag-idea:hover .ag-photo {
+    scale: 1.04;
+  }
+}
+
+/* The way to the events article: a colour panel, and its photo. */
+.ag-article a {
+  display: flex;
+  align-items: center;
+  min-height: 138px;
+  padding-right: 36%;
+}
+
+.ag-article .ag-photo {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 36%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ag-article .ag-text {
+  display: block;
+  padding: 16px 12px 16px 16px;
+}
+
+.ag-article .ag-name {
+  font-size: 1.375rem;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.ag-article .ag-where {
+  margin-top: 6px;
+}
+
+.ag-article svg {
+  display: inline;
+  margin-left: 4px;
+  vertical-align: -4px;
+}
+
+/* ---- What is known of an event ---- */
+
+.ag-main,
+.ag-articles {
+  margin-top: 18px;
+}
+
+.ag-words {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.ag-words img {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-pill);
+  object-fit: cover;
+}
+
+.ag-words p {
+  font-family: var(--font-voice);
+  font-size: 1.1875rem;
+  font-style: italic;
+  line-height: 1.38;
+  white-space: pre-line;
+}
+
+/* Line by line. In a list, two columns where there is room. */
+.ag-main {
+  container-type: inline-size;
+}
+
+.ag-facts {
+  display: grid;
+  gap: 12px 40px;
+  margin-bottom: 20px;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.ag-facts ul {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+
+.ag-facts li {
+  display: flex;
+  gap: 14px;
+}
+
+.ag-facts li > :not(svg) {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ag-facts li > svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.ag-facts strong {
+  display: block;
+  font-weight: 700;
+}
+
+.ag-facts p {
+  color: var(--cv-muted);
+  font-size: 0.9375rem;
+}
+
+.ag-facts a {
+  display: inline-block;
+  padding-block: 3px 6px;
+}
+
+.ag-facts a:hover .cv-text-link {
+  background-image: var(--line-yellow-dotted);
+}
+
+.ag-hours {
+  max-width: 360px;
+  line-height: 1.625;
+}
+
+.ag-hours th {
+  font-weight: 400;
+  text-align: left;
+}
+
+.ag-hours td {
+  padding-left: 16px;
+  font-weight: 700;
+  text-align: right;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+@container (min-width: 520px) {
+  .ag-main .ag-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ag-main .ag-facts > :only-child {
+    grid-column: 1 / -1;
+  }
+}
+
+.ag-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ag-articles h4 {
+  font-size: 1.25rem;
+}
+
+.ag-articles li {
+  margin-top: 12px;
+}
+
+.ag-articles a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.ag-articles a > span {
+  flex: 1;
+}
+
+.ag-articles a > svg {
+  flex-shrink: 0;
+}
+
+.ag-thumb {
+  flex-shrink: 0;
+  width: 76px;
+  height: 52px;
+  border-radius: var(--radius-lg);
+  object-fit: cover;
+}
+
+/* ---- Lists ---- */
+
+.ag-months {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.ag-calendar {
+  display: none;
+}
+
+.ag-list {
+  margin-top: 4px;
+}
+
+.ag-list > .ag-row + .ag-row {
+  border-top: 1px solid var(--cv-line);
+}
+
+.ag-row summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 76px;
+  padding-block: 12px;
+}
+
+.ag-day {
+  flex: 0 0 48px;
+  line-height: 1.2;
+}
+
+/* The place of the day stays when it is only read aloud. */
+.ag-day.sr-only + .ag-row-text {
+  margin-left: 60px;
+}
+
+.ag-day strong {
+  display: flex;
+  align-items: center;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.ag-day > span {
+  color: var(--cv-muted);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.ag-row-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.ag-row .ag-name {
+  font-size: 1.0625rem;
+}
+
+.ag-row .ag-where {
+  margin-top: 3px;
+  color: var(--cv-muted);
+}
+
+.ag-row summary::-webkit-details-marker {
+  display: none;
+}
+
+.ag-toggle {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  color: var(--cv-muted);
+}
+
+[open]:not([data-closing]) > summary .ag-toggle svg {
+  rotate: 180deg;
+}
+
+/* Its margins stay inside, so its height is all it takes (open.ts unfolds it). */
+.ag-body {
+  display: flow-root;
+}
+
+.ag-body > :last-child {
+  margin-bottom: 20px;
+}
+
+.ag-row .ag-main {
+  margin-top: 4px;
+}
+
+@media (hover: hover) {
+  .ag-row summary:hover .ag-name,
+  .ag-article:hover .ag-name {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+}
+
+/* The cream bar of a weekend event. */
+.ag-row-boxed {
+  padding-inline: 14px;
+}
+
+.ag-row-boxed summary {
+  min-height: 70px;
+}
+
+/* ---- The rest ---- */
+
+.ag-chips {
+  margin: -32px -16px 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ag-chips ul {
+  display: flex;
+  gap: 8px;
+  width: max-content;
+  padding-inline: 16px;
+}
+
+.ag-chip {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 18px;
+  border-radius: var(--radius-pill);
+  background: var(--cv-tint);
+  color: var(--cv-tint-ink);
+  font-size: 0.9375rem;
+  font-weight: 800;
+}
+
+.ag-chip-dark {
+  background: var(--cv-body);
+  color: var(--cv-page);
+}
+
+.ag-page section > .ag-title + .ag-grid {
+  margin-top: 16px;
+}
+
+.ag-credit {
+  margin-top: -28px;
+  color: var(--cv-muted);
+  font-size: 0.875rem;
+}
+
+/* Two small ideas side by side under the large one. */
+@media (max-width: 1023px) {
+  .ag-ideas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ag-idea-large {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 767px) {
+  .ag-idea:not(.ag-idea-large) {
+    min-height: 204px;
+  }
+
+  .ag-idea:not(.ag-idea-large) .ag-text {
+    padding-inline: 14px;
+  }
+
+  .ag-idea:not(.ag-idea-large) .ag-name {
+    font-size: 1.125rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .ag-page {
+    gap: 64px;
+    padding-bottom: 72px;
+  }
+
+  .ag-grid {
+    gap: 14px;
+  }
+
+  .ag-chips {
+    display: none;
+  }
+
+  .ag-title {
+    font-size: 2rem;
+  }
+
+  /* Two on a line. The last one of an odd number has its line alone. */
+  .ag-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ag-cards > :nth-child(odd):last-child {
+    grid-column: 1 / -1;
+  }
+
+  /* ---- Top ---- */
+
+  .ag-hero {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+    padding-top: 96px;
+    padding-bottom: 226px;
+  }
+
+  .ag-weekend {
+    gap: 14px;
+    margin-top: -190px;
+  }
+
+  .ag-hero .ag-hero-words {
+    padding-right: 0;
+  }
+
+  .ag-hero .cv-h1 {
+    margin-right: 0;
+  }
+
+  .ag-hero-busy .cv-h1 {
+    max-width: 10.5em;
+  }
+
+  .ag-hero-gull {
+    position: static;
+    height: 220px;
+    margin: 0 40px -33px 0;
+  }
+
+  .ag-hero-sarah {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 20px;
+    max-width: 300px;
+  }
+
+  .ag-hero-sarah p {
+    display: block;
+    font-size: 1.3125rem;
+    font-style: italic;
+    line-height: 1.5;
+  }
+
+  .ag-perch {
+    position: relative;
+    flex-shrink: 0;
+    rotate: -3deg;
+  }
+
+  .ag-perch > :first-child {
+    display: block;
+    width: 110px;
+    height: 110px;
+    border: 4px solid #fff;
+    border-radius: var(--radius-lg);
+    object-fit: cover;
+  }
+
+  .ag-perch img:last-child {
+    right: auto;
+    bottom: calc(100% - 3px);
+    left: 12%;
+    height: 70px;
+  }
+
+  /* ---- Cards ---- */
+
+  .ag-event > .ag-photo {
+    aspect-ratio: 16 / 9;
+  }
+
+  .ag-event-body {
+    padding: 24px;
+  }
+
+  .ag-event:not(.ag-event-long) .ag-name {
+    font-size: 1.625rem;
+  }
+
+  .ag-period,
+  .ag-article .ag-name {
+    font-size: 1.6875rem;
+  }
+
+  .ag-idea {
+    min-height: 250px;
+  }
+
+  .ag-idea-large {
+    min-height: 400px;
+  }
+
+  .ag-idea .ag-tags {
+    top: 24px;
+    left: 26px;
+  }
+
+  .ag-idea .ag-text {
+    padding: 72px 22px 22px;
+  }
+
+  .ag-idea-large .ag-text {
+    padding-inline: 28px;
+  }
+
+  .ag-idea .ag-name {
+    font-size: 1.4375rem;
+  }
+
+  .ag-idea-large .ag-name {
+    font-size: 2.25rem;
+  }
+
+  .ag-article a {
+    min-height: 171px;
+  }
+
+  .ag-article .ag-text {
+    padding: 22px 20px 22px 23px;
+  }
+
+  /* ---- What is known of an event ---- */
+
+  .ag-main .ag-words img {
+    width: 56px;
+    height: 56px;
+  }
+
+  .ag-main .ag-words p {
+    font-size: 1.625rem;
+    line-height: 1.32;
+  }
+
+  .ag-actions {
+    flex-flow: row wrap;
+  }
+
+  .ag-main {
+    margin-top: 22px;
+  }
+
+  /* ---- Lists ---- */
+
+  .ag-list .ag-sold-out {
+    display: inline-block;
+  }
+
+  .ag-row summary {
+    gap: 24px;
+    min-height: 98px;
+  }
+
+  .ag-day {
+    flex-basis: 86px;
+  }
+
+  .ag-day.sr-only + .ag-row-text {
+    margin-left: 110px;
+  }
+
+  .ag-day strong {
+    font-size: 1.875rem;
+  }
+
+  .ag-day > span {
+    font-size: 0.875rem;
+  }
+
+  .ag-row .ag-name {
+    font-size: 1.3125rem;
+  }
+
+  .ag-row .ag-where {
+    font-size: 1rem;
+  }
+
+  .ag-row .ag-body {
+    margin-left: 110px;
+  }
+
+  .ag-row .ag-thumb {
+    width: 108px;
+    height: 71px;
+  }
+
+  .ag-row-boxed {
+    padding-inline: 20px;
+  }
+
+  .ag-row-boxed summary {
+    gap: 14px;
+    min-height: 82px;
+  }
+
+  .ag-row-boxed .ag-day {
+    flex-basis: 64px;
+  }
+
+  .ag-row-boxed .ag-body {
+    margin-left: 78px;
+  }
+
+  .ag-row-boxed .ag-name {
+    font-size: 1.1875rem;
+  }
+
+  .ag-row-boxed .ag-where {
+    font-size: 0.9375rem;
+  }
+
+  .ag-articles .ag-thumb {
+    width: 84px;
+    height: 60px;
+  }
+
+  .ag-credit {
+    margin-top: -44px;
+  }
+}
+
+@media (min-width: 1024px) {
+  /* Three, six: three on a line. */
+  .ag-cards:has(> :nth-child(3n):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ag-cards:has(> :nth-child(3n):last-child) > :last-child {
+    grid-column: auto;
+  }
+
+  .ag-ideas {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .ag-idea-large {
+    grid-column: span 2;
+  }
+
+  .ag-hero-sarah {
+    max-width: 440px;
+  }
+
+  .ag-page {
+    gap: 84px;
+  }
+
+  .ag-hero {
+    min-height: 593px;
+    padding-top: 124px;
+  }
+
+  .ag-hero-busy {
+    min-height: 541px;
+  }
+
+  .ag-hero-gull {
+    height: 290px;
+    margin: 0 80px -33px 0;
+  }
+
+  .ag-subtitle {
+    margin-top: 16px;
+    font-size: 1.25rem;
+  }
+
+  .ag-months {
+    gap: 56px;
+  }
+
+  .ag-month {
+    display: grid;
+    grid-template-columns: 244px minmax(0, 1fr);
+    gap: clamp(40px, 5vw, 74px);
+  }
+
+  .ag-list {
+    margin-top: -14px;
+  }
+
+  .ag-calendar {
+    display: table;
+    width: 252px;
+    margin: 14px 0 0 -4px;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .ag-calendar th {
+    color: var(--cv-muted);
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+
+  .ag-calendar td {
+    height: 36px;
+    padding: 2px;
+  }
+
+  .ag-calendar [data-day] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    margin-inline: auto;
+    border-radius: var(--radius-pill);
+  }
+
+  .ag-calendar a {
+    background: var(--color-vanille);
+    color: var(--color-ink);
+    font-weight: 800;
+  }
+
+  .ag-calendar a:hover {
+    background: var(--color-vanille-deep);
+  }
+
+  .ag-calendar span[data-past] {
+    color: var(--cv-subtle);
+    font-weight: 400;
+  }
+
+  .ag-calendar [aria-current] {
+    font-weight: 800;
+  }
+
+  .ag-calendar span[aria-current] {
+    background: var(--cv-tint);
+  }
+
+  /* Today, with an event. */
+  .ag-calendar a[aria-current] {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+}

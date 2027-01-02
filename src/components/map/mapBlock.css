@@ -1,0 +1,163 @@
+.cv-map {
+  container-type: inline-size;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  color: #1c1917;
+}
+.cv-prose .cv-map.cv-map,
+.cv-prose .cv-map + * {
+  margin-top: 1.6em;
+}
+.cv-map-picture {
+  position: relative;
+  background: #fbf4e2;
+}
+.cv-prose .cv-map-picture img {
+  display: none;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  border-radius: 0;
+}
+.cv-prose .cv-map-picture .cv-map-narrow {
+  display: block;
+}
+.cv-prose .cv-map ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cv-prose .cv-map li {
+  position: absolute;
+  top: var(--ny);
+  left: var(--nx);
+  --away: var(--na, 0deg);
+  margin: 0;
+}
+.cv-map li a {
+  display: block;
+  color: #1c1917;
+}
+.cv-map li a::before {
+  content: '';
+  position: absolute;
+  inset: -19px;
+  border-radius: 50%;
+}
+.cv-map li .cv-number {
+  position: absolute;
+  z-index: 1;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  translate: -50% -50%;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 5px rgb(28 25 23 / 0.4);
+  font-size: 14px;
+  transition: scale 150ms;
+}
+.cv-map li a:hover .cv-number {
+  scale: 1.14;
+}
+.cv-map li a:focus-visible {
+  outline: 0;
+}
+.cv-map li a:focus-visible .cv-number {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+}
+.cv-map li a:hover,
+.cv-map li a:focus-visible {
+  position: relative;
+  z-index: 2;
+}
+.cv-map li span {
+  position: absolute;
+  top: -10px;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 20px;
+  white-space: nowrap;
+  text-shadow:
+    0 0 3px #fbf4e2,
+    1.5px 0 1px #fbf4e2,
+    -1.5px 0 1px #fbf4e2,
+    0 1.5px 1px #fbf4e2,
+    0 -1.5px 1px #fbf4e2;
+}
+/* A place too far for the picture: its number is at the edge, with an arrow that says which way. */
+.cv-map li .cv-number::after {
+  content: none;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border: 5px solid transparent;
+  border-left: 7px solid #1c1917;
+  border-right: 0;
+  translate: -50% -50%;
+  rotate: var(--away);
+  transform: translateX(19px);
+}
+@container (max-width: 559.9px) {
+  .cv-map li[data-narrow-away='true'] .cv-number::after {
+    content: '';
+  }
+}
+@container (min-width: 560px) {
+  .cv-prose .cv-map-picture .cv-map-narrow {
+    display: none;
+  }
+  .cv-prose .cv-map-picture .cv-map-wide {
+    display: block;
+  }
+  .cv-prose .cv-map li {
+    top: var(--wy);
+    left: var(--wx);
+    --away: var(--wa, 0deg);
+  }
+  .cv-map li[data-wide-away='true'] .cv-number::after {
+    content: '';
+  }
+}
+.cv-map .cv-map-credit {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.85);
+  color: #57534e;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.cv-map figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin: 0;
+  padding: 12px 14px 12px 20px;
+  background: var(--color-cream);
+  color: #1c1917;
+  font-size: 1rem;
+  line-height: 1.3;
+  text-align: left;
+}
+.cv-number {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5em;
+  height: 1.5em;
+  margin-right: 0.2em;
+  border-radius: 50%;
+  background: var(--color-deep-blue);
+  color: #fff;
+  font-family: var(--font-sans);
+  font-size: 0.8em;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0;
+  vertical-align: 0.1em;
+  scroll-margin-top: 16px;
+}

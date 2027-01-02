@@ -1,0 +1,1300 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/typography';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------------------------------------------------------------------------
+   Identity tokens. These are the Paper "Blog - 2027" values.
+   Fixed colors never change with the theme; semantic colors do (see :root and .dark).
+--------------------------------------------------------------------------- */
+@theme {
+  --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Mulish Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-voice: 'Newsreader', ui-serif, Georgia, serif;
+
+  --color-ink: #1c1917;
+  --color-vanille: #ffcf00;
+  --color-vanille-deep: #f5d52f;
+  /* The palette of Sarah, the same in both themes. Every other colour of the site points at these. */
+  --color-deep-blue: #075267;
+  --color-turquoise: #63c2ba;
+  /* Also the sea of the maps, lib/map/style.ts. */
+  --color-turquoise-soft: #c2e6e3;
+  --color-green: #00674f;
+  --color-cream: #f6f1e6;
+  /* Thin lines only. */
+  --color-sand: #e1dbc9;
+  /* The deep blue made lighter, for what must show on white, yellow and black alike. */
+  --color-blue: #0a7d9c;
+  --color-red: #a3192f;
+
+  /* sm: book covers. md: form fields. lg: cards, photos and blocks. pill: buttons and labels. */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  --container-site: 1200px;
+  --container-reading: 760px;
+}
+
+/* Semantic colors, usable as bg-page, text-muted, border-line... */
+@theme inline {
+  --color-page: var(--cv-page);
+  --color-surface: var(--cv-surface);
+  --color-line: var(--cv-line);
+  --color-line-strong: var(--cv-line-strong);
+  --color-body: var(--cv-body);
+  --color-muted: var(--cv-muted);
+  --color-subtle: var(--cv-subtle);
+  --color-link: var(--cv-link);
+  --color-tint: var(--cv-tint);
+  --color-tint-ink: var(--cv-tint-ink);
+  --color-foot: var(--cv-foot);
+  --color-danger: var(--cv-danger);
+}
+
+:root {
+  --cv-page: #ffffff;
+  --cv-surface: #ffffff;
+  --cv-line: var(--color-sand);
+  /* Around form fields only. */
+  --cv-line-strong: #8c857f;
+  --cv-body: #1c1917;
+  --cv-muted: #57534e;
+  --cv-subtle: #78716c;
+  --cv-link: var(--color-deep-blue);
+  --cv-tint: var(--color-cream);
+  --cv-tint-ink: #1c1917;
+  --cv-foot: #1c1917;
+  --cv-danger: var(--color-red);
+  --cv-focus: var(--color-blue);
+  /* The hand-drawn strokes under links, kept from the previous site. */
+  --line-yellow: url("data:image/svg+xml;charset=utf-8,%3Csvg preserveAspectRatio='none' width='120' height='6' viewBox='0 0 120 6' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M119 0.8C60 4 50-0.5 1 1.5' stroke='%23ffcf00' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  --line-yellow-dotted: url("data:image/svg+xml;charset=utf-8,%3Csvg preserveAspectRatio='none' width='120' height='6' viewBox='0 0 120 6' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M119 0.8C60 4 50-0.5 1 1.5' stroke='%23ffcf00' stroke-width='2' stroke-dasharray='2 5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  --line-dark: url("data:image/svg+xml;charset=utf-8,%3Csvg preserveAspectRatio='none' width='120' height='6' viewBox='0 0 120 6' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M119 0.8C60 4 50-0.5 1 1.5' stroke='%231c1917' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  --line-dark-dotted: url("data:image/svg+xml;charset=utf-8,%3Csvg preserveAspectRatio='none' width='120' height='6' viewBox='0 0 120 6' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M119 0.8C60 4 50-0.5 1 1.5' stroke='%231c1917' stroke-width='2' stroke-dasharray='2 5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  color-scheme: light;
+}
+
+.dark {
+  --cv-page: #1c1917;
+  --cv-surface: #2b2724;
+  --cv-line: #3a3531;
+  --cv-line-strong: #78716c;
+  --cv-body: #fafaf9;
+  --cv-muted: #a8a29e;
+  --cv-subtle: #a8a29e;
+  --cv-link: var(--color-turquoise);
+  --cv-tint: var(--cv-surface);
+  --cv-tint-ink: #fafaf9;
+  --cv-foot: #0f0d0c;
+  --cv-danger: #ff8b99;
+  color-scheme: dark;
+}
+
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 88px;
+  }
+
+  body {
+    background: var(--cv-page);
+    color: var(--cv-body);
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+
+  button,
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--cv-focus);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  dialog {
+    margin: 0;
+    max-width: none;
+    max-height: none;
+    color: inherit;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .cv-container {
+    width: 100%;
+    max-width: calc(var(--container-site) + 32px);
+    margin-inline: auto;
+    padding-inline: 16px;
+  }
+
+  @media (min-width: 768px) {
+    .cv-container {
+      max-width: calc(var(--container-site) + 64px);
+      padding-inline: 32px;
+    }
+  }
+
+  .cv-h1 {
+    font-size: clamp(2.25rem, 1.6rem + 3vw, 4.5rem);
+    letter-spacing: -0.04em;
+    line-height: 1.02;
+  }
+
+  /* "10h30 · Saint-Malo": a dot between two parts, and none where the line breaks (it falls outside the clip). */
+  .cv-dots {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-left: -0.85em;
+    clip-path: inset(-0.3em -0.3em -0.3em 0.85em);
+  }
+
+  .cv-dots > * {
+    position: relative;
+    min-width: 0;
+    padding-left: 0.85em;
+  }
+
+  .cv-dots > *::before {
+    content: '·';
+    content: '·' / '';
+    position: absolute;
+    left: 0.3em;
+  }
+
+  .cv-h2 {
+    font-size: clamp(1.625rem, 1.35rem + 1.2vw, 2.5rem);
+    letter-spacing: -0.03em;
+  }
+
+  .cv-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 20px;
+    border-radius: var(--radius-pill);
+    font-weight: 800;
+    font-size: 0.9375rem;
+    line-height: 1.2;
+    text-align: center;
+    transition:
+      background-color 150ms,
+      transform 150ms;
+  }
+
+  .cv-btn:active {
+    transform: translateY(1px);
+  }
+
+  .cv-btn:disabled {
+    cursor: wait;
+    opacity: 0.7;
+  }
+
+  .cv-btn-primary {
+    background: var(--color-vanille);
+    color: var(--color-ink);
+  }
+
+  .cv-btn-primary:hover {
+    background: var(--color-vanille-deep);
+  }
+
+  .cv-btn-dark {
+    background: var(--color-ink);
+    color: #fff;
+  }
+
+  .cv-btn-dark:hover,
+  .cv-visit-ebook:hover .cv-btn-dark {
+    background: #3a3531;
+  }
+
+  .dark .cv-btn-dark {
+    background: var(--color-vanille);
+    color: var(--color-ink);
+  }
+
+  .dark .cv-visit-ebook:hover .cv-btn-dark {
+    background: var(--color-vanille-deep);
+  }
+
+  /* Stays ink in both themes, for use on a vanille background. */
+  .cv-btn-ink {
+    background: var(--color-ink);
+    color: #fff;
+  }
+
+  .cv-btn-ink:hover {
+    background: #3a3531;
+  }
+
+  .cv-btn-pill {
+    min-height: 40px;
+    padding: 8px 16px;
+  }
+
+  /* The second action: cream on the page, white on a coloured card. */
+  .cv-btn-soft {
+    background: var(--cv-tint);
+    color: var(--cv-tint-ink);
+  }
+
+  .cv-btn-white {
+    background: #fff;
+    color: var(--color-ink);
+  }
+
+  .cv-btn-soft:hover {
+    background: var(--color-vanille);
+    color: var(--color-ink);
+  }
+
+  .cv-btn-white:hover {
+    background: var(--color-cream);
+  }
+
+  .cv-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 6px 15.5px;
+    border-radius: var(--radius-pill);
+    background: var(--cv-tint);
+    color: var(--cv-tint-ink);
+    font-weight: 700;
+    font-size: 0.875rem;
+    line-height: 1.2;
+    transition: background-color 150ms;
+  }
+
+  .cv-chip:hover {
+    background: var(--color-vanille);
+    color: var(--color-ink);
+  }
+
+  /* Every form field. `cv-field` alone is for a box that holds more than the input. */
+  .cv-input,
+  .cv-field {
+    border: 1.5px solid var(--cv-line-strong);
+    border-radius: var(--radius-md);
+    background: var(--cv-surface);
+    color: var(--cv-body);
+  }
+
+  .cv-input {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    font-size: 1rem;
+  }
+
+  .cv-field:has(:focus-visible) {
+    outline: 2px solid var(--cv-focus);
+    outline-offset: 2px;
+  }
+
+  /* These panels already have the colour of a field. */
+  .dark :is(.cv-dialog-sheet .cv-field, .bg-tint .cv-input, .bg-tint .cv-field) {
+    background: var(--cv-page);
+  }
+
+  /* A photo that fills its card, with words on it. The ink behind is for the time the photo loads. It is a hair
+     smaller than the photo, or it would show as a dark line along the round corners. */
+  .cv-photo-card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+  }
+
+  .cv-photo-card::before {
+    content: '';
+    position: absolute;
+    inset: 1px;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--color-ink);
+  }
+
+  .cv-input::placeholder {
+    color: var(--cv-subtle);
+  }
+
+  .cv-input.is-invalid {
+    border-color: var(--cv-danger);
+  }
+
+  .cv-label {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+
+  .cv-text-link {
+    font-weight: 700;
+    background: var(--line-yellow) bottom left / 100% 0.3em repeat-x;
+    padding-bottom: 0.3em;
+  }
+
+  .cv-text-link:hover {
+    background-image: var(--line-yellow-dotted);
+  }
+
+  /* Same stroke in ink, for links on a vanilla background. */
+  .cv-text-link-dark {
+    background: var(--line-dark) bottom left / 100% 0.3em repeat-x;
+    padding-bottom: 0.3em;
+  }
+
+  .cv-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    border-bottom: 1px solid var(--cv-line);
+    background: var(--cv-page);
+  }
+
+  .cv-header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    height: 56px;
+    margin-inline: auto;
+    padding-inline: 16px;
+  }
+
+  /* The ice cream rises above the letters, so centring the image leaves the word too low. The lift
+     is a share of the logo's height, so it holds at every size. Set for the one-line logo. */
+  .cv-header-logo {
+    width: 178px;
+    transform: translateY(calc(-1 * var(--cv-logo-lift, 10%)));
+    transition: width 220ms;
+  }
+
+  .cv-nav-link {
+    display: block;
+    padding: 8px 12px;
+    border-radius: var(--radius-pill);
+    background: var(--line-yellow) no-repeat 12px calc(100% - 3px) / 0 6px;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: background-size 220ms;
+  }
+
+  .cv-nav-link:hover {
+    background-size: calc(100% - 24px) 6px;
+  }
+
+  .cv-nav-link[aria-current] {
+    background: var(--color-vanille);
+    color: var(--color-ink);
+  }
+
+  /* From desktop up, the bar turns into a floating pill once the page scrolls. */
+  @media (min-width: 1024px) {
+    .cv-header {
+      height: 92px;
+      border-bottom: 0;
+      transition: background-color 220ms;
+    }
+
+    .cv-header[data-scrolled] {
+      background: transparent;
+      pointer-events: none;
+    }
+
+    .cv-header-bar {
+      max-width: calc(var(--container-site) + 64px);
+      height: 92px;
+      padding-inline: 32px;
+      border-radius: var(--radius-pill);
+      transition:
+        height 220ms,
+        margin-top 220ms,
+        max-width 220ms,
+        padding 220ms,
+        box-shadow 220ms,
+        background-color 220ms;
+    }
+
+    [data-scrolled] .cv-header-bar {
+      max-width: calc(var(--container-site) + 32px);
+      width: calc(100% - 32px);
+      height: 62px;
+      margin-top: 10px;
+      padding-inline: 24px;
+      background: color-mix(in srgb, var(--cv-page) 84%, transparent);
+      box-shadow: 0 10px 30px rgb(28 25 23 / 0.16);
+      -webkit-backdrop-filter: blur(14px) saturate(1.4);
+      backdrop-filter: blur(14px) saturate(1.4);
+      pointer-events: auto;
+    }
+
+    .dark [data-scrolled] .cv-header-bar {
+      background: color-mix(in srgb, var(--cv-surface) 92%, transparent);
+    }
+
+    .cv-header-logo {
+      width: 214px;
+    }
+
+    [data-scrolled] .cv-header-logo {
+      width: 178px;
+    }
+  }
+
+  /* "Préparer sa visite": the button in the bar and its panel (VisitMenu.astro). */
+  .cv-visit-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .cv-visit-button svg {
+    stroke-width: 2.5;
+    transition: rotate 150ms;
+  }
+
+  .cv-visit-button[aria-expanded='true'] svg {
+    rotate: 180deg;
+  }
+
+  /* On the top layer, so its place is counted from the window: the right side stays near the edge of the page. */
+  .cv-visit {
+    inset: 76px max(32px, 50% - 572px) auto auto;
+    width: 912px;
+    max-height: calc(100dvh - 92px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    border-radius: var(--radius-lg);
+    background: var(--cv-surface);
+    box-shadow: 0 12px 32px rgb(28 25 23 / 0.16);
+    color: var(--cv-body);
+  }
+
+  .cv-visit-narrow {
+    width: 752px;
+  }
+
+  [data-scrolled] .cv-visit {
+    top: 80px;
+    max-height: calc(100dvh - 96px);
+  }
+
+  /* The panel has the colour of a tint in the dark theme: what stands out on it takes the page's. */
+  .dark .cv-visit {
+    --cv-tint: var(--cv-page);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.5);
+  }
+
+  @supports not selector(:popover-open) {
+    .cv-visit {
+      display: none;
+    }
+  }
+
+  .cv-visit-columns {
+    display: grid;
+    grid-template-columns: 228px 1fr;
+    gap: 20px;
+    padding: 16px 20px 12px 12px;
+  }
+
+  .cv-visit-title {
+    margin-bottom: 8px;
+    color: var(--cv-muted);
+    font-size: 0.9375rem;
+    line-height: 20px;
+  }
+
+  #cv-visit-town {
+    padding-left: 12px;
+  }
+
+  .cv-visit-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding-inline: 12px;
+    border-radius: var(--radius-md);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .cv-visit-all {
+    gap: 8px;
+    font-size: 0.9375rem;
+  }
+
+  .cv-visit-places {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: 118px;
+    gap: 8px;
+  }
+
+  .cv-visit-narrow .cv-visit-places {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .cv-visit-label {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    color: #fff;
+    font-size: 0.875rem;
+    font-weight: 800;
+    line-height: 1.3;
+  }
+
+  .cv-visit-coast {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    height: 100%;
+    padding: 10px 24px 10px 10px;
+    border-radius: var(--radius-lg);
+    background: var(--cv-tint);
+    color: var(--cv-tint-ink);
+    font-size: 0.8125rem;
+    font-weight: 800;
+    line-height: 1.3;
+  }
+
+  .cv-visit-coast svg {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+  }
+
+  /* The foot of the panel: one link, from edge to edge. */
+  .cv-visit-ebook {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-top: 12px;
+    padding: 14px 20px 14px 14px;
+    background: var(--cv-tint);
+    color: var(--cv-tint-ink);
+  }
+
+  /* Inside: the panel cuts what goes past its edges. */
+  .cv-visit-ebook:focus-visible {
+    border-radius: var(--radius-lg);
+    outline-offset: -4px;
+  }
+
+  .cv-visit-link:hover {
+    background: var(--cv-tint);
+  }
+
+  .cv-visit-coast:hover,
+  .cv-visit :is(.cv-visit-link, .cv-visit-coast)[aria-current] {
+    background: var(--color-vanille);
+    color: var(--color-ink);
+  }
+
+  .cv-visit [aria-current] .cv-visit-label {
+    bottom: 8px;
+    left: 8px;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    background: var(--color-vanille);
+    color: var(--color-ink);
+  }
+
+  /* Native <dialog> panels: menu, search, newsletter, purchase confirmation. */
+  .cv-dialog::backdrop {
+    background: rgb(15 13 12 / 0.6);
+  }
+
+  .cv-dialog:focus {
+    outline: none;
+  }
+
+  .cv-dialog-sheet {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    background: var(--cv-surface);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* The menu opens as a circle growing from the button that was tapped. Base.astro sets the
+     origin. Browsers without @starting-style simply open it straight away. */
+  #cv-menu {
+    --cv-circle-at: at var(--cv-ox, calc(100% - 38px)) var(--cv-oy, 21px);
+    clip-path: circle(0 var(--cv-circle-at));
+    transition:
+      clip-path 280ms cubic-bezier(0.4, 0, 1, 1),
+      display 280ms allow-discrete,
+      overlay 280ms allow-discrete;
+  }
+
+  #cv-menu[open] {
+    clip-path: circle(150vmax var(--cv-circle-at));
+    transition:
+      clip-path 560ms cubic-bezier(0.22, 1, 0.36, 1),
+      display 560ms allow-discrete,
+      overlay 560ms allow-discrete;
+
+    @starting-style {
+      clip-path: circle(0 var(--cv-circle-at));
+    }
+  }
+
+  #cv-menu[open] [data-stagger] {
+    transition:
+      opacity 360ms ease-out,
+      transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(90ms + var(--i) * 32ms);
+
+    @starting-style {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+
+  /* Group headings: smaller than the links they introduce, marked with the yellow stroke. */
+  .cv-menu-title {
+    width: fit-content;
+    margin-bottom: 8px;
+    padding-bottom: 7px;
+    background: var(--line-yellow) no-repeat 0 100% / 100% 6px;
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: normal;
+  }
+
+  .cv-menu-all {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+  }
+
+  /* The menu button: a gull with a chip and its word (GullBadge.astro), the same in the header and in the
+     menu. The button is as tall as the bar, for the thumb. */
+  .cv-badge-button {
+    position: relative;
+    flex: none;
+    width: 56px;
+    height: 56px;
+    margin-right: -6px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Inside, because the button touches the top of the window. */
+  .cv-badge-button:focus-visible {
+    outline-offset: -2px;
+    border-radius: 14px;
+  }
+
+  .cv-badge {
+    position: absolute;
+    inset: 2px 0 auto;
+    overflow: visible;
+  }
+
+  /* The outline takes the colour of the text. Where that is light, a fine ink line keeps it apart from
+     the cream. */
+  .dark .cv-badge-face {
+    stroke: var(--color-ink);
+  }
+
+  .cv-badge-word {
+    fill: currentColor;
+    font: 800 12px var(--font-display);
+    letter-spacing: 0.07em;
+    text-anchor: middle;
+    transition: opacity 220ms;
+  }
+
+  .cv-badge-word-open,
+  #cv-menu[open] .cv-badge-word-closed {
+    opacity: 0;
+  }
+
+  #cv-menu[open] .cv-badge-word-open {
+    opacity: 1;
+  }
+
+  @starting-style {
+    #cv-menu[open] .cv-badge-word-closed {
+      opacity: 1;
+    }
+
+    #cv-menu[open] .cv-badge-word-open {
+      opacity: 0;
+    }
+  }
+
+  /* The eyes glance around now and then, and look down at the menu once it is open. */
+  @media (prefers-reduced-motion: no-preference) {
+    .cv-badge-pupil {
+      transition: transform 250ms;
+    }
+
+    /* Not behind an open panel: the eyes are at rest again when it closes. */
+    html:not(:has(dialog[open])) .cv-header .cv-badge-pupil {
+      animation: cv-badge-look 5s 1s ease-in-out infinite;
+    }
+
+    #cv-menu[open] .cv-badge-pupil {
+      transform: translate(44px, 8px);
+
+      @starting-style {
+        transform: none;
+      }
+    }
+  }
+
+  @keyframes cv-badge-look {
+    0%,
+    52%,
+    100% {
+      transform: none;
+    }
+
+    58%,
+    72% {
+      transform: translate(84px, -50px);
+    }
+
+    78%,
+    90% {
+      transform: translate(22px, -70px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #cv-menu *,
+    #cv-menu [data-stagger] {
+      transition-delay: 0s !important;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .cv-dialog-sheet {
+      inset: 0 0 0 auto;
+      width: 440px;
+    }
+  }
+
+  .cv-dialog-modal {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    background: var(--cv-surface);
+    overflow-y: auto;
+  }
+
+  @media (min-width: 768px) {
+    .cv-dialog-modal {
+      inset: 50% auto auto 50%;
+      transform: translate(-50%, -50%);
+      width: 640px;
+      height: auto;
+      max-height: 90dvh;
+      border-radius: var(--radius-lg);
+    }
+  }
+}
+
+/* The page behind an open panel stays still. The gutter stops it jumping sideways on desktop. */
+html:has(dialog[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+/* Header sitting on a hero until the page scrolls. The hero slides under it, so its tone is
+   fixed by the hero rather than the theme. Outside the layers, to win over the logo utilities. */
+.cv-header[data-overlay] {
+  margin-bottom: -57px;
+  transition:
+    background-color 220ms,
+    border-color 220ms,
+    color 220ms;
+}
+
+@media (min-width: 1024px) {
+  .cv-header[data-overlay] {
+    margin-bottom: -92px;
+  }
+}
+
+.cv-header[data-overlay]:not([data-scrolled]) {
+  border-color: transparent;
+  background: transparent;
+}
+
+.cv-header[data-overlay='vanille']:not([data-scrolled]) {
+  color: var(--color-ink);
+}
+
+.cv-header[data-overlay='photo']:not([data-scrolled]) {
+  color: #fff;
+}
+
+.cv-header[data-overlay='vanille']:not([data-scrolled]) .cv-badge-face {
+  stroke: none;
+}
+
+.cv-header[data-overlay='photo']:not([data-scrolled]) .cv-badge-face {
+  stroke: var(--color-ink);
+}
+
+.cv-header[data-overlay]:not([data-scrolled]) [data-logo='overlay'] {
+  display: block;
+}
+
+.cv-header[data-overlay]:not([data-scrolled]) [data-logo='on-light'],
+.cv-header[data-overlay]:not([data-scrolled]) [data-logo='on-dark'] {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .cv-header[data-overlay]:not([data-scrolled]) [data-dialog-open]:hover {
+    background: rgb(255 255 255 / 0.25);
+  }
+}
+
+/* The yellow stroke, the yellow of the current page and the yellow button would vanish on vanilla. There, the current
+   page keeps the dark stroke of the hover. */
+.cv-header[data-overlay='vanille']:not([data-scrolled]) .cv-nav-link {
+  background-image: var(--line-dark);
+}
+
+.cv-header[data-overlay='vanille']:not([data-scrolled]) .cv-nav-link[aria-current] {
+  background: var(--line-dark) no-repeat 12px calc(100% - 3px) / calc(100% - 24px) 6px;
+}
+
+.cv-header[data-overlay='vanille']:not([data-scrolled]) .cv-btn-primary {
+  background: var(--color-ink);
+  color: #fff;
+}
+
+/* Open, on any header. In the dark theme, a tone that shows on the page and on the floating bar. */
+.cv-header .cv-visit-button[aria-expanded='true']:not([aria-current]) {
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
+
+.dark .cv-header:is([data-scrolled], :not([data-overlay])) .cv-visit-button[aria-expanded='true']:not([aria-current]) {
+  background: var(--cv-line);
+  color: var(--cv-body);
+}
+
+/* The buy button is fixed to the bottom on mobile: keep the footer clear of it. */
+@media (max-width: 1023px) {
+  body:has([data-checkout]) {
+    padding-bottom: 72px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   WordPress content. Styled from a scan of all 167 articles: only blocks really
+   in use are covered, so @wordpress/block-library is no longer needed.
+   In a layer, so the utilities on the cards placed inside articles still apply.
+--------------------------------------------------------------------------- */
+@layer components {
+.cv-prose .cv-embed {
+  margin-top: 1.6em;
+}
+
+/* Room for the gull that stands on it. */
+.cv-prose .cv-agenda-embed {
+  margin-top: 104px;
+}
+
+.cv-prose .cv-agenda-embed + * {
+  margin-top: 2em;
+}
+
+.cv-prose .cv-embed h3 {
+  margin-top: 0;
+}
+
+.cv-prose .cv-embed ul {
+  padding-left: 0;
+  list-style: none;
+}
+
+.cv-prose .cv-embed li + li {
+  margin-top: 0;
+}
+
+.cv-prose .cv-embed img {
+  border-radius: 0;
+}
+
+.cv-prose {
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.cv-prose > * + * {
+  margin-top: 1.1em;
+}
+
+.cv-prose h2 {
+  margin-top: 2.25em;
+  font-size: clamp(1.5rem, 1.3rem + 0.9vw, 2rem);
+  letter-spacing: -0.03em;
+}
+
+.cv-prose h3 {
+  margin-top: 1.9em;
+  font-size: clamp(1.25rem, 1.15rem + 0.45vw, 1.5rem);
+}
+
+.cv-prose h4,
+.cv-prose h5 {
+  margin-top: 1.6em;
+  font-size: 1.125rem;
+  letter-spacing: -0.015em;
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.cv-prose h2 + *,
+.cv-prose h3 + *,
+.cv-prose h4 + *,
+.cv-prose h5 + * {
+  margin-top: 0.7em;
+}
+
+.cv-prose a:not(.cv-btn, .cv-embed a, :has(img)) {
+  font-weight: 600;
+  background: var(--line-yellow) bottom left / 100% 0.3em repeat-x;
+  padding-bottom: 0.3em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.cv-prose a:not(.cv-btn, .cv-embed a, :has(img)):hover {
+  background-image: var(--line-yellow-dotted);
+}
+
+.cv-prose strong {
+  font-weight: 800;
+}
+
+.cv-prose ul,
+.cv-prose ol {
+  padding-left: 1.4em;
+}
+
+.cv-prose ul {
+  list-style: disc;
+}
+
+.cv-prose ol {
+  list-style: decimal;
+}
+
+.cv-prose li + li {
+  margin-top: 0.4em;
+}
+
+.cv-prose li::marker {
+  color: var(--cv-subtle);
+}
+
+/* Highlights: a soft brush of vanilla, kept from the previous site. */
+.cv-prose mark {
+  margin-inline: -0.4em;
+  padding-inline: 0.8em;
+  border-radius: 0.8em 0.3em;
+  background: linear-gradient(to right, rgb(255 207 0 / 0.1), rgb(255 207 0 / 0.8) 4%, rgb(255 207 0 / 0.3));
+  color: inherit;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.cv-prose mark a:not(.cv-btn) {
+  background-image: var(--line-dark);
+}
+
+.dark .cv-prose mark {
+  background: linear-gradient(to right, rgb(255 207 0 / 0.6), rgb(255 207 0) 4%, rgb(255 207 0 / 0.7));
+  color: var(--color-ink);
+}
+
+.cv-prose blockquote {
+  margin-top: 1.4em;
+  padding-left: 16px;
+  border-left: 3px solid var(--color-vanille);
+}
+
+.cv-prose figure {
+  margin-top: 1.6em;
+}
+
+.cv-prose img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-lg);
+}
+
+/* Images keep their intended size when WordPress resized them on purpose. */
+.cv-prose figure.is-resized img {
+  width: auto;
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+.cv-prose figcaption {
+  margin-top: 8px;
+  color: var(--cv-muted);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.cv-prose hr {
+  margin-block: 2.5em;
+  border: 0;
+  border-top: 1px solid var(--cv-line);
+}
+
+.cv-prose .has-text-align-center {
+  text-align: center;
+}
+
+.cv-prose .has-text-align-right {
+  text-align: right;
+}
+
+.cv-prose .has-text-align-left {
+  text-align: left;
+}
+
+.cv-prose .wp-block-columns {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@media (min-width: 640px) {
+  .cv-prose .wp-block-columns {
+    flex-direction: row;
+  }
+
+  .cv-prose .wp-block-column {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
+.cv-prose .wp-block-column > * + * {
+  margin-top: 1em;
+}
+
+.cv-prose .wp-block-column > figure:first-child {
+  margin-top: 0;
+}
+
+.cv-prose .wp-block-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cv-prose .wp-block-gallery figure {
+  margin: 0;
+}
+
+.cv-prose .wp-block-table {
+  overflow-x: auto;
+}
+
+.cv-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.cv-prose td,
+.cv-prose th {
+  padding: 8px 10px;
+  border: 1px solid var(--cv-line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.cv-prose iframe {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-lg);
+}
+
+/* Sarah's boxes: advice, practical info, notes and everything else. src/lib/adviceBlocks.ts gives each
+   one its type. Colours and dark text are the same in both themes.
+   To change a drawing, replace its file in src/icons/advice/ and give its size on a computer here.
+   "no-inline" keeps the files out of the stylesheet, so a page only downloads the drawings it shows. */
+.cv-prose .cv-advice {
+  --cv-focus: var(--color-ink);
+  container-type: inline-size;
+  /* Leaves room above for the gull's head, which rises out of a short box. */
+  margin-block: 2.6em;
+  --line-yellow: var(--line-dark);
+  --line-yellow-dotted: var(--line-dark-dotted);
+}
+
+.cv-advice[data-advice='advice'] {
+  --box: var(--color-vanille);
+  --drawing: url('../icons/advice/advice.svg?no-inline');
+  --w: 107px;
+  --h: 146px;
+}
+
+.cv-advice[data-advice='info'] {
+  --box: var(--color-turquoise-soft);
+  --drawing: url('../icons/advice/info.svg?no-inline');
+  --w: 122px;
+  --h: 146px;
+}
+
+.cv-advice[data-advice='note'] {
+  --box: var(--color-turquoise);
+  --drawing: url('../icons/advice/note.svg?no-inline');
+  --w: 133px;
+  --h: 112px;
+}
+
+.cv-advice[data-advice='other'] {
+  --box: var(--color-cream);
+  --drawing: url('../icons/advice/other.svg?no-inline');
+  --w: 104px;
+  --h: 130px;
+}
+
+/* Phone sizes. --middle is where the drawing is centred, from the right edge. */
+.cv-advice pre {
+  --scale: 0.7;
+  --middle: 58px;
+  position: relative;
+  align-content: center;
+  min-height: 104px;
+  padding: 20px 112px 20px 20px;
+  border-radius: var(--radius-lg);
+  background-color: var(--box);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  break-inside: avoid;
+}
+
+/* A standing gull has one foot drawn 4px higher than the other. It is lowered until both reach the bottom of
+   the box, and what would go past it is cut off. The note rests on its notepad and the seated gull on two level
+   feet: nothing to lower. */
+.cv-advice pre::after {
+  --sink: calc(4.5px * var(--scale));
+  content: '';
+  position: absolute;
+  right: var(--middle);
+  bottom: calc(-1 * var(--sink));
+  width: calc(var(--w) * var(--scale));
+  height: calc(var(--h) * var(--scale));
+  transform: translateX(50%);
+  background: var(--drawing) bottom / contain no-repeat;
+  clip-path: inset(0 0 var(--sink));
+  pointer-events: none;
+}
+
+.cv-advice[data-advice='note'] pre::after,
+.cv-advice[data-advice='other'] pre::after {
+  --sink: 0px;
+}
+
+/* Very narrow box, or very large text: the drawing goes under the text instead of beside it. */
+@container (max-width: 18.5em) {
+  .cv-advice pre {
+    padding-right: 20px;
+    padding-bottom: calc(var(--h) * var(--scale) + 12px);
+  }
+
+  .cv-prose .cv-advice em {
+    font-size: 1.25em;
+  }
+}
+
+@container (min-width: 560px) {
+  .cv-advice pre {
+    --scale: 1;
+    --middle: 88px;
+    min-height: 118px;
+    padding: 26px 176px 26px 30px;
+  }
+}
+
+.cv-advice em {
+  font-family: var(--font-voice);
+  font-size: 1.5em;
+  line-height: 1;
+}
+
+.cv-advice :focus-visible {
+  outline-color: var(--color-ink);
+}
+
+.cv-prose .cv-advice mark {
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+}

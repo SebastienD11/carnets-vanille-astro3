@@ -1,0 +1,63 @@
+---
+// A place in the list beside the map. It opens by itself without any script; with the map's script it becomes
+// the card that takes the whole panel (styles/map.css).
+import { Image } from 'astro:assets'
+import portrait from '../../images/sarah.webp'
+import { langOfSource, sayIn, SOURCE } from '../../i18n/say'
+import { capital, directionsTo } from '../../lib/map/places'
+import type { PlaceShown } from '../../lib/map/source'
+import { filterOf } from '../../lib/map/types'
+import { AUTHOR_PHOTO_ALT } from '../../lib/site'
+import Icon from '../Icon.astro'
+import Photo from '../Photo.astro'
+import PlaceText from '../PlaceText.astro'
+
+type Props = { place: PlaceShown; priority?: boolean }
+
+const { place, priority } = Astro.props
+const { article } = place
+const lang = Astro.currentLocale as string
+const say = sayIn(lang)
+const french = langOfSource(lang)
+const { icon } = filterOf(place.type)
+const line = [capital(place.sub ?? say(`map.kind.${place.type}`)), place.town]
+---
+
+<li class="mp-place" data-id={place.id} data-type={place.type} data-lat={place.lat} data-lon={place.lon} data-articles={place.slugs.join(' ')}>
+  <details id={place.id}>
+    <summary>
+      {
+        place.photo ? (
+          <Photo photo={{ ...place.photo, alt: '' }} budget="row" priority={priority} class="mp-thumb" />
+        ) : (
+          <span class={`mp-thumb mp-thumb-icon mp-${place.type}`}><Icon name={icon} size={24} /></span>
+        )
+      }
+      <span class="mp-text">
+        <h3 class="mp-name" lang={french}><PlaceText text={place.name} /></h3>
+        <span class="mp-line"><span class="cv-dots">{line.map((part) => <span><PlaceText text={part} /></span>)}<span data-way hidden></span></span></span>
+      </span>
+    </summary>
+    <div class:list={['mp-card', !place.photo && 'mp-card-plain']}>
+      {place.photo && <Photo photo={lang === SOURCE ? place.photo : { ...place.photo, alt: '' }} budget="card" class="mp-photo" />}
+      <div class="mp-card-body">
+        <h2 class="mp-title" tabindex="-1" lang={french}><PlaceText text={place.name} /></h2>
+        <p class="mp-line mp-title-line"><span class="cv-dots">{line.map((part) => <span><PlaceText text={part} /></span>)}</span></p>
+        {place.address && <p class="mp-line" lang={french}>{place.address}</p>}
+        {
+          place.words && (
+            <div class="mp-words">
+              <Image src={portrait} alt={AUTHOR_PHOTO_ALT} width={44} height={44} densities={[1, 2]} loading="lazy" />
+              <p><PlaceText text={place.words} /></p>
+            </div>
+          )
+        }
+        <div class="mp-actions">
+          {article && <a href={article.href} hreflang={article.lang === lang ? undefined : article.lang} class="cv-btn cv-btn-dark">{say(article.lang === lang ? 'map.card.article' : 'map.card.article.inSource')}<Icon name="arrow" size={18} /></a>}
+          <a href={directionsTo(place)} target="_blank" rel="noopener" class="cv-btn cv-btn-soft"><Icon name="go" size={18} />{say('map.card.go')}</a>
+        </div>
+        <div data-near></div>
+      </div>
+    </div>
+  </details>
+</li>

@@ -1,93 +1,52 @@
 ---
-import Header from '../components/header/Header.astro'
-import '@fontsource-variable/mulish'
-import Seo from '../components/head/seo.astro'
+// Every WordPress page and the 404: the shared document (Base.astro) with the header, menu and footer.
+import BottomBar from '../components/BottomBar.astro'
+import Footer from '../components/Footer.astro'
+import Header from '../components/Header.astro'
+import Menu from '../components/Menu.astro'
+import NewsletterDialog from '../components/NewsletterDialog.astro'
+import PageTransitions from '../components/PageTransitions.astro'
+import SearchDialog from '../components/SearchDialog.astro'
+import type { Alternate } from '../lib/content'
+import { getLinkedSite } from '../lib/linkedSite'
+import { FEATURES } from '../lib/site'
+import type { Yoast } from '../lib/wordpress'
+import Base from './Base.astro'
 
-import '../styles/tailwind.css'
-import '../styles/custom.css'
-import Footer from '../components/Footer/Footer.astro'
-import FormScript from '../components/scripts/formScript.astro'
-import NewsletterModal from '../components/newsletter/newsletterModal.astro'
-import ResponsiveMenuDrawer from '../components/responsiveMenu/responsiveMenuDrawer.astro'
-import ResponsiveMenuToggle from '../components/responsiveMenu/responsiveMenuToggle.astro'
-import ThemeColorScript from '../components/scripts/themeColor.astro'
-import ResponsiveMenuContent from '../components/responsiveMenu/ResponsiveMenuContent.astro'
-import SearchDrawerMobile from '../components/search/SearchDrawerMobile.astro'
-import type { Yoast } from '../api/yoast'
-
-interface Props {
-  seo: {
-    yoast: Yoast
-    alternates: {
-      hrefLang: string
-      href: string
-    }[]
-  }
+type Props = {
+  seo: { yoast: Yoast; alternates: Alternate[] }
+  /** No header, footer or dialogs: Linktree. */
+  bare?: boolean
+  /** Product pages stay free of the Stay22 affiliate script, as they were. */
+  affiliate?: boolean
+  hasToc?: boolean
+  /** An article with a main photo, which its card can grow into. */
+  heroPhoto?: boolean
+  /** The page opens on a full-width hero that the header sits on. */
+  headerOverlay?: 'vanille' | 'photo'
 }
 
-const { seo } = Astro.props
-
-const lang = Astro.currentLocale as string
+const { seo, bare, affiliate, hasToc, heroPhoto, headerOverlay } = Astro.props
+const site = await getLinkedSite(Astro.currentLocale as string)
 ---
 
-<!doctype html>
-<html lang={lang}>
-  <head>
-    <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=5.0, minimum-scale=1.0"
-    />
-    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-    <meta name="generator" content={Astro.generator} />
-    <!-- SEO -->
-    <Seo seo={seo} />
-    <!-- Favicon -->
-    <link rel="icon" href="/favicon.ico" sizes="32x32" />
-    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/site.webmanifest" />
-    <!-- CSS -->
-    <link rel="stylesheet" href="/icons/glace-icons.css" />
-    <!-- Privacy-friendly analytics by Plausible -->
-    <script async src="https://plausible.sebastiendelrue.me/js/pa-oQTW0GojrZBbaEX-IMzS0.js"></script>
-    <script>
-      window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
-      plausible.init()
-    </script>
-  </head>
-
-  <body
-    class="mx-auto bg-stone-50 px-4 py-6 font-mulish md:container dark:bg-stone-900 dark:text-white text-stone-900"
-    data-env={import.meta.env.CUSTOM_ENV}
-  >
-    <Header />
-    <ResponsiveMenuToggle />
+<Base seo={seo} affiliate={affiliate}>
+  <Fragment slot="head">
+    {FEATURES.pageTransitions && !bare && <PageTransitions hero={heroPhoto} />}
+  </Fragment>
+  {!bare && <Header alternates={seo.alternates} overlay={headerOverlay} />}
+  <div class="flex-1">
     <slot />
-    <Footer alternates={seo.alternates} />
-    <ResponsiveMenuDrawer>
-      <ResponsiveMenuContent />
-    </ResponsiveMenuDrawer>
-    <SearchDrawerMobile />
-    <FormScript />
-    <ThemeColorScript />
-    <NewsletterModal />
-    <script is:inline>
-      ;(function (s, t, a, y, twenty, two) {
-        if (document.body.dataset.env === 'production') {
-          s.Stay22 = s.Stay22 || {}
-          // Just fill out your configs here
-          s.Stay22.params = {
-            aid: 'carnetsvanille'
-          }
-          // Leave this part as-is;
-          twenty = t.createElement(a)
-          two = t.getElementsByTagName(a)[0]
-          twenty.async = 1
-          twenty.src = y
-          two.parentNode.insertBefore(twenty, two)
-        }
-      })(window, document, 'script', 'https://scripts.stay22.com/letmeallez.js')
-    </script>
-  </body>
-</html>
+  </div>
+  {
+    !bare && (
+      <>
+        <Footer site={site} alternates={seo.alternates} />
+        {FEATURES.mobileBottomBar && <BottomBar hasToc={hasToc} />}
+        <Menu alternates={seo.alternates} />
+        <SearchDialog />
+        <NewsletterDialog />
+      </>
+    )
+  }
+</Base>

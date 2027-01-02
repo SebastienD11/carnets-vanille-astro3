@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect } from './site'
 
 // The download page after a Stripe purchase. A real purchase needs a Stripe session, so these
 // smoke tests cover the pages anyone can reach; the purchase lookup has unit tests in tests-unit/.
@@ -12,6 +12,8 @@ test.describe('Download page after purchase', () => {
       'href',
       'mailto:sarah@carnetsvanille.com'
     )
+    // The Worker reads the footer's links from a file made by the build, not from WordPress.
+    await expect(page.locator('footer').getByRole('link', { name: 'Que faire' })).toHaveAttribute('href', /^\/.+\/$/)
   })
 
   test('an unknown session id answers 404 and is never cached or indexed', async ({ page }) => {

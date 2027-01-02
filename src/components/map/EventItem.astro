@@ -1,0 +1,40 @@
+---
+// An event in the list beside the map: it leads to the calendar.
+import { sayIn } from '../../i18n/say'
+import type { AgendaEvent } from '../../lib/agenda/data'
+import { capital, dayAndMonth, dayNumber, monthOf, shortWeekday } from '../../lib/agenda/dates'
+import { AGENDA_PATHS } from '../../lib/agenda/path'
+import { hoursOf, whereIs } from '../../lib/agenda/words'
+import PlaceText from '../PlaceText.astro'
+
+type Props = { event: AgendaEvent; today: string; /** The row above has the same day: it is only read aloud. */ sameDay?: boolean }
+
+const { event, today, sameDay } = Astro.props
+const lang = Astro.currentLocale as string
+const say = sayIn(lang)
+// One day stands beside the name: the first, or the last once the event is under way.
+const day = event.start < today ? event.end : event.start
+const when = event.start === event.end ? hoursOf(event, lang)?.from : say('agenda.until', { day: dayAndMonth(event.end, lang) })
+---
+
+<li
+  class="mp-event"
+  data-id={event.slug}
+  data-start={event.start}
+  data-end={event.end}
+  data-month={monthOf(event.start < today ? today : event.start)}
+  data-lat={event.lat}
+  data-lon={event.lon}
+>
+  <a href={`${AGENDA_PATHS[lang]}#${event.slug}`}>
+    <span class:list={['mp-day', sameDay && 'mp-same-day']}><strong>{dayNumber(day, lang)}</strong><span>{shortWeekday(day, lang)}</span></span>
+    <span class="mp-text">
+      <h3 class="mp-name" lang={event.nameLang}><PlaceText text={event.name} /></h3>
+      <span class="mp-line"><span class="cv-dots">
+        {when && <span>{capital(when)}</span>}
+        {event.soldOut && <span>{say('event.soldOut')}</span>}
+        <span><PlaceText text={whereIs(event)} /></span>
+      </span></span>
+    </span>
+  </a>
+</li>

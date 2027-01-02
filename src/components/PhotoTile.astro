@@ -1,0 +1,49 @@
+---
+// A photo that links to a page, with its name over the bottom. Used for the home guides and places.
+import type { ComponentProps } from 'astro/types'
+import type { Photo as PhotoData } from '../lib/content'
+import Icon from './Icon.astro'
+import Photo from './Photo.astro'
+import PlaceText from './PlaceText.astro'
+
+type Props = {
+  href: string
+  label: string
+  photo: PhotoData | null
+  icon?: ComponentProps<typeof Icon>['name']
+  large?: boolean
+  priority?: boolean
+  /** The page it opens does not start with this photo: a plain change of page. */
+  plain?: boolean
+  /** Photo size to load, when the tile is wider than a card. */
+  budget?: ComponentProps<typeof Photo>['budget']
+  /** Object position class. */
+  crop?: string
+  class?: string
+}
+
+const { href, label, photo, icon, large, priority, plain, crop, budget = large ? 'feature' : 'card', class: className } = Astro.props
+---
+
+<a href={href} class:list={['cv-photo-card group block', className]}>
+  {photo && (
+    <Photo
+      photo={photo}
+      budget={budget}
+      priority={priority}
+      transition={plain ? undefined : 'card'}
+      class={`absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 ${crop ?? ''}`}
+    />
+  )}
+  <span data-transition-shade class="absolute inset-0 bg-linear-to-t from-black/70 to-transparent to-60%"></span>
+  <span data-transition-label class:list={['absolute inset-x-3 bottom-3 flex items-center gap-2 text-white', icon && 'lg:inset-x-4 lg:bottom-4']}>
+    {icon && (
+      <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-vanille text-ink">
+        <Icon name={icon} size={19} />
+      </span>
+    )}
+    <span class:list={['font-display leading-tight font-extrabold tracking-tight', large ? 'text-2xl lg:text-4xl' : icon ? 'text-lg lg:text-xl' : 'lg:text-lg']}>
+      <PlaceText text={label} />
+    </span>
+  </span>
+</a>

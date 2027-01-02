@@ -1,0 +1,127 @@
+---
+import { useTranslations } from '../i18n/ui'
+import { featuredPhoto } from '../lib/content'
+import { getLinkedSite } from '../lib/linkedSite'
+import { EBOOK_PAGES } from '../lib/downloads/products'
+import { getEbookPrice } from '../lib/wordpress'
+import type { Alternate } from '../lib/content'
+import EbookCover from './EbookCover.astro'
+import GullBadge from './GullBadge.astro'
+import Icon from './Icon.astro'
+import Logo from './Logo.astro'
+import LanguagePicker from './LanguagePicker.astro'
+import Photo from './Photo.astro'
+import PlaceText from './PlaceText.astro'
+import SocialLink from './SocialLink.astro'
+
+type Props = { alternates?: Alternate[] }
+
+const { alternates } = Astro.props
+const lang = Astro.currentLocale as string
+const t = useTranslations(lang as 'fr')
+const site = await getLinkedSite(lang)
+const price = site.ebook ? await getEbookPrice() : null
+const { town, coast, more } = site.menu
+// The rest is for the panel of the computers.
+const links = town.links.filter(({ on }) => on !== 'panel')
+const places = coast.places.map((place) => ({ ...place, photo: place.post && featuredPhoto(place.post) }))
+---
+
+<dialog id="cv-menu" tabindex="-1" class="cv-dialog cv-dialog-sheet" aria-label={t('nav.main')}>
+  {/* Same structure as the header, so the logo and the gull stay exactly in place. */}
+  <div class="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 bg-surface px-4">
+    <Logo class="cv-header-logo" />
+    <button type="button" data-dialog-close class="cv-badge-button" aria-label={t('nav.close')} aria-expanded="true">
+      <GullBadge word={t('nav.menu')} openWord={t('nav.close')} />
+    </button>
+  </div>
+  <div class="flex flex-col gap-6 px-4 pb-6">
+    <div data-stagger style="--i:0" class="flex items-start justify-between gap-3">
+      {/* Two by two: four icons, their names and the languages do not fit on one row of a phone. */}
+      <ul class="grid grid-cols-[auto_auto] gap-x-6 text-[15px] font-bold">
+        {
+          site.socials.map((social) => (
+            <li>
+              <SocialLink social={social} class="flex min-h-11 items-center" />
+            </li>
+          ))
+        }
+      </ul>
+      <LanguagePicker alternates={alternates} class="min-h-11 [&_a]:-m-3 [&_a]:p-3" />
+    </div>
+    <button
+      type="button"
+      data-dialog-open="cv-search"
+      data-stagger
+      style="--i:1"
+      class="cv-field flex min-h-11 w-full items-center gap-3 px-4 py-2.5 text-left"
+    >
+      <Icon name="search" size={20} />
+      <span class="text-muted">{t('search.placeholder')}</span>
+    </button>
+    <nav class="flex flex-col gap-8">
+      <section>
+        <h2 id="cv-menu-town" data-stagger style="--i:2" class="cv-menu-title">{town.title}</h2>
+        <ul aria-labelledby="cv-menu-town">
+          {
+            links.map((link, index) => (
+              <li data-stagger style={`--i:${index + 3}`}>
+                <a href={link.href} class="flex min-h-12 items-center font-display text-[28px] leading-tight font-extrabold tracking-tight">
+                  {link.label}
+                </a>
+              </li>
+            ))
+          }
+          <li data-stagger style={`--i:${links.length + 3}`}>
+            <a href={town.all.href} class="cv-menu-all">{town.all.label}<Icon name="arrow" size={20} class="shrink-0" /></a>
+          </li>
+        </ul>
+      </section>
+      <section data-stagger style={`--i:${links.length + 4}`}>
+        <h2 id="cv-menu-coast" class="cv-menu-title">{coast.title}</h2>
+        <ul aria-labelledby="cv-menu-coast" class="-mx-4 mt-1 flex snap-x scroll-pl-4 gap-2 overflow-x-auto px-4 [scrollbar-width:none]">
+          {
+            // A share of the width, so a card is always cut at the edge and shows that the row scrolls.
+            places.map((place) => (
+              <li class="w-[36%] shrink-0 snap-start">
+                <a href={place.href} class="cv-photo-card block">
+                  {place.photo && <Photo photo={place.photo} budget="thumb" transition="card" class={`aspect-[4/5] w-full object-cover ${place.crop ?? ''}`} />}
+                  <span data-transition-shade class="absolute inset-0 bg-linear-to-t from-black/70 to-transparent to-60%"></span>
+                  <span data-transition-label class="absolute inset-x-2 bottom-2 text-sm leading-tight font-extrabold text-white">{place.label}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <a href={coast.all.href} class="cv-menu-all mt-1">{coast.all.label}<Icon name="arrow" size={20} class="shrink-0" /></a>
+      </section>
+      {
+        site.ebook && (
+          <a href={site.ebook.href} data-stagger style={`--i:${links.length + 5}`} class="flex items-center gap-4 rounded-lg bg-vanille p-4 text-ink">
+            <EbookCover class="w-[60px]" />
+            <span class="flex flex-col gap-1 leading-tight font-extrabold">
+              <span><PlaceText text={t('nav.ebook')} /></span>{' '}
+              <span class="text-sm font-normal">{t('nav.ebookPages').replace('{count}', String(EBOOK_PAGES))}</span>{' '}
+              {price && <span>{price}</span>}
+            </span>
+          </a>
+        )
+      }
+      <section data-stagger style={`--i:${links.length + 6}`}>
+        <h2 id="cv-menu-more" class="cv-menu-title">{t('nav.more')}</h2>
+        <ul aria-labelledby="cv-menu-more" class="divide-y divide-line">
+          {
+            more.map((link) => (
+              <li>
+                <a href={link.href} class="flex min-h-12 items-center justify-between gap-3 py-2 font-bold leading-snug">
+                  {link.label}
+                  <Icon name="arrow" size={20} class="shrink-0" />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    </nav>
+  </div>
+</dialog>

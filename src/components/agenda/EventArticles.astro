@@ -1,0 +1,40 @@
+---
+// Sarah's articles to read before an event, when there are some.
+import { decode } from 'html-entities'
+import { sayIn } from '../../i18n/say'
+import type { AgendaEvent } from '../../lib/agenda/data'
+import { featuredPhoto } from '../../lib/content'
+import { addressOf, articlesAt } from '../../lib/pairing'
+import Icon from '../Icon.astro'
+import Photo from '../Photo.astro'
+import PlaceText from '../PlaceText.astro'
+
+type Props = { event: AgendaEvent }
+
+const lang = Astro.currentLocale as string
+const articles = [...(await articlesAt(Astro.props.event.articles, lang)).values()]
+---
+
+{
+  articles.length > 0 && (
+    <div class="ag-articles">
+      <h4>{sayIn(lang)('event.articles')}</h4>
+      <ul>
+        {articles.map((post) => {
+          const picture = featuredPhoto(post)
+          return (
+            <li>
+              <a href={addressOf(post, lang)} class="group">
+                {picture && <Photo photo={{ ...picture, alt: '' }} budget="thumb" transition="card" class="ag-thumb" />}
+                <span data-transition-text class="group-hover:underline">
+                  <PlaceText text={decode(post.title.rendered)} />
+                </span>
+                <Icon name="arrow" size={20} />
+              </a>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
+}

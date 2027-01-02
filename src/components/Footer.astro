@@ -1,0 +1,64 @@
+---
+import { useTranslations } from '../i18n/ui'
+import type { Alternate } from '../lib/content'
+import type { FooterLinks } from '../lib/site'
+import Logo from './Logo.astro'
+import LanguagePicker from './LanguagePicker.astro'
+import SocialLink from './SocialLink.astro'
+
+type Props = {
+  /** Given by the page: the download page is rendered by the Worker, which cannot read WordPress. */
+  site: FooterLinks
+  alternates?: Alternate[]
+}
+
+const { site, alternates } = Astro.props
+const lang = Astro.currentLocale as string
+const t = useTranslations(lang as 'fr')
+---
+
+<footer class="bg-foot text-white">
+  <div class="cv-container flex flex-col gap-8 py-10 lg:flex-row lg:justify-between lg:gap-12 lg:py-16">
+    <Logo variant="footer" class="w-[190px] shrink-0 lg:w-[260px]" />
+    <div class="grid grid-cols-2 gap-x-6 gap-y-8 text-[15px] lg:flex lg:gap-10 xl:gap-14">
+      {
+        site.footer.map((column) => (
+          <div>
+            <p class="mb-3 text-sm leading-snug font-extrabold text-balance text-vanille lg:whitespace-nowrap">{column.title}</p>
+            <ul class="flex flex-col gap-2">
+              {column.links.map((link) => (
+                <li>
+                  <a href={link.href} class="hover:underline">{link.label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+      <div class="col-span-2 lg:col-span-1">
+        <p class="mb-3 hidden text-sm font-extrabold text-vanille lg:block">{t('footer.follow')}</p>
+        <ul class="grid grid-cols-2 gap-x-6 gap-y-3 font-bold sm:flex lg:flex-col lg:gap-2 lg:font-normal">
+          {
+            site.socials.map((social) => (
+              <li>
+                <SocialLink social={social} class="group" nameClass="group-hover:underline" />
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="col-span-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-white/20 pt-4 text-sm lg:col-span-1 lg:flex-col lg:items-start lg:justify-start lg:border-0 lg:pt-0 lg:text-[15px]">
+        <LanguagePicker alternates={alternates} />
+        {
+          site.legal.map((link) => (
+            <a href={link.href} class="hover:underline">{link.label}</a>
+          ))
+        }
+        <button type="button" data-theme-toggle class="min-h-6 hover:underline">
+          <span class="dark:hidden">{t('theme.dark')}</span>
+          <span class="hidden dark:inline">{t('theme.light')}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</footer>

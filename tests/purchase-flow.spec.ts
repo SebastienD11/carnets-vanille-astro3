@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect } from './site'
 
 // End-to-end purchase: product page → Stripe Checkout (test mode) → download page.
 //
@@ -19,7 +19,7 @@ test.describe('Purchase flow (Stripe test mode)', () => {
     test.setTimeout(120_000)
 
     await page.goto('/ebook-saint-malo/')
-    await page.locator('[create-checkout]').click()
+    await page.locator('[data-create-checkout]').click()
 
     // Stripe Checkout, hosted page.
     await page.waitForURL(/checkout\.stripe\.com/, { timeout: 30_000 })

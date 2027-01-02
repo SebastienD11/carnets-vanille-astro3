@@ -1,0 +1,219 @@
+---
+// The calendar on one day: this weekend at the top, then what runs for weeks, the months, the big festivals.
+import { Image } from 'astro:assets'
+import { decode } from 'html-entities'
+import { sayIn, SOURCE } from '../../i18n/say'
+import gull from '../../icons/mascot/gull-perched.svg?url'
+import rainGull from '../../icons/mascot/gull-rain.svg?url'
+import sunGull from '../../icons/mascot/gull-sun.svg?url'
+import portrait from '../../images/sarah.webp'
+import { ideaPhotosOn, type getCalendar } from '../../lib/agenda/calendar'
+import { capital, dayAndMonth, dayAndShortMonth, monthName } from '../../lib/agenda/dates'
+import { articlePhoto, choosePhotos } from '../../lib/agenda/photos'
+import { getTownPhotos } from '../../lib/agenda/townPhotos'
+import { quietWords, skyWords, weekendDates, weekendWhen, when, type View } from '../../lib/agenda/view'
+import { datesTogether, dayLabel } from '../../lib/agenda/words'
+import { featuredPhoto, photosIn } from '../../lib/content'
+import { addressOf } from '../../lib/pairing'
+import { AUTHOR_PHOTO_ALT } from '../../lib/site'
+import Icon from '../Icon.astro'
+import Photo from '../Photo.astro'
+import PlaceText from '../PlaceText.astro'
+import EventCard from './EventCard.astro'
+import EventRow from './EventRow.astro'
+import MonthCalendar from './MonthCalendar.astro'
+
+type Props = { view: View; calendar: Awaited<ReturnType<typeof getCalendar>> }
+
+const { view, calendar } = Astro.props
+const { agenda, article, original } = calendar
+const lang = Astro.currentLocale as string
+const say = sayIn(lang)
+const { today, weekend, quiet, thisWeekend, soon, long, months, big } = view
+
+// This weekend: three cards at most, then bars. What is sold out only gets a bar, unless there is nothing else.
+const open = thisWeekend.filter(({ soldOut }) => !soldOut)
+const cards = (open.length > 0 ? open : thisWeekend).slice(0, 3)
+const bars = thisWeekend.filter((event) => !cards.includes(event))
+
+const ideas = (quiet ?? []).flatMap((path) => calendar.ideas.get(path) ?? [])
+const events = [...cards, ...soon, ...long, ...months.flatMap(({ events }) => events), ...big]
+const ideaPhotos = await ideaPhotosOn(today)
+const mainPhoto = original && featuredPhoto(original)
+const cardPhoto = original && articlePhoto([...(mainPhoto ? [mainPhoto] : []), ...photosIn(original.content.rendered)], events, ideaPhotos)
+const photos = choosePhotos(events, await getTownPhotos(), [...ideaPhotos, ...(cardPhoto ? [cardPhoto] : [])])
+const photoOf = ({ slug }: { slug: string }) => photos.get(slug)
+
+const sky = skyWords(view, lang)
+// On phones the month is left out: "Samedi 9 et dimanche 10".
+const [, days, month] = weekendDates(weekend, lang).match(/^(.*) (\S+)$/)!
+const bird = !quiet ? null : view.sky === 'rain' ? { src: rainGull, width: 887, height: 1000 } : view.sky === 'dry' ? { src: sunGull, width: 810, height: 1000 } : { src: gull, width: 1635, height: 1636 }
+const bigYears = [...new Set(big.map(({ start }) => start.slice(0, 4)))]
+// The heading already says the year.
+const withoutYear = (name: string) => (bigYears.length === 1 ? name.replace(new RegExp(`\\s+${bigYears[0]}$`), '') : name)
+const thisYear = today.slice(0, 4)
+// Without a translation, the card says in the page's language what the article is, and that it is in French.
+const articleTitle = article ? decode(article.title.rendered) : say('agenda.article.title')
+const articleWords = say(article ? 'agenda.article' : 'agenda.article.inSource').split(' ')
+---
+
+<section class="bg-vanille text-ink">
+  <div class:list={['cv-container ag-hero', quiet ? 'ag-hero-quiet' : 'ag-hero-busy']}>
+    <div class="ag-hero-words">
+      {
+        quiet ? (
+          <h1 class="cv-h1" data-late={say('agenda.name')} set:html={say('agenda.quiet.title')} />
+        ) : (
+          <h1 class="cv-h1" data-late={say('agenda.name')} set:html={say('agenda.title')} />
+        )
+      }
+      <p class="ag-subtitle" data-weekend>
+        {quiet ? datesTogether(quietWords(view, lang)) : <>{datesTogether(days)}<span class="max-sm:hidden"> {month}</span>{sky && `, ${sky}`}</>}
+      </p>
+    </div>
+    {
+      bird ? (
+        <img src={bird.src} width={bird.width} height={bird.height} alt="" class="ag-hero-gull" data-weekend />
+      ) : (
+        <div class="ag-hero-sarah">
+          <div class="ag-perch">
+            <Image src={portrait} alt={AUTHOR_PHOTO_ALT} width={110} height={110} densities={[1, 2]} loading="eager" />
+            <img src={gull} width="1635" height="1636" alt="" />
+          </div>
+          {agenda.phrase && <p class="font-voice">{agenda.phrase}</p>}
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<div class="cv-container ag-page">
+  <section id="ce-week-end" class="ag-weekend" aria-label={say('agenda.weekend')} data-weekend>
+    {
+      quiet ? (
+        <ul class="ag-grid ag-ideas">
+          {ideas.map((post, index) => {
+            const photo = featuredPhoto(post)
+            return (
+              <li class:list={['ag-card ag-idea', index === 0 && 'ag-idea-large']}>
+                <a href={addressOf(post, lang)} class="group">
+                  {photo && <Photo photo={{ ...photo, alt: '' }} budget={index === 0 ? 'feature' : 'card'} priority={index === 0} transition="card" class="ag-photo" />}
+                  {index === 0 && <span class="ag-tags" data-transition-text><span class="ag-tag">{say('agenda.idea')}</span></span>}
+                  <span data-transition-label class="ag-text">
+                    <span class="ag-name"><PlaceText text={decode(post.title.rendered)} /></span>
+                  </span>
+                </a>
+              </li>
+            )
+          })}
+        </ul>
+      ) : (
+        <>
+          <div class="ag-grid ag-cards">
+            {cards.map((event, index) => <EventCard event={event} photo={photoOf(event)} of={cards.length} date={capital(weekendWhen(event, view, lang))} priority={index === 0} />)}
+          </div>
+          {bars.length > 0 && (
+            <div class="ag-grid">
+              {bars.map((event) => <EventRow event={event} today={weekend.sundayOnly ? weekend.sunday : weekend.saturday} boxed />)}
+            </div>
+          )}
+        </>
+      )
+    }
+  </section>
+
+  {
+    !quiet && months.length + big.length > 0 && (
+      <nav class="ag-chips" aria-label={say('agenda.nav')}>
+        <ul>
+          <li data-weekend><a href="#ce-week-end" data-chip class="ag-chip ag-chip-dark">{say('agenda.weekend')}</a></li>
+          {months.map(({ month }) => <li><a href={`#mois-${month}`} data-chip class="ag-chip">{capital(monthName(month, lang))}</a></li>)}
+          {big.length > 0 && <li><a href="#grands-rendez-vous" data-chip class="ag-chip">{say('agenda.big')}</a></li>}
+        </ul>
+      </nav>
+    )
+  }
+
+  {
+    original && (
+      <div class="ag-card ag-article">
+        <a href={article ? addressOf(article, lang) : addressOf(original, SOURCE)} hreflang={article ? undefined : SOURCE}>
+          {cardPhoto && <Photo photo={{ ...cardPhoto, alt: '' }} budget="card" transition={cardPhoto === mainPhoto ? 'card' : undefined} class="ag-photo" />}
+          <span data-transition-text class="ag-text">
+            <span class="ag-name"><PlaceText text={articleTitle} /></span>
+            <span class="ag-where">{articleWords.slice(0, -1).join(' ')} <span class="whitespace-nowrap">{articleWords.at(-1)}<Icon name="arrow" size={20} /></span></span>
+          </span>
+        </a>
+      </div>
+    )
+  }
+
+  {
+    soon.length > 0 && (
+      <section data-with-events>
+        <h2 class="ag-title">{say('agenda.soon')}</h2>
+        <div class="ag-grid ag-cards">
+          {soon.map((event) => <EventCard event={event} photo={photoOf(event)} of={soon.length} date={capital(when(event, today, lang))} />)}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    long.length > 0 && (
+      <section data-with-events>
+        <h2 class="ag-title">{say('agenda.long')}</h2>
+        <div class="ag-grid ag-cards">
+          {long.map((event, index) => (
+            <EventCard
+              event={event}
+              photo={photoOf(event)}
+              of={long.length}
+              date={event.start < today ? capital(say('agenda.until', { day: dayAndMonth(event.end, lang) })) : `${dayAndShortMonth(event.start, lang)} → ${dayAndShortMonth(event.end, lang)}`}
+              long
+              class={index % 2 === 0 ? 'ag-turquoise' : undefined}
+            />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    months.length > 0 && (
+      <div class="ag-months" data-with-events>
+        {months.map((month) => (
+          <section id={`mois-${month.month}`} class="ag-month" data-with-events>
+            <div>
+              <h2 class="ag-title">
+                {capital(monthName(month.month, lang))}
+                {month.month.slice(0, 4) !== thisYear && ` ${month.month.slice(0, 4)}`}
+              </h2>
+              <MonthCalendar month={month} today={today} events={agenda.events} />
+            </div>
+            <div class="ag-list">
+              {month.events.map((event, index) => {
+                const before = month.events[index - 1]
+                const sameDay = before && JSON.stringify(dayLabel(before, today, lang)) === JSON.stringify(dayLabel(event, today, lang))
+                return <EventRow event={event} today={today} photo={photoOf(event)} sameDay={sameDay} />
+              })}
+            </div>
+          </section>
+        ))}
+      </div>
+    )
+  }
+
+  {
+    big.length > 0 && (
+      <section id="grands-rendez-vous" data-with-events>
+        <h2 class="ag-title" set:html={bigYears.length === 1 ? say('agenda.big.year', { year: bigYears[0] }) : say('agenda.big.title')} />
+        <div class="ag-grid ag-cards">
+          {big.map((event) => <EventCard event={{ ...event, name: withoutYear(event.name) }} photo={photoOf(event)} of={big.length} date={capital(when(event, today, lang))} />)}
+        </div>
+      </section>
+    )
+  }
+
+  {view.sky && <p class="ag-credit" data-weekend>{say('agenda.weather', { source: agenda.weather!.source })}</p>}
+</div>

@@ -1,0 +1,54 @@
+---
+// An event with its photo, and everything known of it: nothing to open. Where the cards stand in their group, and
+// the card alone on its line, with its photo beside the words: agenda.css.
+import { sayIn } from '../../i18n/say'
+import type { AgendaEvent } from '../../lib/agenda/data'
+import { capital } from '../../lib/agenda/dates'
+import type { Photo as PhotoData } from '../../lib/content'
+import Icon from '../Icon.astro'
+import Photo from '../Photo.astro'
+import PlaceText from '../PlaceText.astro'
+import EventActions from './EventActions.astro'
+import EventArticles from './EventArticles.astro'
+import EventFacts from './EventFacts.astro'
+import EventWords from './EventWords.astro'
+
+type Props = {
+  event: AgendaEvent
+  photo?: PhotoData
+  /** How many cards its group has: three stand on one line. */
+  of: number
+  /** In the yellow label, or in large for an event that runs for weeks: "13 janv. → 5 mars". */
+  date: string
+  long?: boolean
+  priority?: boolean
+  class?: string
+}
+
+const { event, photo, of, date, long, priority, class: className } = Astro.props
+const say = sayIn(Astro.currentLocale as string)
+const [from, to] = date.split(' → ')
+---
+
+<article id={event.slug} data-ends={event.end} class:list={['ag-card ag-event', long && 'ag-event-long', className]}>
+  {photo && <Photo photo={{ ...photo, alt: '' }} budget={of % 3 === 0 ? 'third' : 'half'} priority={priority} class="ag-photo" />}
+  <div class="ag-event-body">
+    <p class={long ? 'ag-period' : 'ag-tags'}>
+      {long ? (
+        <span>
+          {from}
+          {to && <><Icon name="arrow" size={20} /><span class="sr-only">&nbsp;{say('event.days.between', { from: '', to: '' }).trim()}&nbsp;</span>{to}</>}
+        </span>
+      ) : (
+        <span class="ag-tag">{date}</span>
+      )}
+      {event.soldOut && <span class="ag-sold-out">{capital(say('event.soldOut'))}</span>}
+    </p>
+    <h3 class="ag-name" lang={event.nameLang}><PlaceText text={event.name} /></h3>
+    <p class="ag-where"><PlaceText text={event.town} /></p>
+    <EventWords event={event} />
+    <EventFacts event={event} dated />
+    <EventArticles event={event} />
+    <EventActions event={event} short />
+  </div>
+</article>

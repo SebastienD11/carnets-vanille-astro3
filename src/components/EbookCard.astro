@@ -1,0 +1,67 @@
+---
+// The price is read from the ebook page's ACF field, so it can never disagree with the checkout.
+import { getLinkedSite } from '../lib/linkedSite'
+import { getEbookPrice } from '../lib/wordpress'
+import EbookWall from './EbookWall.astro'
+import Icon from './Icon.astro'
+import PlaceText from './PlaceText.astro'
+
+type Props = {
+  compact?: boolean
+  /** The card spans the page instead of an article. */
+  wide?: boolean
+  class?: string
+}
+
+const { compact, wide, class: className } = Astro.props
+const site = await getLinkedSite(Astro.currentLocale as string)
+const ebook = site.ebook
+const price = ebook ? await getEbookPrice() : null
+const cta = ebook && price ? `${ebook.cta} · ${price}` : ebook?.cta
+const hover = 'motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.03]'
+---
+
+{
+  ebook &&
+    (compact ? (
+      <aside class:list={['cv-embed shrink-0 overflow-hidden rounded-lg bg-tint text-tint-ink dark:bg-surface dark:text-white', className]}>
+        <EbookWall cut="top" sizes="260px" class="aspect-[53/38]" />
+        <div class="flex flex-col gap-3 p-4 pt-1">
+          <h3 class="text-lg leading-tight"><PlaceText text={ebook.title} /></h3>
+          <a href={ebook.href} class="cv-btn cv-btn-dark dark:hover:bg-vanille-deep w-full !px-2">{cta}</a>
+        </div>
+      </aside>
+    ) : (
+      <aside class:list={['cv-embed group @container overflow-hidden rounded-lg bg-tint text-tint-ink dark:bg-surface dark:text-white', className]}>
+        <div class="flex flex-col @xl:flex-row">
+          <EbookWall
+            cut="top"
+            sizes="(min-width: 640px) 600px, 100vw"
+            class="aspect-[53/38] @xl:hidden"
+            imageClass={`h-full w-full object-cover origin-top ${hover}`}
+          />
+          <div class="flex min-w-0 flex-1 flex-col justify-center gap-4 p-5 pt-3 @xl:py-8 @xl:pr-2 @xl:pl-8">
+            <h3 class="text-[28px] leading-[1.08] @2xl:text-[34px]"><PlaceText text={ebook.title} /></h3>
+            <p class="text-[15px] leading-snug dark:text-white/85">{ebook.text}</p>
+            <ul class="flex flex-col gap-1.5 text-[15px] font-bold">
+              {ebook.points.map((point) => (
+                <li class="flex items-center gap-2">
+                  <Icon name="check" size={18} class="shrink-0 dark:text-vanille" />
+                  {point}
+                </li>
+              ))}
+            </ul>
+            <div>
+              <a href={ebook.href} class="cv-btn cv-btn-dark dark:hover:bg-vanille-deep w-full @xl:w-auto">{cta}</a>
+            </div>
+          </div>
+          <EbookWall
+            cut="right"
+            sizes={wide ? '440px' : '350px'}
+            class="hidden w-[46%] shrink-0 @xl:block"
+            imageClass={`h-full w-full object-cover object-left origin-right ${hover}`}
+          />
+        </div>
+      </aside>
+    ))
+}

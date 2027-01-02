@@ -1,0 +1,33 @@
+---
+// The two buttons of an event. On a card, the first one is shorter and keeps its full name for screen readers.
+import { sayIn } from '../../i18n/say'
+import type { AgendaEvent } from '../../lib/agenda/data'
+import { AGENDA_PATHS } from '../../lib/agenda/path'
+import Icon from '../Icon.astro'
+
+type Props = {
+  event: AgendaEvent
+  short?: boolean
+  /** On the page itself rather than on a coloured box. */
+  plain?: boolean
+}
+
+const { event, short, plain } = Astro.props
+const lang = Astro.currentLocale as string
+const say = sayIn(lang)
+---
+
+<div class="ag-actions">
+  <a href={`${AGENDA_PATHS[lang]}${event.slug}.ics`} class="cv-btn cv-btn-dark" aria-label={short ? say('event.calendar') : undefined}>
+    <Icon name="calendarPlus" size={20} />
+    {say(short ? 'event.calendar.short' : 'event.calendar')}
+  </a>
+  {
+    event.url && (
+      <a href={event.url} target="_blank" rel="noopener" class:list={['cv-btn', plain ? 'cv-btn-soft' : 'cv-btn-white']}>
+        {say('event.site')}
+        <Icon name="external" size={18} />
+      </a>
+    )
+  }
+</div>

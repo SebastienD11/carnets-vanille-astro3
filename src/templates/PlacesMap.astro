@@ -1,0 +1,25 @@
+---
+// The map of Sarah's places and of the events, in the page's language. See docs/CARTE.md.
+import '../styles/map.css'
+import MapView from '../components/map/MapView.astro'
+import Layout from '../layouts/Layout.astro'
+import { getCalendar } from '../lib/agenda/calendar'
+import { alternatesOf } from '../lib/content'
+import { mapSeo } from '../lib/map/page'
+import { MAP_PATHS } from '../lib/map/path'
+import { getPlaceList, getPlacesIn } from '../lib/map/source'
+
+const lang = Astro.currentLocale as string
+const { places, titles } = await getPlacesIn(lang)
+const { agenda, today } = await getCalendar(lang)
+const events = agenda.events.filter(({ end }) => end >= today)
+const { updatedAt } = await getPlaceList()
+---
+
+<Layout seo={{ yoast: mapSeo(places, updatedAt, places.find(({ photo }) => photo)?.photo ?? null, lang), alternates: alternatesOf(MAP_PATHS) }}>
+  <MapView places={places} titles={titles} events={events} today={today} />
+</Layout>
+
+<script>
+  import '../lib/map/app'
+</script>

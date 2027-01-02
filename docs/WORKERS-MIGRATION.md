@@ -1,5 +1,7 @@
 # Moving carnetsvanille.com from Cloudflare Pages to Workers
 
+**Done on 2026-12-08.** Kept as a record, and for the list of variables and secrets.
+
 This branch runs on Astro 7. Its Cloudflare adapter (v14) no longer supports
 Pages, so the site has to be served by a Worker with static assets before this
 can go live. Merging to `master` while the project is still on Pages would
@@ -11,7 +13,7 @@ Nothing visible changes for readers: same pages, same design, same URLs.
 
 - `npm run build` writes the static site to `dist/client` and the Worker to
   `dist/server`. `npx wrangler deploy` uploads both (config: `wrangler.jsonc`).
-- Every page is prerendered. Only `/api/*` and `/preview/*` wake the Worker
+- Every page is prerendered. Only `/api/*` and the download page wake the Worker
   (`run_worker_first`). `_redirects` and `_headers` in `public/` still work.
 - WordPress is fetched once per language (`src/api/wordpress/`), about 32
   requests per build instead of about 1,000. A WordPress error fails the
@@ -101,7 +103,7 @@ reach it).
 `npm run deploy:preview` builds this branch and deploys it to its own Worker,
 `carnets-vanille-preview`, on https://build.carnetsvanille.com (noindex). It
 runs from a machine with the real `.env` and a logged-in `wrangler`. Only
-search, Stripe checkout and the download page (`/telechargement/`,
+Stripe checkout and the download page (`/telechargement/`,
 `/en/download/`) reach the Worker there. Checkout needs a Stripe
 **test** key set once as a secret of that Worker:
 `npx wrangler secret put ASTRO_APP_STRIPE_SECRET_KEY --env preview`.

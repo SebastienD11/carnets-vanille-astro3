@@ -8,7 +8,8 @@ app.carnetsvanille.com). The blog's Worker now renders the page on each visit.
 
 ## How it works
 
-1. A buyer pays on Stripe Checkout (`/api/stripe/checkout`). Stripe sends them
+1. A buyer pays on Stripe Checkout (`/api/stripe/checkout`). The browser only names the product page; the
+   price and the MailerLite group come from that page in WordPress, read by the build (`src/lib/checkout.ts`). Stripe sends them
    straight to the download page, in the language of the product page.
 2. The webhook (`/api/stripe/fullfillment`, unchanged) adds them to the product's
    MailerLite group with the `stripe_session_id` field. The MailerLite email's
@@ -21,6 +22,9 @@ app.carnetsvanille.com). The blog's Worker now renders the page on each visit.
 4. Reviews post to `/api/downloads/review`, which checks the purchase with Stripe
    and sends only name, comment, rating and the Stripe email to WordPress. The
    browser never sees WordPress credentials (the old app shipped them to it).
+
+The page uses `Base.astro`, not `Layout.astro`, so no WordPress code runs on the Worker. Its footer links come
+from `/data/footer-*.json`, written by the build.
 
 States: purchase found (one or several products), payment not confirmed yet
 (delayed methods such as SEPA), unknown or expired link (404). The page is sent

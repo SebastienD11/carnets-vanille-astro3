@@ -1,0 +1,50 @@
+---
+// Free extract form, placed by the [shortcode_free_ebook_banner] in WordPress articles.
+import { ADMIN_EMAIL } from '../constant'
+import { useTranslations } from '../i18n/ui'
+import { getSite } from '../lib/site'
+import EbookBand from './EbookBand.astro'
+import EbookWall from './EbookWall.astro'
+import Field from './form/Field.astro'
+import Messages from './form/Messages.astro'
+import Submit from './form/Submit.astro'
+
+type Props = { uid: number | string }
+
+const { uid } = Astro.props
+const lang = Astro.currentLocale as string
+const t = useTranslations(lang as 'fr')
+const site = getSite(lang)
+// Side by side from 40rem: narrower, the picture would be too thin to show the whole cover.
+// The band's words are drawn in French. No English article has this form.
+const band = lang === 'fr'
+---
+
+<aside class="cv-embed @container overflow-hidden rounded-lg bg-tint text-tint-ink">
+  <div class="relative flex flex-col @min-[40rem]:flex-row">
+    <EbookWall cut="top" sizes="(min-width: 640px) 600px, 100vw" class="aspect-[53/38] @min-[40rem]:hidden">
+      {band && <EbookBand cut="top" id={`band-top-${uid}`} />}
+    </EbookWall>
+    <EbookWall cut="left" sizes="270px" class="hidden w-[38%] shrink-0 @min-[40rem]:block" imageClass="h-full w-full object-cover">
+      {band && <EbookBand cut="left" id={`band-left-${uid}`} />}
+    </EbookWall>
+    <p class="sr-only">{t('ebook.banner.sample.tag')}</p>
+    <div class="flex min-w-0 flex-1 flex-col justify-center gap-3 p-5 @min-[40rem]:py-7 @min-[40rem]:pr-7 @min-[40rem]:pl-4">
+      <h3 class="text-[22px] leading-tight @min-[40rem]:text-[26px]">{t('ebook.banner.sample.title')}</h3>
+      <p class="text-[15px] leading-snug">{t('ebook.banner.sample.subtitle')}</p>
+      <form onsubmit="formSubmit(event, postFreeEbook)" class="flex flex-col gap-3" novalidate>
+        <Messages
+          requiredError={t('form.error.fields')}
+          callbackError={t('form.error.generic') + ADMIN_EMAIL}
+          success={t('ebook.banner.sample.success')}
+        />
+        <div class="grid gap-3 @md:grid-cols-2">
+          <Field required id={`sample-firstName-${uid}`} name="firstName" label={t('form.input.firstName')} autocomplete="given-name" />
+          <Field required id={`sample-email-${uid}`} name="email" type="email" label={t('form.input.email')} autocomplete="email" />
+        </div>
+        <input type="hidden" name="mailerLiteGroupId" value={site.mailerlite.groupSampleEbook} />
+        <Submit label={t('ebook.banner.sample.submit')} variant="dark" />
+      </form>
+    </div>
+  </div>
+</aside>

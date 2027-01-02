@@ -1,0 +1,27 @@
+.cv-map li[data-at~='right'] span {
+  left: 18px;
+}
+.cv-map li[data-at~='left'] span {
+  right: 18px;
+  text-align: right;
+}
+.cv-map li[data-at~='two'] span {
+  top: -16px;
+  width: var(--at);
+  line-height: 16px;
+  white-space: normal;
+  text-wrap: balance;
+}
+.cv-map li:is([data-at~='below'], [data-at~='above']) span {
+  top: 15px;
+  translate: -50% 0;
+  text-align: center;
+}
+.cv-map li[data-at~='above'] span {
+  top: auto;
+  bottom: 15px;
+}
+.cv-map li[data-at='none'] span {
+  opacity: 0;
+  pointer-events: none;
+}

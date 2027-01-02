@@ -1,0 +1,111 @@
+---
+// "Préparer sa visite", in the bar of the computers: a button and the panel it opens. Its links are those of the
+// phone menu (Menu.astro), from src/lib/site.ts. Below them, the ebook, in the languages that have it.
+// The panel is a native popover: the browser opens it, also without JavaScript, above everything on the page, and
+// closes it on a click outside, on a second click and on Escape. Its photos load when it opens.
+import { useTranslations } from '../i18n/ui'
+import { featuredPhoto } from '../lib/content'
+import { EBOOK_PAGES } from '../lib/downloads/products'
+import type { LinkedSite } from '../lib/site'
+import { getEbookPrice } from '../lib/wordpress'
+import EbookCover from './EbookCover.astro'
+import Icon from './Icon.astro'
+import Photo from './Photo.astro'
+import PlaceText from './PlaceText.astro'
+
+type Props = { site: LinkedSite; currentPath: string }
+
+const { site, currentPath } = Astro.props
+const t = useTranslations(Astro.currentLocale as 'fr')
+const { town, coast } = site.menu
+const { ebook } = site
+const price = ebook ? await getEbookPrice() : null
+const links = town.links.filter(({ on }) => on !== 'bar').map((link) => ({ ...link, icon: site.tiles.find(({ href }) => href === link.href)?.icon }))
+const places = coast.places.map((place) => ({ ...place, photo: place.post && featuredPhoto(place.post) }))
+const current = (href: string) => (href === currentPath ? 'page' : undefined)
+const isHere = [...links, town.all, ...places, coast.all].some(({ href }) => current(href))
+---
+
+<div data-visit>
+  <button type="button" popovertarget="cv-visit" aria-expanded="false" aria-controls="cv-visit" class="cv-nav-link cv-visit-button" aria-current={isHere ? 'true' : undefined}>
+    {t('nav.visit')}
+    <Icon name="down" size={16} />
+  </button>
+  <div id="cv-visit" popover class:list={['cv-visit', places.length < 7 && 'cv-visit-narrow']}>
+    <div class="cv-visit-columns">
+      <div>
+        <p id="cv-visit-town" class="cv-visit-title"><PlaceText text={town.title} /></p>
+        <ul aria-labelledby="cv-visit-town">
+          {
+            links.map(({ href, label, icon }) => (
+              <li>
+                <a href={href} class="cv-visit-link" aria-current={current(href)}>
+                  {icon && <Icon name={icon} size={20} />}
+                  {label}
+                </a>
+              </li>
+            ))
+          }
+          <li>
+            <a href={town.all.href} class="cv-visit-link cv-visit-all" aria-current={current(town.all.href)}>{town.all.label}<Icon name="arrow" size={18} /></a>
+          </li>
+        </ul>
+      </div>
+      <div>
+        <p id="cv-visit-coast" class="cv-visit-title">{site.coast.title}</p>
+        <ul aria-labelledby="cv-visit-coast" class="cv-visit-places">
+          {
+            places.map(({ href, label, photo, crop }) => (
+              <li>
+                <a href={href} class="cv-photo-card group block h-full" aria-current={current(href)}>
+                  {photo && <Photo photo={{ ...photo, alt: '' }} budget="thumb" class={`h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105 ${crop ?? ''}`} />}
+                  <span class="absolute inset-0 bg-linear-to-t from-black/80 to-transparent to-75%" />
+                  <span class="cv-visit-label"><PlaceText text={label} /></span>
+                </a>
+              </li>
+            ))
+          }
+          <li>
+            <a href={coast.all.href} class="cv-visit-coast" aria-current={current(coast.all.href)}>{coast.all.panelLabel}<Icon name="arrow" size={18} /></a>
+          </li>
+        </ul>
+      </div>
+    </div>
+    {
+      ebook && (
+        <a href={ebook.href} class="cv-visit-ebook" aria-current={current(ebook.href)}>
+          <EbookCover class="w-[68px] shadow-md" />
+          <span class="flex grow flex-col gap-1">
+            <span class="font-display text-[22px] leading-tight font-extrabold tracking-tight"><PlaceText text={ebook.title} /></span>{' '}
+            <span class="text-[15px] text-muted">{t('nav.ebookPages').replace('{count}', String(EBOOK_PAGES))}</span>
+          </span>{' '}
+          <span class="cv-btn cv-btn-dark cv-btn-pill">{price ? `${ebook.cta} · ${price}` : ebook.cta}</span>
+        </a>
+      )
+    }
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-visit]')
+  const button = root?.querySelector('button')
+  const panel = root?.querySelector<HTMLElement>('[popover]')
+  // A browser without popovers hides the panel (global.css): the footer has the links.
+  if (root && button && panel?.hidePopover) {
+    const close = () => panel.hidePopover()
+    panel.addEventListener('beforetoggle', (event) => button.setAttribute('aria-expanded', String(event.newState === 'open')))
+    // The browser only gives the focus back when it was in the panel, and Safari gives none to a clicked button.
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && panel.matches(':popover-open')) button.focus()
+    })
+    root.addEventListener('focusout', ({ relatedTarget }) => {
+      if (relatedTarget && !root.contains(relatedTarget as Node)) close()
+    })
+    panel.addEventListener('click', (event) => {
+      if ((event.target as Element).closest('a')) close()
+    })
+    // The page may come back as it was left, and the window may get too small for this menu.
+    addEventListener('pagehide', close)
+    matchMedia('(min-width: 1024px)').addEventListener('change', close)
+  }
+</script>

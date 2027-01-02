@@ -12,3 +12,10 @@ https://build.carnetsvanille.com/*
 # workers.dev addresses of the Worker (production URL and version previews)
 https://:worker.:subdomain.workers.dev/*
   X-Robots-Tag: noindex
+
+https://2027.carnetsvanille.com/*
+  X-Robots-Tag: noindex
+
+# The map's tiles. Their folder has a new name when they change.
+/tuiles/*
+  Cache-Control: public, max-age=31536000, immutable

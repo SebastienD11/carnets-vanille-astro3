@@ -20,6 +20,9 @@ export type DownloadProduct = {
   pdfUrl: string
 }
 
+/** The length of the ebook, for the download page and the menus. The texts of its own page are in WordPress. */
+export const EBOOK_PAGES = 210
+
 export const DOWNLOAD_PRODUCTS: readonly DownloadProduct[] = [
   {
     key: 'ebook-saint-malo',
@@ -31,8 +34,8 @@ export const DOWNLOAD_PRODUCTS: readonly DownloadProduct[] = [
       en: 'Your Saint-Malo ebook is ready to download'
     },
     format: {
-      fr: 'Livre numérique · PDF · 210 pages · 82 Mo',
-      en: 'Ebook · PDF · 210 pages · 82 MB'
+      fr: `Livre numérique · PDF · ${EBOOK_PAGES} pages · 82 Mo`,
+      en: `Ebook · PDF · ${EBOOK_PAGES} pages · 82 MB`
     },
     fileName: 'Ebook_Visiter_Saint_Malo.pdf',
     pdfUrl: 'https://content.carnetsvanille.com/pdfs/ebook_Visiter_Saint-Malo_V5-2025-2.pdf'

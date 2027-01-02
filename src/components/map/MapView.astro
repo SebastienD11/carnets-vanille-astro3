@@ -1,0 +1,113 @@
+---
+// The map, its filters and its panel. The panel is the list of the places themselves, not a copy of the map: it
+// works without the map, and without any script. On phones it is a sheet that slides over the map with the page.
+import { sayIn, textsFor } from '../../i18n/say'
+import type { AgendaEvent } from '../../lib/agenda/data'
+import { capital, monthName, monthOf } from '../../lib/agenda/dates'
+import { AGENDA_PATHS } from '../../lib/agenda/path'
+import { LIGHT } from '../../lib/map/style'
+import type { PlaceShown } from '../../lib/map/source'
+import { FILTERS } from '../../lib/map/types'
+import Icon from '../Icon.astro'
+import EventItem from './EventItem.astro'
+import first from './first.js?raw'
+import PlaceItem from './PlaceItem.astro'
+
+type Props = { places: PlaceShown[]; /** The articles', by their names in an address. */ titles: Record<string, string>; /** Those to come. */ events: AgendaEvent[]; today: string }
+
+const { places, titles, events, today } = Astro.props
+const lang = Astro.currentLocale as string
+const say = sayIn(lang)
+const dayOf = ({ start }: AgendaEvent) => (start < today ? today : start)
+const sorted = [...events].sort((a, b) => monthOf(dayOf(a)).localeCompare(monthOf(dayOf(b))) || a.start.localeCompare(b.start))
+const months = [...new Set(sorted.map((event) => monthOf(dayOf(event))))]
+const used = new Set<string>(places.map(({ type }) => type))
+const filters = FILTERS.filter(({ type }) => (type === 'evenements' ? events.length > 0 : used.has(type)))
+---
+
+<main class="mp" style={`--mp-water:${LIGHT.water}`}>
+  <div class="mp-body">
+    <div class="mp-stage">
+      <div class="mp-map" data-map></div>
+      <p class="mp-wait" data-wait>{say('map.wait')}</p>
+      <div class="mp-failed" data-failed hidden>
+        <p set:html={say('map.failed')} />
+        <button type="button" class="cv-btn cv-btn-soft" data-retry>{say('map.failed.retry')}</button>
+      </div>
+      <div class="mp-filters" role="group" aria-label={say('map.filters')}>
+        <button type="button" class="mp-chip" data-filter="" aria-pressed="true">{say('map.all')}</button>
+        {filters.map(({ type, label, icon }) => (
+          <button type="button" class="mp-chip" data-filter={type} aria-pressed="false"><Icon name={icon} size={19} />{say(label)}</button>
+        ))}
+      </div>
+      <p class="mp-note" data-note role="status"></p>
+      <div class="mp-tools">
+        <button type="button" class="mp-tool" data-locate aria-label={say('map.locate')}><Icon name="locate" size={22} /></button>
+        <div class="mp-zoom">
+          <button type="button" class="mp-tool" data-zoom="1" aria-label={say('map.zoomIn')}><Icon name="plus" size={22} /></button>
+          <button type="button" class="mp-tool" data-zoom="-1" aria-label={say('map.zoomOut')}><Icon name="minus" size={22} /></button>
+        </div>
+      </div>
+      <a class="mp-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
+    </div>
+
+    <div class="mp-panel">
+      <span class="mp-handle" aria-hidden="true"></span>
+      <button type="button" class="mp-back" data-back aria-label={say('map.back')}><Icon name="down" size={18} class="rotate-90" /><span>{say('map.list')}</span><Icon name="close" size={20} /></button>
+
+      <div class="mp-scroll" data-scroll>
+        <section class="mp-places" aria-labelledby="mp-h1">
+          <div class="mp-head">
+            <h1 id="mp-h1" class="mp-h" set:html={say('map.title')} />
+            <label class="mp-search">
+              <Icon name="search" size={20} />
+              <span class="sr-only">{say('map.search')}</span>
+              <input type="search" data-search class="cv-input" placeholder={say('map.search.placeholder')} autocomplete="off" enterkeyhint="search" />
+            </label>
+            <p class="mp-article" data-article hidden><span></span> <button type="button" data-all class="cv-text-link">{say('map.articles.all')}</button></p>
+          </div>
+          <h2 class="mp-near-me" data-near-me hidden>{say('map.near')}</h2>
+          <ul data-places>
+            {places.map((place, index) => <PlaceItem place={place} priority={index < 4} />)}
+          </ul>
+          <div class="mp-empty" data-empty hidden>
+            <p></p>
+            <button type="button" class="cv-btn cv-btn-soft" data-clear></button>
+          </div>
+        </section>
+
+        {
+          events.length > 0 && (
+            <section class="mp-events" aria-labelledby="mp-h-events">
+              <div class="mp-head">
+                <h2 id="mp-h-events" class="mp-h">{say('map.events')}</h2>
+                <div class="mp-months" role="group" aria-label={say('map.events.month')}>
+                  {months.map((month) => <button type="button" class="mp-chip mp-chip-small" data-month-chip={month} aria-pressed="false">{capital(monthName(month, lang))}</button>)}
+                </div>
+              </div>
+              <ul>
+                {sorted.map((event, index) => {
+                  const before = sorted[index - 1]
+                  const sameDay = before && before.start >= today && before.start === event.start
+                  return <EventItem event={event} today={today} sameDay={sameDay} />
+                })}
+              </ul>
+              <p class="mp-foot"><a href={AGENDA_PATHS[lang]}><span class="cv-text-link">{say('agenda.all')}</span><Icon name="arrow" size={20} /></a></p>
+            </section>
+          )
+        }
+      </div>
+    </div>
+  </div>
+  <p class="sr-only" role="status" data-count></p>
+  <script type="application/json" data-given set:html={JSON.stringify({ titles, texts: textsFor(lang, 'map.screen.') }).replaceAll('<', '\\u003c')} />
+</main>
+<script is:inline set:html={first} />
+<noscript>
+  <style is:inline>
+    .mp-stage, .mp-search, .mp-months, .mp-back, .mp-handle { display: none !important; }
+    .mp .mp-body, .mp .mp-panel, .mp .mp-scroll { position: static; height: auto; width: auto; margin: 0; overflow: visible; border: 0; }
+    .mp .mp-events { display: block; }
+    .mp .mp-title, .mp .mp-title-line { display: none; }
+  </style>
+</noscript>

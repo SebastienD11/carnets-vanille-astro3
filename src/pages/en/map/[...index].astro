@@ -1,0 +1,9 @@
+---
+// With too few places there is no page: getStaticPaths gives none.
+import { hasMap } from '../../../lib/map/source'
+import PlacesMap from '../../../templates/PlacesMap.astro'
+
+export const getStaticPaths = async () => ((await hasMap()) ? [{ params: { index: undefined } }] : [])
+---
+
+<PlacesMap />

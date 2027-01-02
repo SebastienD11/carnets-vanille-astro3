@@ -1,0 +1,41 @@
+---
+// The mobile menu button's drawing: a gull with a chip in its beak (src/icons/mascot/gull-chip.svg),
+// cropped on its head, with the button's word curved underneath. The header and the open menu each have
+// one, at the same place, so the button seems to stay still while the word changes. The header's holds the
+// drawing and the menu's reuses it, so a page carries it once. Movements and colours: .cv-badge in global.css.
+import Gull from '../icons/mascot/gull-chip.svg'
+
+type Props = {
+  /** The header's button says this. In the menu it fades out as `openWord` comes in. */
+  word: string
+  /** Only for the badge in the open menu. */
+  openWord?: string
+}
+
+const { word, openWord } = Astro.props
+---
+
+<svg class="cv-badge" width="56" height="54" viewBox="0 0 56 54" aria-hidden="true">
+  {
+    !openWord && (
+      <defs>
+        <path id="cv-badge-curve" d="M-3 19A31 31 0 0 0 59 19" />
+        <clipPath id="cv-badge-face"><circle cx="28" cy="19" r="16.9" /></clipPath>
+        {/* Its parts are reused below, in the order they are painted: each pupil goes over its eye. */}
+        <Gull />
+      </defs>
+    )
+  }
+  <circle data-dialog-origin cx="28" cy="19" r="18.5" fill="currentColor"></circle>
+  <circle class="cv-badge-face" cx="28" cy="19" r="16.9" fill="#fff6d6"></circle>
+  <g clip-path="url(#cv-badge-face)">
+    <g transform="translate(11.1 2.1) scale(0.0187543) translate(-40.96 81.92)">
+      <use href="#cv-badge-head"></use>
+      <g clip-path="url(#cv-badge-white-1)"><use class="cv-badge-pupil" href="#cv-badge-pupil-1"></use></g>
+      <g clip-path="url(#cv-badge-white-2)"><use class="cv-badge-pupil" href="#cv-badge-pupil-2"></use></g>
+      <use href="#cv-badge-beak"></use>
+    </g>
+  </g>
+  <text class:list={['cv-badge-word', openWord && 'cv-badge-word-closed']}><textPath href="#cv-badge-curve" startOffset="50%">{word}</textPath></text>
+  {openWord && <text class="cv-badge-word cv-badge-word-open"><textPath href="#cv-badge-curve" startOffset="50%">{openWord}</textPath></text>}
+</svg>

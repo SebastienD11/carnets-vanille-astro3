@@ -1,0 +1,59 @@
+---
+// The small calendar beside a month's events. A marked day opens its event.
+import { sayIn } from '../../i18n/say'
+import { addDays, dayAndMonth, lengthInDays, monthName, weekdayNameAt, weekdayOf } from '../../lib/agenda/dates'
+import type { AgendaEvent } from '../../lib/agenda/data'
+import type { Month } from '../../lib/agenda/view'
+
+type Props = { month: Month; today: string; events: AgendaEvent[] }
+
+const { month, today, events } = Astro.props
+const lang = Astro.currentLocale as string
+const say = sayIn(lang)
+const first = `${month.month}-01`
+const nextMonth = addDays(first, 31).slice(0, 7)
+const days = Array.from({ length: lengthInDays(first, `${nextMonth}-01`) - 1 }, (_, index) => addDays(first, index))
+const cells = [...Array.from({ length: weekdayOf(first) }, () => null), ...days]
+const weeks = Array.from({ length: Math.ceil(cells.length / 7) }, (_, week) => Array.from({ length: 7 }, (_, day) => cells[week * 7 + day] ?? null))
+const eventAt = (slug: string) => events.find((event) => event.slug === slug)!
+---
+
+<table class="ag-calendar">
+  <caption class="sr-only">{say('agenda.calendar', { month: monthName(month.month, lang) })}</caption>
+  <thead>
+    <tr>
+      {Array.from({ length: 7 }, (_, rank) => weekdayNameAt(rank, lang)).map((name) => (
+        <th scope="col" abbr={name}><span aria-hidden="true">{name[0].toUpperCase()}</span><span class="sr-only">{name}</span></th>
+      ))}
+    </tr>
+  </thead>
+  <tbody>
+    {
+      weeks.map((week) => (
+        <tr>
+          {week.map((day) => {
+            if (!day) return <td />
+            const slug = month.marks.get(day)
+            const event = slug && eventAt(slug)
+            // A name in another language than the page cannot go in an aria-label.
+            const [before, after] = say('agenda.calendar.day', { day: dayAndMonth(day, lang) }).split('{name}')
+            const state = { 'data-day': day, 'data-past': day < today || undefined, 'aria-current': day === today ? ('date' as const) : undefined }
+            return (
+              <td>
+                {event ? (
+                  event.nameLang ? (
+                    <a href={`#${slug}`} {...state}><span aria-hidden="true">{Number(day.slice(8))}</span><span class="sr-only">{before}<span lang={event.nameLang}>{event.name}</span>{after}</span></a>
+                  ) : (
+                    <a href={`#${slug}`} aria-label={`${before}${event.name}${after}`} {...state}>{Number(day.slice(8))}</a>
+                  )
+                ) : (
+                  <span {...state}>{Number(day.slice(8))}</span>
+                )}
+              </td>
+            )
+          })}
+        </tr>
+      ))
+    }
+  </tbody>
+</table>

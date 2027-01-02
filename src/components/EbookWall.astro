@@ -1,0 +1,42 @@
+---
+// Real pages of the ebook, tilted, running off the edges of a card. Always decorative: the card's own
+// title says the same. The picture stays inside this box, so it can never sit under the text beside it.
+// scripts/generate-ebook-wall.mjs makes the three cuts.
+import { Picture } from 'astro:assets'
+import left from '../images/ebook-wall-left.webp'
+import right from '../images/ebook-wall-right.webp'
+import top from '../images/ebook-wall-top.webp'
+
+// Named after the edge the pages run off.
+const cuts = {
+  right: { src: right, widths: [220, 290, 360, 440, 660] },
+  top: { src: top, widths: [268, 400, 620] },
+  left: { src: left, widths: [270, 460] }
+}
+
+type Props = {
+  cut: keyof typeof cuts
+  sizes: string
+  /** The box: its size and place in the card. */
+  class?: string
+  /** How the picture fills the box. */
+  imageClass?: string
+}
+
+const { cut, sizes, class: className, imageClass = 'h-full w-full object-cover' } = Astro.props
+const { src, widths } = cuts[cut]
+---
+
+<div class:list={['pointer-events-none relative', className]}>
+  <Picture
+    src={src}
+    alt=""
+    formats={['avif']}
+    fallbackFormat="webp"
+    widths={widths}
+    sizes={sizes}
+    quality={55}
+    class:list={['absolute max-w-none', imageClass]}
+  />
+  <slot />
+</div>

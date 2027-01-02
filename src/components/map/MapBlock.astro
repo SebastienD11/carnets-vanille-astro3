@@ -1,0 +1,73 @@
+---
+// The small map in an article: a picture, with the numbers on it as links. No script, and nothing that an article
+// without a map would load: its styles are written here, in the page itself.
+import { langOfSource, sayIn, SOURCE } from '../../i18n/say'
+import { anchorOf, titleOf } from '../../lib/map/article'
+import { frameFor, FRAMES, type FrameName, type Name } from '../../lib/map/frame'
+import type { ArticleMap } from '../../lib/map/inArticle'
+import { MAP_PATHS } from '../../lib/map/path'
+import Icon from '../Icon.astro'
+import styles from './mapBlock.css?raw'
+import nameStyles from './mapNames.css?raw'
+
+type Props = { map: ArticleMap; class?: string }
+
+const { map, class: className } = Astro.props
+const { slug, picture, places, inHeadings } = map
+const lang = Astro.currentLocale as string
+const say = sayIn(lang)
+const title = say('map.block', { title: titleOf(places, say) })
+const names = Object.keys(FRAMES) as FrameName[]
+const frames = { wide: frameFor(places, 'wide'), narrow: frameFor(places, 'narrow') }
+const round = (value: number) => Math.round(value * 100) / 100
+const namesOf = (index: number): [string, Name | null][] => {
+  const [wide, narrow] = [frames.wide.pins[index], frames.narrow.pins[index]]
+  return [['xs', narrow.name], ['sm', narrow.roomyName], ['md', wide.name], ['lg', wide.roomyName]]
+}
+const styleOf = (index: number) =>
+  names
+    .flatMap((name) => {
+      const { left, top, dx, dy, away } = frames[name].pins[index]
+      const key = name[0]
+      return [`--${key}x:calc(${round(left)}% + ${dx}px)`, `--${key}y:calc(${round(top)}% + ${dy}px)`, away !== null && `--${key}a:${away}deg`]
+    })
+    .concat(namesOf(index).map(([key, name]) => !!name?.breakAt && `--${key}:${name.breakAt}px`))
+    .filter(Boolean)
+    .join(';')
+// Where the names go changes with the room the page has, in four steps.
+const STEPS = { xs: [0, FRAMES.narrow.roomy], sm: [FRAMES.narrow.roomy, FRAMES.wide.least], md: [FRAMES.wide.least, FRAMES.wide.roomy], lg: [FRAMES.wide.roomy, 9999] }
+const nameRules = Object.entries(STEPS).map(([key, [from, to]]) => `@container (min-width:${from}px) and (max-width:${to - 0.1}px){${nameStyles.replaceAll('data-at', `data-${key}`).replaceAll('--at', `--${key}`)}}`)
+const sidesOf = (index: number) => Object.fromEntries(namesOf(index).map(([key, name]) => [`data-${key}`, name ? `${name.side}${name.breakAt ? ' two' : ''}` : 'none']))
+---
+
+<figure class:list={['cv-embed cv-map', className]} aria-label={say('map.block.label', { title: title[0].toLowerCase() + title.slice(1) })}>
+  <style is:inline set:html={`${styles}${nameRules.join('')}`}></style>
+  <div class="cv-map-picture">
+    {
+      names.map((name) => (
+        <img src={`${MAP_PATHS[SOURCE]}articles/${picture}-${name}.webp`} alt="" width={FRAMES[name].width} height={FRAMES[name].height} loading="lazy" decoding="async" class={`cv-map-${name}`} />
+      ))
+    }
+    <ol>
+      {
+        places.map(({ id, name }, index) => (
+          <li
+            style={styleOf(index)}
+            {...sidesOf(index)}
+            data-wide-away={frames.wide.pins[index].away !== null}
+            data-narrow-away={frames.narrow.pins[index].away !== null}
+          >
+            <a href={inHeadings.has(id) ? `#${anchorOf(id)}` : `${MAP_PATHS[lang]}?lieu=${id}`} title={name}>
+              <b class="cv-number">{index + 1}</b><span lang={langOfSource(lang)}>{name}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+    <a class="cv-map-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
+  </div>
+  <figcaption>
+    <strong>{title}</strong>
+    <a href={`${MAP_PATHS[lang]}?article=${slug}`} class="cv-btn cv-btn-ink">{say('map.open')}<Icon name="arrow" size={18} /></a>
+  </figcaption>
+</figure>

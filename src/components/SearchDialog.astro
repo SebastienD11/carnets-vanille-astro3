@@ -1,0 +1,317 @@
+---
+// The search panel. Only its opening screen and this small script come with the page. The search itself
+// (lib/search/panel.ts), the drawings and the list of pages load when the panel opens, or is about to.
+import { useTranslations } from '../i18n/ui'
+import { featuredPhoto } from '../lib/content'
+import { getLinkedSite } from '../lib/linkedSite'
+import { topicOf } from '../lib/search/sources'
+import { getSnapshot } from '../lib/wordpress'
+import Icon from './Icon.astro'
+import Photo from './Photo.astro'
+import PlaceText from './PlaceText.astro'
+
+const lang = Astro.currentLocale as string
+const t = useTranslations(lang as 'fr')
+const { search } = await getLinkedSite(lang)
+const snapshot = await getSnapshot(lang)
+const guides = search.guides.map((guide) => ({
+  ...guide,
+  photo: guide.post && featuredPhoto(guide.post),
+  topic: guide.post && topicOf(guide.post, search.topics, snapshot)
+}))
+
+const chip = 'inline-flex min-h-11 items-center rounded-full bg-vanille px-4 py-2 text-[15px] leading-tight font-extrabold text-ink transition-colors hover:bg-vanille-deep'
+const row = 'group flex min-h-11 items-center gap-3.5 rounded-lg'
+const rowPhoto = 'aspect-[4/3] w-[92px] shrink-0 rounded-lg bg-vanille object-cover'
+const rowTitle = 'block font-display text-[17px] leading-tight font-extrabold tracking-tight text-balance group-hover:underline'
+const title = 'text-[30px] leading-[1.08]'
+---
+
+<dialog
+  id="cv-search"
+  class="cv-dialog cv-dialog-sheet scroll-pt-24"
+  aria-label={t('search.ariaLabel')}
+  data-lang={lang}
+  data-state="start"
+  data-count-one={t('search.count.one')}
+  data-count-many={t('search.count.many')}
+>
+  {/* As tall as the panel: a tap on the empty space under the content must not close it. */}
+  <div class="flex min-h-full flex-col px-4 pb-8">
+    <form role="search" class="sticky top-0 z-10 -mx-4 flex items-center gap-1 bg-surface py-4 pr-2 pl-4">
+      <label class="cv-search-field cv-field flex min-h-[51px] min-w-0 flex-1 items-center gap-2.5 pl-3.5">
+        <Icon name="search" size={20} class="shrink-0" />
+        <span class="sr-only">{t('search.ariaLabel')}</span>
+        <input
+          type="search"
+          name="s"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+          enterkeyhint="search"
+          maxlength="80"
+          placeholder={t('search.placeholder')}
+          class="h-12 w-full min-w-0 bg-transparent outline-none placeholder:text-subtle"
+        />
+        <button type="button" data-search-clear class="flex h-11 w-11 shrink-0 items-center justify-center" aria-label={t('search.clear')}>
+          <Icon name="close" size={18} />
+        </button>
+      </label>
+      <button type="button" data-dialog-close class="min-h-11 px-2 font-extrabold">{t('search.close')}</button>
+    </form>
+    <p data-search-status role="status" class="sr-only"></p>
+
+    <div data-search-screen="start" class="flex-col gap-7 pt-2">
+      <div class="flex flex-col gap-5">
+        <h2 class={title}>{t('search.start.title')}</h2>
+        <ul class="flex flex-wrap gap-2">
+          {search.ideas.map(({ label, query }) => <li><button type="button" data-search-item data-search-idea={query} class={chip}>{label}</button></li>)}
+        </ul>
+      </div>
+      <section>
+        <h3 class="mb-4 text-xl">{t('search.start.guides')}</h3>
+        <ul class="flex flex-col gap-4">
+          {
+            guides.map((guide) => (
+              <li>
+                <a href={guide.href} data-search-item class={row}>
+                  {guide.photo && <Photo photo={{ ...guide.photo, alt: '' }} budget="thumb" transition="card" class={rowPhoto} />}
+                  <span data-transition-text>
+                    <span class={rowTitle}><PlaceText text={guide.label} /></span>
+                    <span class="mt-1 block text-sm leading-snug text-muted">{guide.topic}</span>
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    </div>
+
+    <div data-search-screen="loading" class="flex-1 flex-col items-center justify-center gap-3 pb-16 text-center">
+      <div data-search-cone class="mb-3 h-64"></div>
+      <h2 class="text-[26px]">{t('search.loading.title')}</h2>
+      <p class="grid text-muted" aria-hidden="true">
+        <span data-search-line>{t('search.loading.line1')}</span>
+        <span data-search-line>{t('search.loading.line2')}</span>
+        <span data-search-line>{t('search.loading.line3')}</span>
+      </p>
+    </div>
+
+    <div data-search-screen="results" class="flex-col gap-4 pt-1">
+      <h2 data-search-count class="text-xl"></h2>
+      <ul data-search-results class="flex flex-col gap-4"></ul>
+    </div>
+
+    <div data-search-screen="empty" class="flex-col gap-4 pt-1">
+      <div data-search-gull class="flex h-64 justify-center rounded-lg bg-vanille py-4 text-ink"></div>
+      <h2 class={`${title} mt-1`}>{t('search.empty.title')}</h2>
+      <p data-search-empty data-text={t('search.empty.text')} class="[overflow-wrap:anywhere] text-muted"></p>
+      <ul class="flex flex-wrap gap-2">
+        {search.otherIdeas.map(({ label, query }) => <li><button type="button" data-search-item data-search-idea={query} class={chip}>{label}</button></li>)}
+      </ul>
+    </div>
+
+    <div data-search-screen="error" class="flex-1 flex-col items-center justify-center gap-3 pb-16 text-center">
+      <div data-search-cone class="mb-3 h-64 empty:hidden"></div>
+      <h2 class="text-[26px]">{t('search.error.title')}</h2>
+      <p class="max-w-80 text-muted">{t('search.error.text')}</p>
+      <button type="button" data-search-item data-search-retry class="cv-btn cv-btn-primary mt-2">{t('search.error.retry')}</button>
+    </div>
+  </div>
+
+  <template data-search-best>
+    <li>
+      <a data-search-item class="cv-photo-card group block">
+        <img alt="" decoding="async" data-transition-card class="aspect-[2/1] min-h-44 w-full object-cover" />
+        {/* The label is part of the shade, so both leave together when the photo grows into the article. */}
+        <span data-transition-shade class="absolute inset-0 bg-linear-to-t from-black/80 to-transparent to-70%">
+          <span class="absolute top-3 left-3 rounded-full bg-vanille px-3 py-1 text-sm font-extrabold text-ink">{t('search.best')}</span>
+        </span>
+        <span
+          data-transition-label
+          data-search-title
+          class="absolute inset-x-4 bottom-3.5 font-display text-[22px] leading-[1.12] font-extrabold tracking-tight text-balance text-white"></span>
+      </a>
+    </li>
+  </template>
+  <template data-search-row>
+    <li>
+      <a data-search-item class={row}>
+        <img alt="" loading="lazy" decoding="async" data-transition-card class={rowPhoto} />
+        <span data-transition-text>
+          <span data-search-title class={rowTitle}></span>
+          <span data-search-topic class="mt-1 block text-sm leading-snug text-muted"></span>
+        </span>
+      </a>
+    </li>
+  </template>
+</dialog>
+
+<style is:global>
+  #cv-search [data-search-screen] {
+    display: none;
+  }
+
+  #cv-search[data-state='start'] [data-search-screen='start'],
+  #cv-search[data-state='loading'] [data-search-screen='loading'],
+  #cv-search[data-state='results'] [data-search-screen='results'],
+  #cv-search[data-state='empty'] [data-search-screen='empty'],
+  #cv-search[data-state='error'] [data-search-screen='error'] {
+    display: flex;
+  }
+
+  .cv-search-field input::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  .cv-search-field input:placeholder-shown + [data-search-clear] {
+    visibility: hidden;
+  }
+
+  #cv-search svg {
+    display: block;
+  }
+
+  :is([data-search-cone], [data-search-gull]) > svg {
+    height: 100%;
+    width: auto;
+  }
+
+  [data-search-line] {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transition: opacity 300ms;
+  }
+
+  [data-search-line][data-shown] {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-state='loading'] .cv-cone-body {
+      transform-box: fill-box;
+      transform-origin: 30% 100%;
+      animation: cv-cone-sway 2.6s ease-in-out infinite alternate;
+    }
+
+    [data-state='loading'] .cv-cone-drop {
+      animation: cv-cone-drip 1.9s ease-in infinite;
+    }
+
+    [data-state='loading'] .cv-cone-drop-2 {
+      animation-delay: 0.8s;
+    }
+  }
+
+  @keyframes cv-cone-sway {
+    from {
+      transform: rotate(-1.6deg);
+    }
+
+    to {
+      transform: rotate(1.6deg);
+    }
+  }
+
+  @keyframes cv-cone-drip {
+    0% {
+      opacity: 0;
+      transform: translateY(-30px);
+    }
+
+    25% {
+      opacity: 1;
+      transform: none;
+    }
+
+    75% {
+      opacity: 1;
+    }
+
+    100% {
+      opacity: 0;
+      transform: translateY(260px);
+    }
+  }
+</style>
+
+<script>
+  import type { SearchFile } from '../lib/search/engine'
+
+  const dialog = document.querySelector<HTMLDialogElement>('#cv-search')
+  if (dialog) {
+    const input = dialog.querySelector('input')!
+    const openers = '[data-dialog-open="cv-search"]'
+    let opener: HTMLElement | null = null
+
+    const getList = async (): Promise<SearchFile> => {
+      const response = await fetch(`/search/${dialog.dataset.lang}.json`)
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
+      return response.json()
+    }
+
+    let ready: Promise<void> | undefined
+    const prepare = () => {
+      ready ??= (async () => {
+        const list = getList()
+        // The panel deals with a list that did not arrive.
+        list.catch(() => {})
+        const { startPanel } = await import('../lib/search/panel')
+        startPanel(dialog, input, list, getList)
+      })().catch(() => {
+        ready = undefined
+        dialog.dataset.state = input.value ? 'error' : 'start'
+      })
+    }
+
+    const searchFor = (words: string) => {
+      input.value = words
+      input.dispatchEvent(new Event('input'))
+    }
+
+    // About to open: a finger or a mouse button goes down, or the mouse rests on the button.
+    let resting: ReturnType<typeof setTimeout> | undefined
+    document.querySelectorAll<HTMLElement>(openers).forEach((button) => {
+      button.addEventListener('pointerdown', prepare)
+      button.addEventListener('pointerenter', () => (resting = setTimeout(prepare, 100)))
+      button.addEventListener('pointerleave', () => clearTimeout(resting))
+      button.addEventListener('click', () => (opener = button))
+    })
+    dialog.addEventListener('cv:open', () => {
+      input.focus()
+      input.select()
+      prepare()
+    })
+    dialog.addEventListener('close', () => {
+      // The browser gives the focus back, except in Safari, where a clicked button never had it.
+      const focused = document.activeElement
+      if ((focused === document.body || dialog.contains(focused)) && opener?.checkVisibility()) opener.focus()
+    })
+
+    input.addEventListener('input', prepare)
+    dialog.addEventListener('click', (event) => {
+      const button = (event.target as Element).closest<HTMLElement>('button')
+      if (!button) return
+      if (button.dataset.searchIdea) {
+        searchFor(button.dataset.searchIdea)
+        // The button is gone. On a phone, the field would bring up the keyboard over the results.
+        if (event.detail === 0 || matchMedia('(pointer: fine)').matches) input.focus()
+      }
+      if (button.matches('[data-search-retry]')) prepare()
+      if (button.matches('[data-search-clear]')) {
+        searchFor('')
+        input.focus()
+      }
+    })
+    dialog.querySelector('form')!.addEventListener('submit', (event) => event.preventDefault())
+
+    // The address Yoast gives search engines for a search on this site.
+    const asked = new URLSearchParams(location.search).get('s')?.trim()
+    if (asked) {
+      input.value = asked.slice(0, 80)
+      dialog.showModal()
+      dialog.dispatchEvent(new Event('cv:open'))
+    }
+  }
+</script>

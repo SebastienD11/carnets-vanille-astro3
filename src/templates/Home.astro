@@ -1,0 +1,308 @@
+---
+// A short vanilla intro, then the guide itself as a grid of real photos.
+import { Image } from 'astro:assets'
+import { decode } from 'html-entities'
+import EbookWall from '../components/EbookWall.astro'
+import Icon from '../components/Icon.astro'
+import Pagination from '../components/Pagination.astro'
+import PhotoTile from '../components/PhotoTile.astro'
+import SocialLink from '../components/SocialLink.astro'
+import PostGrid from '../components/PostGrid.astro'
+import { useTranslations } from '../i18n/ui'
+import Gull from '../icons/mascot/gull-watching.svg'
+import portrait from '../images/sarah.webp'
+import { featuredPhoto } from '../lib/content'
+import { AUTHOR_PHOTO_ALT, homeSocials, type Place } from '../lib/site'
+import { getLinkedSite } from '../lib/linkedSite'
+import { getEbookPrice, type PostList } from '../lib/wordpress'
+
+type Props = { list: PostList }
+
+const { list } = Astro.props
+const lang = Astro.currentLocale as string
+const t = useTranslations(lang as 'fr')
+const site = await getLinkedSite(lang)
+const withPhotos = <T extends Place>(places: T[]) =>
+  places.map((place) => ({ ...place, photo: place.post && featuredPhoto(place.post) }))
+// A photo from a French article has French words: in another language, the tile's name is enough.
+const tiles = withPhotos(site.tiles).map((tile) => ({ ...tile, photo: tile.photo && tile.inSource ? { ...tile.photo, alt: '' } : tile.photo }))
+const coastPost = site.coast.post
+const coastPlaces = withPhotos(site.coast.places)
+const nearby = withPhotos(site.nearby)
+// The coast grid, all in one: the big photo, the coast places, then a last row with the nearby ones.
+const nearbyPair = nearby.length <= 2
+// At 15px, "Mont-Saint-Michel" fits in its card.
+const bandCard = 'max-md:aspect-[4/5] max-md:w-[150px] max-md:shrink-0 max-md:snap-start max-md:text-[15px]'
+// Beside the big photo on desktop: the last two places share the bottom row, the others the top one.
+// On phones, all the places are in one sideways band under the big photo.
+const coastSpanOf = (index: number) => {
+  const desktop = index >= coastPlaces.length - 2 ? 'lg:col-span-3' : coastPlaces.length === 5 ? 'lg:col-span-2' : 'lg:col-span-6'
+  return ['md:col-span-2 md:max-lg:aspect-[4/3]', desktop]
+}
+const price = site.ebook ? await getEbookPrice() : null
+// The first tile fills the left block. The bottom row is for two: the last tile and the ebook, or the last two
+// tiles in English, which has no ebook.
+const wide = tiles.length - (site.ebook ? 1 : 2)
+const spanOf = (index: number) => {
+  if (index === 0) return 'col-span-2 row-span-2 aspect-[16/11] lg:aspect-auto'
+  return index < wide ? 'aspect-square lg:aspect-auto' : 'col-span-2 aspect-[16/9] lg:aspect-auto'
+}
+// "Saint-Malo" never breaks at its hyphen.
+const heroTitle = site.hero.title.replace(/\S+-\S+/g, '<span class="whitespace-nowrap">$&</span>')
+---
+
+{/* Positioned for the gull's feather. */}
+<main class="relative">
+  <section class="bg-vanille text-ink">
+    <div class="cv-hero cv-container pt-[84px] pb-28 lg:flex lg:items-end lg:justify-between lg:gap-14 lg:pt-[148px] lg:pb-40">
+      <h1 class="cv-hero-title cv-h1" set:html={heroTitle} />
+      <div class="contents lg:flex lg:max-w-[540px] lg:shrink-0 lg:items-center lg:gap-6 lg:pb-1">
+        <div class="cv-perch flex shrink-0 items-center self-stretch">
+          <div class="relative rotate-3 lg:-rotate-3">
+            <Image
+              src={portrait}
+              alt={AUTHOR_PHOTO_ALT}
+              width={132}
+              height={132}
+              densities={[1, 2]}
+              loading="eager"
+              class="size-(--photo) rounded-lg border-4 border-white object-cover shadow-[0_8px_24px_rgb(28_25_23/0.18)]"
+            />
+            {/* A surprise for the eye, not a control: nothing to announce, and no stop for the keyboard. */}
+            <Gull aria-hidden="true" class="cv-perch-gull" />
+          </div>
+        </div>
+        <div class="cv-hero-text flex flex-col items-start gap-2">
+          <p class="font-voice text-[19px] leading-[1.3] italic md:text-2xl">{site.hero.bio}</p>
+          <p class="text-sm leading-relaxed font-extrabold">
+            {t('home.follow')}{' '}
+            {
+              homeSocials.map((social, index) => (
+                <>{index > 0 && (index === homeSocials.length - 1 ? ` ${t('home.followAnd')} ` : ', ')}<SocialLink social={social} nameClass="cv-text-link-dark" /></>
+              ))
+            }
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="cv-container -mt-20 lg:-mt-28">
+    <section>
+      <h2 class="sr-only">{t('home.prepare')}</h2>
+      <ul class="grid grid-cols-2 gap-2 lg:grid-cols-4 lg:grid-rows-[230px_230px_200px] lg:gap-3">
+        {
+          tiles.map((tile, index) => (
+            <li class:list={[spanOf(index)]}>
+              <PhotoTile
+                href={tile.href}
+                label={tile.label}
+                photo={tile.photo}
+                icon={tile.icon}
+                crop={tile.crop}
+                plain={Boolean(tile.opens)}
+                large={index === 0}
+                priority={index === 0}
+                class="h-full"
+              />
+            </li>
+          ))
+        }
+        {
+          site.ebook && (
+            <li class="col-span-2">
+              <a href={site.ebook.href} class="group flex h-full min-h-[140px] overflow-hidden rounded-lg bg-ink text-white dark:bg-surface">
+                <span class="flex min-w-0 flex-1 flex-col justify-center gap-2 py-4 pl-4 lg:gap-3 lg:py-5 lg:pl-5">
+                  <span class="font-display text-xl leading-tight font-extrabold tracking-tight lg:text-2xl">{site.ebook.title}</span>
+                  <span class="cv-btn cv-btn-primary cv-btn-pill self-start max-sm:px-3">{price ? `${site.ebook.cta} · ${price}` : site.ebook.cta}</span>
+                </span>
+                <EbookWall
+                  cut="right"
+                  sizes="(min-width: 640px) and (min-resolution: 1.5dppx) 220px, (min-width: 640px) 290px, 146px"
+                  class="w-[33%] shrink-0 sm:w-[44%]"
+                  imageClass="top-1/2 left-0 h-auto min-h-full w-[130%] origin-right -translate-y-1/2 object-cover object-left sm:min-h-[152%] sm:w-full sm:-translate-y-[33%] lg:min-h-[120%] lg:w-[130%] lg:-translate-y-[42%] motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105"
+                />
+              </a>
+            </li>
+          )
+        }
+        {
+          site.map && (
+            <li class="col-span-full">
+              <a href={site.map.href} class="flex items-center gap-3 rounded-lg bg-tint px-4 py-3.5 font-bold leading-snug text-tint-ink transition-colors hover:bg-vanille hover:text-ink">
+                <Icon name="pin" size={20} class="shrink-0" />
+                {site.map.label}
+                <Icon name="arrow" size={20} class="ml-auto shrink-0" />
+              </a>
+            </li>
+          )
+        }
+      </ul>
+    </section>
+  </div>
+
+  <div class="cv-container flex flex-col gap-12 py-10 lg:gap-20 lg:py-20">
+    <section class="flex flex-col gap-4 lg:gap-5">
+      <div class="flex flex-col gap-1.5">
+        <h2 class="cv-h2">{site.coast.title}</h2>
+        <p class="text-[17px] leading-normal lg:text-lg">{site.coast.intro}</p>
+      </div>
+      <div class="grid grid-cols-1 gap-2 md:grid-cols-6 lg:auto-rows-[230px] lg:grid-cols-12 lg:gap-3">
+        {
+          coastPost && (
+            <PhotoTile
+              href={site.coast.href}
+              label={decode(coastPost.title.rendered)}
+              photo={featuredPhoto(coastPost)}
+              icon="pin"
+              large
+              class="col-span-full aspect-[16/11] sm:aspect-[16/9] lg:col-span-6 lg:row-span-2 lg:aspect-auto"
+            />
+          )
+        }
+        {/* From tablets up, the cards join the grid itself. The role keeps it a list in Safari. */}
+        <ul role="list" class="-mx-4 flex snap-x scroll-pl-4 gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:contents">
+          {
+            coastPlaces.map((place, index) => (
+              <li class:list={[bandCard, coastSpanOf(index)]}>
+                <PhotoTile href={place.href} label={place.label} photo={place.photo} crop={place.crop} class="h-full" />
+              </li>
+            ))
+          }
+          {
+            nearby.map((place) => (
+              <li class:list={[bandCard, nearbyPair ? 'md:col-span-3 md:max-lg:aspect-[2/1] lg:col-span-6' : 'md:col-span-2 md:max-lg:aspect-[4/3] lg:col-span-3']}>
+                <PhotoTile href={place.href} label={place.label} photo={place.photo} crop={place.crop} budget={nearbyPair ? 'feature' : undefined} class="h-full" />
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <ul class="-mt-6 grid gap-2 sm:auto-cols-fr sm:grid-flow-col lg:-mt-12 lg:gap-3">
+      {
+        site.more.map((link) => (
+          <li>
+            <a href={link.href} class="flex h-full items-center justify-between gap-3 rounded-lg bg-tint px-4 py-3.5 font-bold leading-snug text-tint-ink transition-colors hover:bg-vanille hover:text-ink">
+              {link.label}
+              <Icon name="arrow" size={20} class="shrink-0" />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <section class="flex flex-col gap-6">
+      <h2 class="cv-h2">{t('index.posts.title')}</h2>
+      <PostGrid posts={list.posts} />
+      <Pagination total={list.total} perPage={list.perPage} currentPage={1} baseUrl="" />
+    </section>
+  </div>
+</main>
+
+<script>
+  import '../lib/gull/alive'
+</script>
+
+<style>
+  .cv-hero {
+    --photo: 132px;
+    --gull: 82px;
+  }
+  .cv-hero-title {
+    /* Full lines, not balanced ones: "De retour à / Saint-Malo". */
+    text-wrap: wrap;
+  }
+  /* Beside Sarah's words: 88px, and smaller on a narrow window, so that the title stays on two lines. */
+  @media (width >= 64rem) {
+    .cv-hero-title {
+      font-size: clamp(4rem, (100vw - 680px) / 5.1, 5.5rem);
+    }
+  }
+  /* Up to the desktop layout: title and text on the left, the photo and its gull beside both. */
+  @media (width < 64rem) {
+    .cv-hero {
+      --photo: 112px;
+      --gull: 70px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) var(--photo);
+      gap: 14px 18px;
+    }
+    .cv-hero-title {
+      align-self: end;
+    }
+    .cv-perch {
+      grid-area: 1 / 2 / span 2;
+      /* The gull above makes the pair look high. */
+      translate: 0 12px;
+    }
+    .cv-hero-text {
+      grid-area: 2 / 1;
+    }
+  }
+  @media (width <= 360px) {
+    .cv-hero {
+      --photo: 88px;
+      --gull: 56px;
+      column-gap: 12px;
+    }
+  }
+  /* The text gets shorter than the photo and the gull: they make their own room. */
+  @media (480px <= width < 64rem) {
+    .cv-hero {
+      --photo: 132px;
+      --gull: 82px;
+      column-gap: 32px;
+    }
+    .cv-perch {
+      padding-top: var(--gull);
+      translate: none;
+    }
+  }
+  .cv-perch-gull {
+    position: absolute;
+    bottom: calc(100% - 3px);
+    left: 14%;
+    width: auto;
+    height: var(--gull);
+    overflow: visible;
+    transform-origin: 62% 100%;
+    pointer-events: none;
+  }
+  /* The script is there: the bird itself takes clicks, not the empty corners around it. */
+  .cv-perch-gull[data-awake] > :global(*) {
+    cursor: pointer;
+    pointer-events: visiblePainted;
+  }
+  /* A finger gets the corners too. */
+  @media (pointer: coarse) {
+    .cv-perch-gull[data-awake] {
+      pointer-events: auto;
+      -webkit-tap-highlight-color: transparent;
+    }
+  }
+  /* One pose at a time: moods.ts adds the others. */
+  .cv-perch-gull[data-pose] > :global(:not([data-mood])) {
+    display: none;
+  }
+  :global(.cv-feather) {
+    position: absolute;
+    right: 0;
+    left: 0;
+    z-index: 1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  :global(.cv-feather img) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    max-width: none;
+  }
+  @media (width >= 64rem) {
+    .cv-perch-gull {
+      bottom: calc(100% - 4px);
+    }
+  }
+</style>
