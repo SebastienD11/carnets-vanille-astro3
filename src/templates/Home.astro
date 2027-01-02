@@ -24,7 +24,8 @@ const t = useTranslations(lang as 'fr')
 const site = await getLinkedSite(lang)
 const withPhotos = <T extends Place>(places: T[]) =>
   places.map((place) => ({ ...place, photo: place.post && featuredPhoto(place.post) }))
-const tiles = withPhotos(site.tiles)
+// A photo from a French article has French words: in another language, the tile's name is enough.
+const tiles = withPhotos(site.tiles).map((tile) => ({ ...tile, photo: tile.photo && tile.inSource ? { ...tile.photo, alt: '' } : tile.photo }))
 const coastPost = site.coast.post
 const coastPlaces = withPhotos(site.coast.places)
 const nearby = withPhotos(site.nearby)
@@ -39,16 +40,15 @@ const coastSpanOf = (index: number) => {
   return ['md:col-span-2 md:max-lg:aspect-[4/3]', desktop]
 }
 const price = site.ebook ? await getEbookPrice() : null
-// The first tile fills the left block. The last one shares the bottom row with the ebook,
-// and takes the whole row in English, which has no ebook.
+// The first tile fills the left block. The bottom row is for two: the last tile and the ebook, or the last two
+// tiles in English, which has no ebook.
+const wide = tiles.length - (site.ebook ? 1 : 2)
 const spanOf = (index: number) => {
   if (index === 0) return 'col-span-2 row-span-2 aspect-[16/11] lg:aspect-auto'
-  if (index < tiles.length - 1) return 'aspect-square lg:aspect-auto'
-  return ['col-span-2 aspect-[16/9] lg:aspect-auto', !site.ebook && 'lg:col-span-4']
+  return index < wide ? 'aspect-square lg:aspect-auto' : 'col-span-2 aspect-[16/9] lg:aspect-auto'
 }
 // Beside the photo, "Saint-Malo" never breaks at its hyphen.
 const heroTitle = site.hero.title.replace(/\S+-\S+/g, '<span class="max-lg:whitespace-nowrap">$&</span>')
-const fullRow = (index: number) => !site.ebook && index === tiles.length - 1
 ---
 
 {/* Positioned for the gull's feather. */}
@@ -103,7 +103,6 @@ const fullRow = (index: number) => !site.ebook && index === tiles.length - 1
                 plain={Boolean(tile.opens)}
                 large={index === 0}
                 priority={index === 0}
-                budget={fullRow(index) ? 'hero' : undefined}
                 class="h-full"
               />
             </li>

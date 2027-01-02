@@ -84,3 +84,14 @@ test('an English article has the small map of its French version', async ({ page
   const french = await page.locator('header a[hreflang="fr"]').getAttribute('href')
   expect(await names(french!)).toEqual(english)
 })
+
+test('the Events tile of the English Home opens the calendar, beside Mont-Saint-Michel', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/en/')
+  const tile = page.locator('main').getByRole('link', { name: 'Events', exact: true })
+  const [events, mount] = [await tile.boundingBox(), await page.locator('main a[href*="mont-saint-michel"]').first().boundingBox()]
+  expect(Math.abs(events!.y - mount!.y)).toBeLessThan(1)
+  expect(Math.abs(events!.width - mount!.width)).toBeLessThan(2)
+  await tile.click()
+  await expect(page).toHaveURL(/\/en\/events\/$/)
+})

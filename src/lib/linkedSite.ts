@@ -1,4 +1,5 @@
 // The site's data with its links ready to use. Use getSite() instead when no link is needed.
+import { SOURCE } from '../i18n/say'
 import { useTranslations } from '../i18n/ui'
 import { linkSite } from './links'
 import { MAP_PATHS } from './map/path'
@@ -28,10 +29,11 @@ function withMapLinks(site: LinkedSite, lang: string): LinkedSite {
 export async function getLinkedSite(lang: string): Promise<LinkedSite> {
   const data = getSite(lang)
   const library = await getSnapshot(lang)
-  const { site, problems } = linkSite(data, library)
+  const source = await getSnapshot(SOURCE)
+  const { site, problems } = linkSite(data, library, undefined, source)
   if (problems.length === 0) return (await hasMap()) ? withMapLinks(site, lang) : site
 
   const other = await getSnapshot(lang === 'en' ? 'fr' : 'en')
-  const details = linkSite(data, library, other).problems
+  const details = linkSite(data, library, other, source).problems
   throw new Error(`Broken links in src/lib/site.ts (${lang}):\n${details.map((line) => `- ${line}`).join('\n')}`)
 }

@@ -40,9 +40,10 @@ function problemWith(ref: WpRef, library: Library, other?: Library): string | nu
 
 /**
  * Turns every WordPress id in a site's data into its current link. `problems` names each card that
- * points to nothing. `other` is the other language, only used to explain a problem.
+ * points to nothing. `other` is the other language, only used to explain a problem. `source` is French, for the
+ * tiles that take their photo there.
  */
-export function linkSite(site: Site, library: Library, other?: Library): { site: LinkedSite; problems: string[] } {
+export function linkSite(site: Site, library: Library, other?: Library, source = library): { site: LinkedSite; problems: string[] } {
   const problems: string[] = []
   const prefix = library.lang === 'en' ? '/en' : ''
 
@@ -63,7 +64,16 @@ export function linkSite(site: Site, library: Library, other?: Library): { site:
   const linked: LinkedSite = {
     ...site,
     nav: links('Navigation', site.nav),
-    tiles: places('Home tile', site.tiles).map((tile) => ({ ...tile, href: tile.opens ?? tile.href })),
+    tiles: site.tiles.map((tile) => {
+      const card = `Home tile "${tile.label}"`
+      if (!tile.inSource) {
+        const href = hrefOf(card, tile.to)
+        return { ...tile, href: tile.opens ?? href, post: postOf(tile.to) }
+      }
+      const problem = problemWith(tile.to, source)
+      if (problem) problems.push(`${card}: WordPress ${tile.to.type} ${tile.to.id} ${problem}`)
+      return { ...tile, href: tile.opens, post: source.postsById.get(tile.to.id) ?? null }
+    }),
     coast: {
       ...site.coast,
       href: hrefOf(`Home block "${site.coast.title}"`, site.coast.to),

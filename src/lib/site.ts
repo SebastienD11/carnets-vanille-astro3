@@ -40,8 +40,9 @@ export type Site = {
   /** Main navigation, in the desktop header. */
   nav: NavLink[]
   /** Photo tiles at the top of the home page. Each photo comes from the post it links to. `opens` is another page
-   *  of this site to open instead: the photo stays the post's. */
-  tiles: (PlaceLink & { icon: TileIcon; opens?: string })[]
+   *  of this site to open instead: the photo stays the post's. `inSource`: the post is a French one, with no version
+   *  in this language, so its tile needs `opens`. */
+  tiles: (PlaceLink & { icon: TileIcon } & ({ opens?: string; inSource?: false } | { opens: string; inSource: true }))[]
   /** Côte d'Émeraude block on the home page: the article on the whole coast, then 3 or 5 places. */
   coast: { title: string; intro: string; to: WpRef; places: PlaceLink[] }
   /** Last row of the Côte d'Émeraude block: 2 or 4 places, without those already in `coast` or `tiles`. */
@@ -87,7 +88,7 @@ export type LinkedSite = Omit<Site, 'nav' | 'tiles' | 'coast' | 'nearby' | 'menu
   nav: Link[]
   /** On the Home, under the tiles. Only there when the map has a page. */
   map?: Link
-  tiles: (Place & { icon: TileIcon; opens?: string })[]
+  tiles: (Place & { icon: TileIcon; opens?: string; inSource?: boolean })[]
   coast: Omit<Site['coast'], 'places'> & { href: string; post: Post | null; places: Place[] }
   nearby: Place[]
   menu: {
@@ -348,7 +349,8 @@ const en: Site = {
     { label: 'Parking', to: EN.parking, icon: 'parking' },
     { label: 'Tides', to: EN.tides, icon: 'waves' },
     { label: 'The forts', to: EN.forts, icon: 'castle' },
-    { label: 'Mont-Saint-Michel', to: EN.montSaintMichel, icon: 'pin', crop: 'lg:object-[50%_38%]' }
+    { label: 'Mont-Saint-Michel', to: EN.montSaintMichel, icon: 'pin' },
+    { label: 'Events', to: FR.evenements, inSource: true, opens: AGENDA_PATHS.en, icon: 'calendar' }
   ],
   coast: {
     title: 'The Emerald Coast',

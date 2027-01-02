@@ -67,9 +67,16 @@ test('a post and a category can share an id', () => {
   assert.equal(linkSite(fr, library).site.coast.places[0].href, `/post-${cancale.id}/`)
 })
 
-test('the events tile opens the calendar in French only, and keeps the photo of its article', () => {
+test('the events tile opens the calendar in each language, with the photo of the French article', () => {
   const french = linkSite(fr, libraryFor(fr, 'fr')).site.tiles.find((tile) => tile.label === 'Les événements')!
   assert.equal(french.href, '/agenda/')
   assert.equal(french.post?.id, 10600)
-  assert.ok(linkSite(en, libraryFor(en, 'en')).site.tiles.every(({ href }) => href.startsWith('/en/')))
+  const { site, problems } = linkSite(en, libraryFor({ ...en, tiles: [] }, 'en'), undefined, libraryFor(fr, 'fr'))
+  assert.deepEqual(problems.filter((line) => line.includes('Events')), [])
+  const english = site.tiles.find((tile) => tile.label === 'Events')!
+  assert.equal(english.href, '/en/events/')
+  assert.equal(english.post?.id, 10600)
+  assert.ok(site.tiles.every(({ href }) => href.startsWith('/en/')))
+  // Without its article, the tile would have no photo.
+  assert.ok(linkSite(en, libraryFor(en, 'en'), undefined, libraryFor({ ...fr, tiles: [], more: [] }, 'fr')).problems.every((line) => line.includes('10600')))
 })
