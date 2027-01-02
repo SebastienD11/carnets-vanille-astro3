@@ -33,7 +33,7 @@
       if (day < today && element.tagName === 'A') {
         var plain = document.createElement('span')
         plain.dataset.day = day
-        plain.textContent = element.textContent
+        plain.textContent = Number(day.slice(8))
         element.replaceWith(plain)
         element = plain
       }

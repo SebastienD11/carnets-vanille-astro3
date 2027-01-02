@@ -1,6 +1,7 @@
 // The places Sarah keeps, as Edito gives them (https://edito.carnetsvanille.com/places.json), checked field by
 // field: a wrong place is left out, a wrong list is refused. What the map can do with them is here too.
 // No runtime imports besides relative .ts files, so Node can run the unit tests without a build.
+import type { Say } from '../../i18n/fill.ts'
 import { COVER } from './tile.ts'
 
 export const TYPES = ['manger', 'voir', 'plage', 'enfants', 'boutique', 'dormir', 'garer'] as const
@@ -22,7 +23,12 @@ export type Place = {
   /** Paths of her articles, the main one first. */
   articles: string[]
   photo: { url: string; alt: string } | null
+  /** Approved translations of the free texts, by language. Null when there are none. See translate.ts. */
+  i18n: Record<string, PlaceTexts> | null
 }
+
+/** Null for a text that has no translation. */
+export type PlaceTexts = { sub: string | null; words: string | null }
 
 export type PlaceList = { version: 1; updatedAt: string; places: Place[] }
 
@@ -55,6 +61,15 @@ function photo(value: unknown): Place['photo'] {
   return { url, alt: text(given.alt) ?? '' }
 }
 
+/** What Edito gives as `i18n`: the texts of each language, read with `of`. */
+export function translations<T>(value: unknown, of: (texts: Fields) => T): Record<string, T> | null {
+  const languages = Object.entries(record(value) ?? {}).flatMap(([lang, texts]) => {
+    const given = record(texts)
+    return /^[a-z]{2}$/.test(lang) && given ? [[lang, of(given)] as const] : []
+  })
+  return languages.length > 0 ? Object.fromEntries(languages) : null
+}
+
 function place(value: unknown): Place | null {
   const given = record(value)
   if (!given) return null
@@ -72,7 +87,8 @@ function place(value: unknown): Place | null {
     ...position,
     words: text(given.words),
     articles: Array.isArray(given.articles) ? [...new Set(given.articles.flatMap((item) => path(item) ?? []))] : [],
-    photo: photo(given.photo)
+    photo: photo(given.photo),
+    i18n: translations(given.i18n, ({ sub, words }) => ({ sub: text(sub), words: text(words) }))
   }
 }
 
@@ -124,9 +140,9 @@ export function distance(a: Position, b: Position) {
 }
 
 /** "4 min à pied", or "à 12 km" when nobody would walk. Streets make the way about a third longer. */
-export function wayTo(metres: number) {
+export function wayTo(metres: number, say: Say) {
   const minutes = Math.max(1, Math.round((metres * 1.3) / 80))
-  return minutes <= 45 ? `${minutes} min à pied` : `à ${Math.round((metres * 1.3) / 1000)} km`
+  return minutes <= 45 ? say('map.screen.walk', { minutes }) : say('map.screen.far', { km: Math.round((metres * 1.3) / 1000) })
 }
 
 /** "Crêperie · Saint-Malo" */

@@ -2,7 +2,7 @@
 // WordPress content is linked by id, never by address, so a new slug in WordPress needs no change
 // here. A card that points to nothing fails the build. To add one, put its id in FR or EN below:
 // WordPress shows it in the address of the edit screen (post=6723).
-import { AGENDA_PATH } from './agenda/path.ts'
+import { AGENDA_PATHS } from './agenda/path.ts'
 import { page, post, type WpRef } from './links.ts'
 import type { Post } from './wordpress/types.ts'
 
@@ -168,7 +168,7 @@ const fr: Site = {
     { label: 'Où dormir', to: FR.hebergements, icon: 'bed' },
     { label: 'Où se garer', to: FR.parking, icon: 'parking' },
     { label: 'Les marées', to: FR.marees, icon: 'waves' },
-    { label: 'Les événements', to: FR.evenements, opens: AGENDA_PATH, icon: 'calendar' }
+    { label: 'Les événements', to: FR.evenements, opens: AGENDA_PATHS.fr, icon: 'calendar' }
   ],
   coast: {
     title: "La Côte d'Émeraude",

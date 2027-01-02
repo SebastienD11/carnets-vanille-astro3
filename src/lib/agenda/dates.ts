@@ -55,28 +55,20 @@ const monthIndex = (day: string) => Number(day.slice(5, 7)) - 1
 
 export const capital = (text: string) => text[0].toUpperCase() + text.slice(1)
 /** 0 is Monday. */
-export const weekdayNameAt = (rank: number, lang = 'fr') => WORDS[lang].weekdays[rank]
-export const weekdayName = (day: string, lang = 'fr') => weekdayNameAt(weekdayOf(day), lang)
-export const shortWeekday = (day: string, lang = 'fr') => WORDS[lang].shortWeekday(weekdayName(day, lang))
-export const monthName = (month: string, lang = 'fr') => WORDS[lang].months[Number(month.slice(5, 7)) - 1]
+export const weekdayNameAt = (rank: number, lang: string) => WORDS[lang].weekdays[rank]
+export const weekdayName = (day: string, lang: string) => weekdayNameAt(weekdayOf(day), lang)
+export const shortWeekday = (day: string, lang: string) => WORDS[lang].shortWeekday(weekdayName(day, lang))
+export const monthName = (month: string, lang: string) => WORDS[lang].months[Number(month.slice(5, 7)) - 1]
 /** "9", and "1er" for the first. */
-export const dayNumber = (day: string, lang = 'fr') => (number(day) === 1 ? WORDS[lang].first : String(number(day)))
+export const dayNumber = (day: string, lang: string) => (number(day) === 1 ? WORDS[lang].first : String(number(day)))
 /** "9 janvier" */
-export const dayAndMonth = (day: string, lang = 'fr') => `${dayNumber(day, lang)} ${WORDS[lang].months[monthIndex(day)]}`
+export const dayAndMonth = (day: string, lang: string) => `${dayNumber(day, lang)} ${WORDS[lang].months[monthIndex(day)]}`
 /** "9 janv." */
-export const dayAndShortMonth = (day: string, lang = 'fr') => `${dayNumber(day, lang)} ${WORDS[lang].shortMonths[monthIndex(day)]}`
+export const dayAndShortMonth = (day: string, lang: string) => `${dayNumber(day, lang)} ${WORDS[lang].shortMonths[monthIndex(day)]}`
 /** "samedi 9 janvier" */
-export const fullDay = (day: string, lang = 'fr') => `${weekdayName(day, lang)} ${dayAndMonth(day, lang)}`
+export const fullDay = (day: string, lang: string) => `${weekdayName(day, lang)} ${dayAndMonth(day, lang)}`
 
 /** "14h", "10h30", "2pm", "10:30am" */
-export const hour = (time: string, lang = 'fr') => WORDS[lang].hour(time)
+export const hour = (time: string, lang: string) => WORDS[lang].hour(time)
 /** "14h", or "14h à 18h" */
-export const hours = (from: string, to: string | null, lang = 'fr') => (to ? `${hour(from, lang)} ${WORDS[lang].to} ${hour(to, lang)}` : hour(from, lang))
-
-/** "6 au 12 janvier", "28 janvier au 3 février" */
-export function range(start: string, end: string, weekdays = false) {
-  const from = weekdays ? `${weekdayName(start)} ` : ''
-  const to = weekdays ? `${weekdayName(end)} ` : ''
-  const first = monthOf(start) === monthOf(end) ? dayNumber(start) : dayAndMonth(start)
-  return `${from}${first} au ${to}${dayAndMonth(end)}`
-}
+export const hours = (from: string, to: string | null, lang: string) => (to ? `${hour(from, lang)} ${WORDS[lang].to} ${hour(to, lang)}` : hour(from, lang))

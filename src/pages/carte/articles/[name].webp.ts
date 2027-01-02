@@ -1,7 +1,8 @@
 // The pictures behind the numbers of the small maps, drawn from the map's own tiles. Two for each article that
-// has one: for phones and for wider columns.
+// has one: for phones and for wider columns. Its translations show the same ones.
 import type { APIRoute } from 'astro'
 import sharp from 'sharp'
+import { SOURCE } from '../../../i18n/say'
 import { processContent } from '../../../lib/content'
 import { frameFor, FRAMES, type FrameName } from '../../../lib/map/frame'
 import { withMap } from '../../../lib/map/inArticle'
@@ -13,12 +14,12 @@ import { getSnapshot } from '../../../lib/wordpress'
 
 export const getStaticPaths = async () => {
   if (!(await hasMap())) return []
-  const { posts } = await getSnapshot('fr')
+  const { posts } = await getSnapshot(SOURCE)
   const maps = await Promise.all(
-    posts.filter(({ id }) => id !== EVENTS_POST_ID).map(async (post) => (await withMap(post, processContent(post.content.rendered).segments)).map)
+    posts.filter(({ id }) => id !== EVENTS_POST_ID).map(async (post) => (await withMap(post, processContent(post.content.rendered).segments, SOURCE)).map)
   )
   return maps.flatMap((map) =>
-    map ? (Object.keys(FRAMES) as FrameName[]).map((name) => ({ params: { name: `${map.slug}-${name}` }, props: { places: map.places, name } })) : []
+    map ? (Object.keys(FRAMES) as FrameName[]).map((name) => ({ params: { name: `${map.picture}-${name}` }, props: { places: map.places, name } })) : []
   )
 }
 

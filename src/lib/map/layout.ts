@@ -1,6 +1,7 @@
 // What fits on the map: which places get their photo, which a small icon or a dot, and where the names go so
 // that nothing overlaps. Everything is in points on the screen.
 // No runtime imports besides relative .ts files, so Node can run the unit tests without a build.
+import type { Say } from '../../i18n/fill.ts'
 import { dayAndShortMonth, dayNumber, monthOf } from '../agenda/dates.ts'
 
 export type Box = { left: number; top: number; right: number; bottom: number }
@@ -91,24 +92,25 @@ export type EventMark = DatedEvent & { x: number; y: number; lat: number; lon: n
 export type EventLabel = { events: EventMark[]; text: string; x: number; y: number; dx: number; dy: number; width: number }
 
 /** "17 janv.", "Du 6 au 12 janv.", "9, 24 et 29 janv.", "5 dates dès le 9 janv." */
-export function datesOf(events: DatedEvent[], today: string): string {
+export function datesOf(events: DatedEvent[], today: string, lang: string, say: Say): string {
+  const short = (day: string) => dayAndShortMonth(day, lang)
   if (events.length === 1) {
     const [{ start, end }] = events
-    if (start === end) return dayAndShortMonth(start)
-    if (start < today) return `Jusqu’au ${dayAndShortMonth(end)}`
-    return monthOf(start) === monthOf(end) ? `Du ${dayNumber(start)} au ${dayAndShortMonth(end)}` : `Dès le ${dayAndShortMonth(start)}`
+    if (start === end) return short(start)
+    if (start < today) return say('map.screen.dates.until', { day: short(end) })
+    return monthOf(start) === monthOf(end) ? say('map.screen.dates.between', { from: dayNumber(start, lang), to: short(end) }) : say('map.screen.dates.from', { day: short(start) })
   }
   const days = [...new Set(events.map(({ start }) => (start < today ? today : start)))].sort()
   const last = days.at(-1)!
-  if (days.length === 1) return dayAndShortMonth(last)
-  if (days.length > 3 || monthOf(days[0]) !== monthOf(last)) return `${days.length} dates dès le ${dayAndShortMonth(days[0])}`
-  return `${days.slice(0, -1).map((day) => dayNumber(day)).join(', ')} et ${dayAndShortMonth(last)}`
+  if (days.length === 1) return short(last)
+  if (days.length > 3 || monthOf(days[0]) !== monthOf(last)) return say('map.screen.dates.many', { count: days.length, day: short(days[0]) })
+  return say('map.screen.dates.and', { days: days.slice(0, -1).map((day) => dayNumber(day, lang)).join(', '), last: short(last) })
 }
 
 const LABEL_HEIGHT = 34
 /** Each label stands on its place when it can, or beside it, also when the panel would cut it. Those that still
- *  touch share one label. */
-export function arrangeEvents(events: EventMark[], today: string, widthOf: (text: string) => number, covers: Box[] = []): EventLabel[] {
+ *  touch share one label. `textOf` writes the dates of one label. */
+export function arrangeEvents(events: EventMark[], textOf: (events: DatedEvent[]) => string, widthOf: (text: string) => number, covers: Box[] = []): EventLabel[] {
   const groups: EventMark[][] = []
   for (const event of [...events].sort((a, b) => a.start.localeCompare(b.start))) {
     const same = groups.find(([first]) => Math.hypot(first.x - event.x, first.y - event.y) < 4)
@@ -121,7 +123,7 @@ export function arrangeEvents(events: EventMark[], today: string, widthOf: (text
     let crowded: EventMark[] | null = null
     for (const group of groups) {
       const [{ x, y }] = group
-      const text = datesOf(group, today)
+      const text = textOf(group)
       const width = widthOf(text)
       const [side, up] = [width / 2 + 10, LABEL_HEIGHT / 2 + 10]
       const boxAt = ([dx, dy]: number[]) => ({ left: x + dx - width / 2, right: x + dx + width / 2, top: y + dy - LABEL_HEIGHT / 2, bottom: y + dy + LABEL_HEIGHT / 2 })

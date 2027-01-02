@@ -1,12 +1,13 @@
 // What the search list holds: every published post and page of one language. Runs at build time only.
 import { getImage } from 'astro:assets'
-import { AGENDA } from '../agenda/page'
-import { getAgenda } from '../agenda/source'
+import { sayIn } from '../../i18n/say'
+import { getCalendar } from '../agenda/calendar'
+import { AGENDA_PATHS } from '../agenda/path'
 import { decode } from 'html-entities'
-import { MAP } from '../map/page'
-import { getPlaces } from '../map/source'
+import { MAP_PATHS } from '../map/path'
+import { getPlacesIn } from '../map/source'
 import { featuredPhoto, type Photo } from '../content'
-import { EVENTS_POST_ID, getSite, type SearchTopic } from '../site'
+import { getSite, type SearchTopic } from '../site'
 import { getSnapshot, type Post } from '../wordpress'
 import type { Snapshot } from '../wordpress/snapshot'
 import type { SearchSource } from './build'
@@ -38,34 +39,36 @@ export function topicOf(post: Post, topics: SearchTopic[], snapshot: Snapshot): 
 }
 
 /** The calendar is not in WordPress. It is found by the names of its events, and by the words below. */
-async function calendar(snapshot: Snapshot): Promise<SearchSource> {
-  const { events } = await getAgenda()
-  const article = snapshot.postsById.get(EVENTS_POST_ID)
+async function calendar(lang: string): Promise<SearchSource> {
+  const { agenda, original } = await getCalendar(lang)
+  const { events } = agenda
+  const say = sayIn(lang)
   return {
-    title: AGENDA.name,
-    href: AGENDA.path,
-    topic: 'Les événements',
-    ...(await photoFiles(article ? featuredPhoto(article) : null)),
+    title: say('agenda.name'),
+    href: AGENDA_PATHS[lang],
+    topic: say('agenda.search.topic'),
+    ...(await photoFiles(original && featuredPhoto(original))),
     boost: 1.15,
     headings: events.map(({ name }) => name),
-    labels: ['Les événements', 'agenda, calendrier, sorties, ce week-end'],
+    labels: [say('agenda.search.topic'), say('agenda.search.words')],
     text: events.map(({ town, place, words }) => [town, place, words].filter(Boolean).join(' ')).join(' ')
   }
 }
 
 /** Nor is the map. Nothing when it has no page. */
-async function placesMap(): Promise<SearchSource[]> {
-  const places = await getPlaces()
+async function placesMap(lang: string): Promise<SearchSource[]> {
+  const { places } = await getPlacesIn(lang)
+  const say = sayIn(lang)
   if (places.length === 0) return []
   return [
     {
-      title: MAP.name,
-      href: MAP.path,
-      topic: 'Saint-Malo et autour',
+      title: say('map.name'),
+      href: MAP_PATHS[lang],
+      topic: say('map.search.topic'),
       ...(await photoFiles(places.find(({ photo }) => photo)?.photo ?? null)),
       boost: 1,
       headings: places.map(({ name }) => name),
-      labels: ['carte, plan, adresses'],
+      labels: [say('map.search.words')],
       text: places.map(({ sub, town, address }) => [sub, town, address].filter(Boolean).join(' ')).join(' ')
     }
   ]
@@ -113,5 +116,5 @@ export async function getSearchSources(lang: string): Promise<SearchSource[]> {
         text: decode(page.yoast_head_json?.description ?? '')
       })
     )
-  return [...(await Promise.all(posts)), ...pages, ...(lang === 'fr' ? [await calendar(snapshot), ...(await placesMap())] : [])]
+  return [...(await Promise.all(posts)), ...pages, await calendar(lang), ...(await placesMap(lang))]
 }

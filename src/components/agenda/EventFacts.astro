@@ -2,8 +2,8 @@
 // What is known of an opened event, one line for each thing. Nothing at all when nothing is known.
 import type { AgendaEvent } from '../../lib/agenda/data'
 import { ageOf, priceOf, settingOf, venueOf, whenOf } from '../../lib/agenda/facts'
-import { useTranslations } from '../../i18n/ui'
-import { MAP_PATH } from '../../lib/map/path'
+import { langOfSource, sayIn } from '../../i18n/say'
+import { MAP_PATHS } from '../../lib/map/path'
 import { hasMap } from '../../lib/map/source'
 import Icon from '../Icon.astro'
 import PlaceText from '../PlaceText.astro'
@@ -12,13 +12,12 @@ type Props = { event: AgendaEvent }
 
 const { event } = Astro.props
 const lang = Astro.currentLocale as string
-const t = useTranslations(lang as 'fr')
 const when = whenOf(event, lang)
 const venue = venueOf(event)
 const price = priceOf(event, lang)
 const age = ageOf(event, lang)
 const setting = settingOf(event, lang)
-const map = event.lat !== null && (await hasMap()) ? `${MAP_PATH}?sortie=${event.slug}` : null
+const map = event.lat !== null && (await hasMap()) ? `${MAP_PATHS[lang]}?sortie=${event.slug}` : null
 const hasWhere = !!venue || !!map
 const hasMore = !!price || !!age || !!setting
 // A table of hours is tall: the place then goes beside it.
@@ -50,9 +49,9 @@ const whereBeside = !!when && 'rows' in when
               <li>
                 <Icon name="pin" size={20} />
                 <div>
-                  {venue && <strong><PlaceText text={venue.name} /></strong>}
-                  {venue?.address && <p><PlaceText text={venue.address} /></p>}
-                  {map && <a href={map}><span class="cv-text-link">{t('event.map')}</span></a>}
+                  {venue && <strong lang={langOfSource(lang)}><PlaceText text={venue.name} /></strong>}
+                  {venue?.address && <p lang={langOfSource(lang)}><PlaceText text={venue.address} /></p>}
+                  {map && <a href={map}><span class="cv-text-link">{sayIn(lang)('event.map')}</span></a>}
                 </div>
               </li>
             )}

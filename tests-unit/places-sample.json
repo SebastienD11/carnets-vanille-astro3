@@ -30,7 +30,13 @@
    "articles": [
     "/boutiques-saint-malo/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "shop",
+     "words": null
+    }
+   }
   },
   {
    "id": "ma-kibell",
@@ -85,7 +91,13 @@
     "/pointe-du-grouin-cancale/",
     "/visiter-cancale/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "hotel",
+     "words": null
+    }
+   }
   },
   {
    "id": "camping-des-chevrets",
@@ -138,6 +150,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2022/05/hotel-des-abers-2016.jpg",
     "alt": "photo archive hotel des abers"
+   },
+   "i18n": {
+    "en": {
+     "sub": "hotel",
+     "words": "A charming little hotel in Saint-Malo that is very dear to me."
+    }
    }
   },
   {
@@ -156,6 +174,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2024/02/2017-hotel-nautilus-chambre-2-lits-jumeux90cm.jpg",
     "alt": "chambre de l'hôtel NAutilus a saint malo"
+   },
+   "i18n": {
+    "en": {
+     "sub": "hotel",
+     "words": null
+    }
    }
   },
   {
@@ -175,6 +199,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2024/02/maison-des-armeteurs.jpg",
     "alt": "chambre de la maison des armateurs à Saint-Malo"
+   },
+   "i18n": {
+    "en": {
+     "sub": "hotel",
+     "words": null
+    }
    }
   },
   {
@@ -190,7 +220,13 @@
    "articles": [
     "/hebergements-saint-malo/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "hotel",
+     "words": null
+    }
+   }
   },
   {
    "id": "le-nouveau-monde",
@@ -224,6 +260,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2024/02/hotel-charmette-saint-malo.jpg",
     "alt": "chambre à l'hotel des charmettes à Saint-Malo"
+   },
+   "i18n": {
+    "en": {
+     "sub": "hotel",
+     "words": null
+    }
    }
   },
   {
@@ -260,7 +302,13 @@
    "articles": [
     "/activites-interieures-enfants-saint-malo/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "swimming pool",
+     "words": null
+    }
+   }
   },
   {
    "id": "l-odyssee",
@@ -308,7 +356,13 @@
     "/activites-interieures-enfants-saint-malo/",
     "/saint-malo-quand-il-pleut/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "swimming pool",
+     "words": null
+    }
+   }
   },
   {
    "id": "grand-aquarium",
@@ -327,7 +381,13 @@
     "/activites-interieures-enfants-saint-malo/",
     "/saint-malo-quand-il-pleut/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "aquarium",
+     "words": "I have never been disappointed by a visit."
+    }
+   }
   },
   {
    "id": "la-grande-passerelle",
@@ -444,7 +504,13 @@
    "articles": [
     "/se-garer-saint-malo/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "car park",
+     "words": null
+    }
+   }
   },
   {
    "id": "p2-gare-maritime-1",
@@ -459,7 +525,13 @@
    "articles": [
     "/se-garer-saint-malo/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "car park",
+     "words": null
+    }
+   }
   },
   {
    "id": "p3-gare-maritime-2",
@@ -474,7 +546,13 @@
    "articles": [
     "/se-garer-saint-malo/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "car park",
+     "words": null
+    }
+   }
   },
   {
    "id": "p4-esplanade-de-la-bourse",
@@ -489,7 +567,13 @@
    "articles": [
     "/se-garer-saint-malo/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "car park",
+     "words": null
+    }
+   }
   },
   {
    "id": "p5-quai-saint-louis",
@@ -504,7 +588,13 @@
    "articles": [
     "/se-garer-saint-malo/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "car park",
+     "words": null
+    }
+   }
   },
   {
    "id": "p6-remparts-2",
@@ -519,7 +609,13 @@
    "articles": [
     "/se-garer-saint-malo/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "car park",
+     "words": null
+    }
+   }
   },
   {
    "id": "p7-quai-saint-vincent",
@@ -534,7 +630,13 @@
    "articles": [
     "/se-garer-saint-malo/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "car park",
+     "words": null
+    }
+   }
   },
   {
    "id": "p8-remparts-1",
@@ -549,7 +651,13 @@
    "articles": [
     "/se-garer-saint-malo/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "car park",
+     "words": null
+    }
+   }
   },
   {
    "id": "parking-paul-feval",
@@ -569,6 +677,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2025/11/parking-paul-feval-saint-malo.jpg",
     "alt": ""
+   },
+   "i18n": {
+    "en": {
+     "sub": "car park",
+     "words": null
+    }
    }
   },
   {
@@ -599,7 +713,13 @@
    "articles": [
     "/se-garer-saint-malo/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "car park",
+     "words": null
+    }
+   }
   },
   {
    "id": "la-mere-champlain",
@@ -614,7 +734,13 @@
    "articles": [
     "/visiter-cancale/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "restaurant",
+     "words": null
+    }
+   }
   },
   {
    "id": "le-coquillage",
@@ -633,6 +759,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2024/09/Apero-le-coquillage-canale.jpg",
     "alt": "apéro au restaurant le coquillage à Cancale"
+   },
+   "i18n": {
+    "en": {
+     "sub": "restaurant",
+     "words": null
+    }
    }
   },
   {
@@ -663,7 +795,13 @@
    "articles": [
     "/dol-de-bretagne/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "crêperie",
+     "words": null
+    }
+   }
   },
   {
    "id": "l-eveche",
@@ -678,7 +816,13 @@
    "articles": [
     "/dol-de-bretagne/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "restaurant",
+     "words": null
+    }
+   }
   },
   {
    "id": "manoir-de-la-begaudiere",
@@ -708,7 +852,13 @@
    "articles": [
     "/visite-mont-saint-michel-conseils/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "restaurant",
+     "words": null
+    }
+   }
   },
   {
    "id": "au-bouchot",
@@ -723,7 +873,13 @@
    "articles": [
     "/visiter-baie-mont-saint-michel/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "restaurant",
+     "words": null
+    }
+   }
   },
   {
    "id": "au-coup-de-canon",
@@ -741,6 +897,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2023/02/coup-de-canon-saint-malo.jpg",
     "alt": ""
+   },
+   "i18n": {
+    "en": {
+     "sub": "brasserie",
+     "words": null
+    }
    }
   },
   {
@@ -760,6 +922,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2024/02/bougeotte.jpg",
     "alt": "brunch chez bougeotte à Saint-Malo"
+   },
+   "i18n": {
+    "en": {
+     "sub": "brunch",
+     "words": null
+    }
    }
   },
   {
@@ -778,6 +946,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2023/07/creperie-gallo-saint-malo.jpg",
     "alt": "galette complète à la crêperie gallo à Saint-Malo"
+   },
+   "i18n": {
+    "en": {
+     "sub": "crêperie",
+     "words": "What I really like is their open kitchen."
+    }
    }
   },
   {
@@ -796,6 +970,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2023/07/creperie-les-lutins.jpg",
     "alt": "crêprie les lutins à Saint-Malo"
+   },
+   "i18n": {
+    "en": {
+     "sub": "crêperie",
+     "words": "It feels like being in a little enchanted forest."
+    }
    }
   },
   {
@@ -834,6 +1014,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2023/02/plat-doma.jpg",
     "alt": ""
+   },
+   "i18n": {
+    "en": {
+     "sub": "restaurant",
+     "words": "Delicate, refined and delicious. A real treat!"
+    }
    }
   },
   {
@@ -873,6 +1059,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2023/01/grain-noit-saint-malo-galette.jpg",
     "alt": "galette complète à Saint-Malo"
+   },
+   "i18n": {
+    "en": {
+     "sub": "crêperie",
+     "words": null
+    }
    }
   },
   {
@@ -891,6 +1083,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2025/01/hotel-stmalo-brucnh-2337445.jpg",
     "alt": ""
+   },
+   "i18n": {
+    "en": {
+     "sub": "brunch",
+     "words": null
+    }
    }
   },
   {
@@ -913,6 +1111,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/05/la-bergamote-saint-malo.jpg",
     "alt": "salade dans un restaurant à saint-malo la bergamote"
+   },
+   "i18n": {
+    "en": {
+     "sub": "crêperie",
+     "words": "It’s good, it’s fresh and the welcome is wonderful."
+    }
    }
   },
   {
@@ -931,6 +1135,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2023/02/bouche-en-folie-st-malo.jpg",
     "alt": ""
+   },
+   "i18n": {
+    "en": {
+     "sub": "restaurant",
+     "words": null
+    }
    }
   },
   {
@@ -946,7 +1156,13 @@
    "articles": [
     "/restaurants-saint-malo-vue-sur-mer/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "brasserie",
+     "words": null
+    }
+   }
   },
   {
    "id": "la-buvette-des-bains",
@@ -966,6 +1182,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2024/04/buvette-des-bains-saint-malo.jpg",
     "alt": ""
+   },
+   "i18n": {
+    "en": {
+     "sub": "restaurant",
+     "words": null
+    }
    }
   },
   {
@@ -984,6 +1206,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2024/12/la-corderie-saint-malo.jpg",
     "alt": ""
+   },
+   "i18n": {
+    "en": {
+     "sub": "restaurant",
+     "words": null
+    }
    }
   },
   {
@@ -1004,6 +1232,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2023/09/salle-restaurant-la-corniche-st-malo.jpg",
     "alt": "salle du restaurant la corniche à Saint-Malo"
+   },
+   "i18n": {
+    "en": {
+     "sub": "restaurant",
+     "words": null
+    }
    }
   },
   {
@@ -1022,6 +1256,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2024/03/creperie-la-touline-saint-malo.jpg",
     "alt": ""
+   },
+   "i18n": {
+    "en": {
+     "sub": "crêperie",
+     "words": "The owners are absolutely lovely!"
+    }
    }
   },
   {
@@ -1042,6 +1282,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2023/02/benetin-st-malo.jpg",
     "alt": ""
+   },
+   "i18n": {
+    "en": {
+     "sub": "restaurant",
+     "words": null
+    }
    }
   },
   {
@@ -1065,6 +1311,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2023/05/salle-cap-horn-saint-malo.jpg",
     "alt": "salle du restaurant le cap horn à Saint-Malo avec vue mer"
+   },
+   "i18n": {
+    "en": {
+     "sub": "restaurant",
+     "words": null
+    }
    }
   },
   {
@@ -1081,7 +1333,13 @@
     "/restaurants-saint-malo/",
     "/creperies-saint-malo/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "crêperie",
+     "words": null
+    }
+   }
   },
   {
    "id": "le-tournesol",
@@ -1099,6 +1357,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2024/03/creperie-le-tournesol.jpg",
     "alt": ""
+   },
+   "i18n": {
+    "en": {
+     "sub": "crêperie",
+     "words": null
+    }
    }
   },
   {
@@ -1115,7 +1379,13 @@
     "/hebergements-saint-malo/",
     "/restaurants-saint-malo-vue-sur-mer/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "restaurant",
+     "words": null
+    }
+   }
   },
   {
    "id": "les-delices-du-gouverneur",
@@ -1148,7 +1418,13 @@
    "articles": [
     "/visiter-saint-malo-intra-muros/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "brasserie",
+     "words": null
+    }
+   }
   },
   {
    "id": "l-o-de-mer",
@@ -1181,6 +1457,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2024/03/creperie-ti-nevez.jpg",
     "alt": ""
+   },
+   "i18n": {
+    "en": {
+     "sub": "crêperie",
+     "words": null
+    }
    }
   },
   {
@@ -1199,6 +1481,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2020/07/facade-timothy-saint-malo.jpg",
     "alt": ""
+   },
+   "i18n": {
+    "en": {
+     "sub": "brasserie",
+     "words": null
+    }
    }
   },
   {
@@ -1233,6 +1521,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/02/plage-du-verger.jpg",
     "alt": "plage du verger"
+   },
+   "i18n": {
+    "en": {
+     "sub": "beach",
+     "words": null
+    }
    }
   },
   {
@@ -1251,6 +1545,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/12/plage-ecluse-dinard.jpg",
     "alt": "plage de l'écluse à dinard"
+   },
+   "i18n": {
+    "en": {
+     "sub": "beach",
+     "words": null
+    }
    }
   },
   {
@@ -1270,6 +1570,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/05/anse-duguesclin.jpg",
     "alt": "anse duguesclin saint malo"
+   },
+   "i18n": {
+    "en": {
+     "sub": "beach",
+     "words": null
+    }
    }
   },
   {
@@ -1285,7 +1591,13 @@
    "articles": [
     "/plages-saint-malo/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "beach",
+     "words": null
+    }
+   }
   },
   {
    "id": "plage-des-chevrets",
@@ -1304,6 +1616,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/05/plage-chevrets.jpg",
     "alt": "plage des chevrets cote d'emeraude"
+   },
+   "i18n": {
+    "en": {
+     "sub": "beach",
+     "words": null
+    }
    }
   },
   {
@@ -1319,7 +1637,13 @@
    "articles": [
     "/plages-saint-malo/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "beach",
+     "words": null
+    }
+   }
   },
   {
    "id": "anse-solidor",
@@ -1337,6 +1661,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/02/plage-solidor-Depositphotos.jpg",
     "alt": "plage solidor à Saint-Servan"
+   },
+   "i18n": {
+    "en": {
+     "sub": "beach",
+     "words": null
+    }
    }
   },
   {
@@ -1352,7 +1682,13 @@
    "articles": [
     "/excursion-blackemroad/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "beach",
+     "words": null
+    }
+   }
   },
   {
    "id": "plage-de-bon-secours",
@@ -1373,6 +1709,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/05/plage-bon-secours.jpg",
     "alt": "plage de bon secours saint malo"
+   },
+   "i18n": {
+    "en": {
+     "sub": "beach",
+     "words": null
+    }
    }
   },
   {
@@ -1391,6 +1733,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/05/plage-rochebonne.jpg",
     "alt": "plage de rochebonne saint malo"
+   },
+   "i18n": {
+    "en": {
+     "sub": "beach",
+     "words": null
+    }
    }
   },
   {
@@ -1410,6 +1758,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/02/plage-hoguette-saint-malo.jpg",
     "alt": "plage de la hoguette"
+   },
+   "i18n": {
+    "en": {
+     "sub": "beach",
+     "words": null
+    }
    }
   },
   {
@@ -1425,7 +1779,13 @@
    "articles": [
     "/plages-saint-malo/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "beach",
+     "words": null
+    }
+   }
   },
   {
    "id": "plage-de-l-eventail",
@@ -1444,6 +1804,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/05/plage-eventail.jpg",
     "alt": "plage de l'Eventail saint malo"
+   },
+   "i18n": {
+    "en": {
+     "sub": "beach",
+     "words": null
+    }
    }
   },
   {
@@ -1459,7 +1825,13 @@
    "articles": [
     "/plages-saint-malo/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "beach",
+     "words": null
+    }
+   }
   },
   {
    "id": "plage-des-corbieres",
@@ -1474,7 +1846,13 @@
    "articles": [
     "/plages-saint-malo/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "beach",
+     "words": null
+    }
+   }
   },
   {
    "id": "plage-des-fours-a-chaux",
@@ -1489,7 +1867,13 @@
    "articles": [
     "/plages-saint-malo/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "beach",
+     "words": null
+    }
+   }
   },
   {
    "id": "plage-du-havre",
@@ -1504,7 +1888,13 @@
    "articles": [
     "/plages-saint-malo/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "beach",
+     "words": null
+    }
+   }
   },
   {
    "id": "plage-du-minihic",
@@ -1519,7 +1909,13 @@
    "articles": [
     "/plages-saint-malo/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "beach",
+     "words": null
+    }
+   }
   },
   {
    "id": "plage-du-mole",
@@ -1538,6 +1934,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/05/mole-des-noires-saint-malo.jpg",
     "alt": "mole des noires saint-malo"
+   },
+   "i18n": {
+    "en": {
+     "sub": "beach",
+     "words": null
+    }
    }
   },
   {
@@ -1553,7 +1955,13 @@
    "articles": [
     "/plages-saint-malo/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "beach",
+     "words": null
+    }
+   }
   },
   {
    "id": "plage-du-pont",
@@ -1571,6 +1979,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/05/plage-du-pont.jpg",
     "alt": "plage du pont saint malo"
+   },
+   "i18n": {
+    "en": {
+     "sub": "beach",
+     "words": null
+    }
    }
   },
   {
@@ -1586,7 +2000,13 @@
    "articles": [
     "/plages-saint-malo/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "beach",
+     "words": null
+    }
+   }
   },
   {
    "id": "plage-du-sillon",
@@ -1609,6 +2029,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/12/vue-sur-fort-national-remparts.jpg",
     "alt": "fort national à saint-malo"
+   },
+   "i18n": {
+    "en": {
+     "sub": "beach",
+     "words": null
+    }
    }
   },
   {
@@ -1627,6 +2053,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2023/05/Plage_du_Val_-_St_Malo-SMBMSM-12614.jpg",
     "alt": ""
+   },
+   "i18n": {
+    "en": {
+     "sub": "beach",
+     "words": null
+    }
    }
   },
   {
@@ -1642,7 +2074,13 @@
    "articles": [
     "/visiter-cancale/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "chapel",
+     "words": null
+    }
+   }
   },
   {
    "id": "ferme-marine-de-cancale",
@@ -1672,7 +2110,13 @@
    "articles": [
     "/visiter-cancale/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "viewpoint",
+     "words": null
+    }
+   }
   },
   {
    "id": "pointe-du-grouin",
@@ -1697,6 +2141,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/05/pointe-du-grouin.jpg",
     "alt": "pointe du grouin a cancale"
+   },
+   "i18n": {
+    "en": {
+     "sub": "viewpoint",
+     "words": null
+    }
    }
   },
   {
@@ -1733,6 +2183,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2024/04/chateau-dinan_Depositphotos.jpg",
     "alt": ""
+   },
+   "i18n": {
+    "en": {
+     "sub": "castle",
+     "words": null
+    }
    }
   },
   {
@@ -1748,7 +2204,13 @@
    "articles": [
     "/visiter-dinan/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "tower",
+     "words": null
+    }
+   }
   },
   {
    "id": "promenade-du-clair-de-lune",
@@ -1768,6 +2230,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/12/promenade-clair-de-lune-dinard.jpg",
     "alt": "promenade du clair de lune à dinard"
+   },
+   "i18n": {
+    "en": {
+     "sub": "walk",
+     "words": null
+    }
    }
   },
   {
@@ -1835,6 +2303,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2024/04/dol-de-bretagne-cathedraloscope.jpg",
     "alt": "cathedraloscope à dol-de-bretagne"
+   },
+   "i18n": {
+    "en": {
+     "sub": "museum",
+     "words": null
+    }
    }
   },
   {
@@ -1917,6 +2391,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2023/05/chappelle-saint-aubert-deposit-photos.jpg",
     "alt": "chapelle Saint-Aubert au Mont Saint-Michel"
+   },
+   "i18n": {
+    "en": {
+     "sub": "chapel",
+     "words": null
+    }
    }
   },
   {
@@ -1932,7 +2412,13 @@
    "articles": [
     "/visite-mont-saint-michel-conseils/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "museum",
+     "words": null
+    }
+   }
   },
   {
    "id": "mont-saint-michel",
@@ -1975,6 +2461,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2025/04/Depositphotos_648732528_XL_tombelaine.jpg",
     "alt": ""
+   },
+   "i18n": {
+    "en": {
+     "sub": "island",
+     "words": null
+    }
    }
   },
   {
@@ -2028,6 +2520,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2024/07/pointe-du-grouin-2024.jpg",
     "alt": "cote d'emeraude le long de la poitne du grouin à cancale"
+   },
+   "i18n": {
+    "en": {
+     "sub": "viewpoint",
+     "words": null
+    }
    }
   },
   {
@@ -2050,6 +2548,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2022/08/fort-lalatte-deposit-photo.jpg",
     "alt": "fort la latte vue du ciel"
+   },
+   "i18n": {
+    "en": {
+     "sub": "fort",
+     "words": null
+    }
    }
   },
   {
@@ -2098,7 +2602,13 @@
    "articles": [
     "/cote-demeraude/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "castle",
+     "words": null
+    }
+   }
   },
   {
    "id": "pointe-de-l-isle",
@@ -2113,7 +2623,13 @@
    "articles": [
     "/cap-frehel/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "viewpoint",
+     "words": null
+    }
+   }
   },
   {
    "id": "fort-du-guesclin",
@@ -2132,6 +2648,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2023/10/fort-duguesclin-Depositphotos.jpg",
     "alt": "fort duguesclin à Saint-Malo"
+   },
+   "i18n": {
+    "en": {
+     "sub": "fort",
+     "words": null
+    }
    }
   },
   {
@@ -2165,7 +2687,13 @@
    "articles": [
     "/gr34-cote-demeraude/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "island",
+     "words": null
+    }
+   }
   },
   {
    "id": "bastion-saint-philippe",
@@ -2183,6 +2711,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/12/mole-des-noires-saint-malo.jpg",
     "alt": "mole des noires"
+   },
+   "i18n": {
+    "en": {
+     "sub": "viewpoint",
+     "words": null
+    }
    }
   },
   {
@@ -2199,7 +2733,13 @@
     "/remparts-saint-malo/",
     "/visiter-saint-malo-intra-muros/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "viewpoint",
+     "words": null
+    }
+   }
   },
   {
    "id": "cathedrale-saint-pierre-d-aleth",
@@ -2251,6 +2791,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/12/saint-malo-vue-remparts.jpg",
     "alt": "vue sur saint-malo depuis les remparts"
+   },
+   "i18n": {
+    "en": {
+     "sub": "castle",
+     "words": null
+    }
    }
   },
   {
@@ -2272,6 +2818,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/05/cite-aleth.jpg",
     "alt": "côte d'émeraude à saint-malo"
+   },
+   "i18n": {
+    "en": {
+     "sub": "walk",
+     "words": null
+    }
    }
   },
   {
@@ -2287,7 +2839,13 @@
    "articles": [
     "/forts-saint-malo/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "fort",
+     "words": null
+    }
+   }
   },
   {
    "id": "fort-national",
@@ -2310,6 +2868,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/12/vue-sur-fort-national-remparts.jpg",
     "alt": "fort national à saint-malo"
+   },
+   "i18n": {
+    "en": {
+     "sub": "fort",
+     "words": null
+    }
    }
   },
   {
@@ -2328,6 +2892,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2023/11/Fort_de_la_Conchee__Baie_de_St_Malo-SMBMSM-9117.jpg",
     "alt": ""
+   },
+   "i18n": {
+    "en": {
+     "sub": "fort",
+     "words": null
+    }
    }
   },
   {
@@ -2348,6 +2918,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2023/10/fort-petit-be.jpg",
     "alt": "fort du petit bé à marée haute"
+   },
+   "i18n": {
+    "en": {
+     "sub": "fort",
+     "words": null
+    }
    }
   },
   {
@@ -2371,6 +2947,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/12/bon-secours-remparts.jpg",
     "alt": ""
+   },
+   "i18n": {
+    "en": {
+     "sub": "island",
+     "words": null
+    }
    }
   },
   {
@@ -2391,6 +2973,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/05/demeure-du-corsaire-saint-malo.jpg",
     "alt": "demeure du corsaire à saint-malo"
+   },
+   "i18n": {
+    "en": {
+     "sub": "museum",
+     "words": null
+    }
    }
   },
   {
@@ -2443,7 +3031,13 @@
    "articles": [
     "/saint-malo-quand-il-pleut/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "museum",
+     "words": null
+    }
+   }
   },
   {
    "id": "musee-des-terre-neuvas",
@@ -2458,7 +3052,13 @@
    "articles": [
     "/saint-malo-quand-il-pleut/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "museum",
+     "words": null
+    }
+   }
   },
   {
    "id": "memorial-39-45",
@@ -2478,6 +3078,12 @@
    "photo": {
     "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/05/blockhaus-cite-aleth.jpg",
     "alt": "blockhaus memorial 39-45 cité d'Aleth"
+   },
+   "i18n": {
+    "en": {
+     "sub": "museum",
+     "words": null
+    }
    }
   },
   {
@@ -2493,7 +3099,13 @@
    "articles": [
     "/remparts-saint-malo/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "viewpoint",
+     "words": null
+    }
+   }
   },
   {
    "id": "rochers-sculptes",
@@ -2523,7 +3135,13 @@
    "articles": [
     "/remparts-saint-malo/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "viewpoint",
+     "words": null
+    }
+   }
   },
   {
    "id": "tour-solidor",
@@ -2539,7 +3157,13 @@
     "/cite-dalet-saint-malo/",
     "/visiter-saint-malo-intra-muros/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "tower",
+     "words": null
+    }
+   }
   },
   {
    "id": "usine-maremotrice-de-la-rance",
@@ -2569,7 +3193,13 @@
    "articles": [
     "/saint-malo-en-famille/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "island",
+     "words": null
+    }
+   }
   },
   {
    "id": "dent-de-gargantua",
@@ -2633,7 +3263,13 @@
    "articles": [
     "/visiter-saint-suliac/"
    ],
-   "photo": null
+   "photo": null,
+   "i18n": {
+    "en": {
+     "sub": "church",
+     "words": null
+    }
+   }
   }
  ]
 }

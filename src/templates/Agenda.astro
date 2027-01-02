@@ -1,0 +1,26 @@
+---
+// The calendar of events, in the page's language. The events come from Edito, see docs/AGENDA.md.
+import '../styles/agenda.css'
+import AgendaStages from '../components/agenda/AgendaStages.astro'
+import AgendaView from '../components/agenda/AgendaView.astro'
+import Layout from '../layouts/Layout.astro'
+import { getCalendar } from '../lib/agenda/calendar'
+import { agendaSeo } from '../lib/agenda/page'
+import { AGENDA_PATHS } from '../lib/agenda/path'
+import type { View } from '../lib/agenda/view'
+import { alternatesOf, featuredPhoto } from '../lib/content'
+
+const lang = Astro.currentLocale as string
+const calendar = await getCalendar(lang)
+const { agenda, today, stages, original } = calendar
+---
+
+<Layout seo={{ yoast: agendaSeo(agenda, today, original && featuredPhoto(original), lang), alternates: alternatesOf(AGENDA_PATHS) }} headerOverlay="vanille">
+  <main data-agenda>
+    <AgendaStages stages={stages}>{(view: View) => <AgendaView view={view} calendar={calendar} />}</AgendaStages>
+  </main>
+</Layout>
+
+<script>
+  import '../lib/agenda/open'
+</script>

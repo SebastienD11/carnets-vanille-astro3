@@ -1,11 +1,13 @@
 ---
 // An event in a list: its day, its name, its photo. `boxed` is the cream bar under this weekend's cards.
+import { sayIn } from '../../i18n/say'
 import type { AgendaEvent } from '../../lib/agenda/data'
 import type { Photo as PhotoData } from '../../lib/content'
 import Icon from '../Icon.astro'
 import Photo from '../Photo.astro'
 import PlaceText from '../PlaceText.astro'
 import EventBody from './EventBody.astro'
+import { capital } from '../../lib/agenda/dates'
 import { dayLabel, hoursOf } from '../../lib/agenda/words'
 
 type Props = {
@@ -19,26 +21,28 @@ type Props = {
 }
 
 const { event, today, photo, sameDay, boxed, class: className } = Astro.props
-const label = dayLabel(event, today)
-const time = hoursOf(event)
+const lang = Astro.currentLocale as string
+const say = sayIn(lang)
+const label = dayLabel(event, today, lang)
+const time = hoursOf(event, lang)
 ---
 
 <details id={event.slug} data-ends={event.end} class:list={['ag-row', boxed && 'ag-row-boxed', className]}>
   <summary>
     <span class:list={['ag-day', sameDay && 'sr-only']}>
-      <strong>{label.until && <><Icon name="arrow" size={22} /><span class="sr-only">jusqu’au&nbsp;</span></>}{label.day}</strong>
+      <strong>{label.until && <><Icon name="arrow" size={22} /><span class="sr-only">{say('agenda.until', { day: '' }).trim()}&nbsp;</span></>}{label.day}</strong>
       <span class="sm:hidden" aria-hidden="true">{label.shortWeekday}</span>
       <span class="max-sm:sr-only">{label.weekday}</span>
     </span>
     <span class="ag-row-text">
-      <h3 class="ag-name"><PlaceText text={event.name} /></h3>
+      <h3 class="ag-name" lang={event.nameLang}><PlaceText text={event.name} /></h3>
       <span class="ag-where"><span class="cv-dots">
         {time && <span>{time.from}</span>}
         <span><PlaceText text={event.town} /></span>
-        {event.soldOut && !boxed && <strong class="md:hidden">complet</strong>}
+        {event.soldOut && !boxed && <strong class="md:hidden">{say('event.soldOut')}</strong>}
       </span></span>
     </span>
-    {event.soldOut && <span class="ag-sold-out">Complet</span>}
+    {event.soldOut && <span class="ag-sold-out">{capital(say('event.soldOut'))}</span>}
     {photo && !boxed && <Photo photo={{ ...photo, alt: '' }} budget="thumb" class="ag-thumb" />}
     <span class="ag-toggle"><Icon name="down" size={20} /></span>
   </summary>

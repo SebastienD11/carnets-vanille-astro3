@@ -100,6 +100,14 @@
       "age": {
         "min": null,
         "max": null
+      },
+      "i18n": {
+        "en": {
+          "name": "Annual festival of contemporary Japanese cinema",
+          "words": null,
+          "priceNote": "Festival pass sold at the door",
+          "priceLabels": null
+        }
       }
     },
     {
@@ -193,6 +201,14 @@
       "age": {
         "min": 6,
         "max": null
+      },
+      "i18n": {
+        "en": {
+          "name": "Christmas concert by candlelight at La Chipaudière",
+          "words": null,
+          "priceNote": null,
+          "priceLabels": null
+        }
       }
     },
     {
@@ -245,7 +261,15 @@
       },
       "address": null,
       "lat": null,
-      "lon": null
+      "lon": null,
+      "i18n": {
+        "en": {
+          "name": "Imaginary towns of Brittany",
+          "words": null,
+          "priceNote": null,
+          "priceLabels": null
+        }
+      }
     },
     {
       "slug": "theatre-d-improvisation",
@@ -271,7 +295,15 @@
       },
       "address": null,
       "lat": null,
-      "lon": null
+      "lon": null,
+      "i18n": {
+        "en": {
+          "name": "Improvised theatre",
+          "words": null,
+          "priceNote": null,
+          "priceLabels": null
+        }
+      }
     },
     {
       "slug": "sainte-ouine",
@@ -317,7 +349,15 @@
           "from": "11:00",
           "to": "20:00"
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "name": "La Sainte-Ouine, funfair",
+          "words": "I’m not that keen on funfair rides, but I love strolling along the alleys of the Sainte-Ouine.",
+          "priceNote": null,
+          "priceLabels": null
+        }
+      }
     },
     {
       "slug": "apres-midi-jeux",
@@ -343,7 +383,15 @@
       },
       "address": null,
       "lat": 48.64689,
-      "lon": -2.0072
+      "lon": -2.0072,
+      "i18n": {
+        "en": {
+          "name": "Afternoon of games",
+          "words": null,
+          "priceNote": null,
+          "priceLabels": null
+        }
+      }
     },
     {
       "slug": "concert-du-nouvel-an",
@@ -369,7 +417,15 @@
       },
       "address": null,
       "lat": null,
-      "lon": null
+      "lon": null,
+      "i18n": {
+        "en": {
+          "name": "New Year’s concert",
+          "words": null,
+          "priceNote": null,
+          "priceLabels": null
+        }
+      }
     },
     {
       "slug": "nuit-des-conservatoires",
@@ -496,5 +552,10 @@
       "lat": 48.6513,
       "lon": -2.0205
     }
-  ]
+  ],
+  "i18n": {
+    "en": {
+      "phrase": "I keep an eye on everything happening around here, and I share what’s worth the trip."
+    }
+  }
 }

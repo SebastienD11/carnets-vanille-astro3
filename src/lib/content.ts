@@ -142,6 +142,9 @@ export function buildSeo(node: Node) {
   return { yoast: node.yoast_head_json, alternates }
 }
 
+/** For a page that is not in WordPress: its address in each language. */
+export const alternatesOf = (paths: Record<string, string>): Alternate[] => Object.entries(paths).map(([hrefLang, path]) => ({ hrefLang, href: `https://carnetsvanille.com${path}` }))
+
 export const homeAlternates: Alternate[] = [
   { href: 'https://carnetsvanille.com/en/', hrefLang: 'en' },
   { href: 'https://carnetsvanille.com/', hrefLang: 'fr' }

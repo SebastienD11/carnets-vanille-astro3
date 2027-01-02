@@ -1,7 +1,7 @@
 // The list of events as Edito gives it (https://edito.carnetsvanille.com/agenda.json), checked field by field.
 // What Edito sends never reaches a page unchecked: a wrong event is left out, a wrong list is refused.
 // No runtime imports besides relative .ts files, so Node can run the unit tests without a build.
-import { positionOf } from '../map/places.ts'
+import { positionOf, translations } from '../map/places.ts'
 import { isDay } from './dates.ts'
 
 export const KINDS = ['cinema', 'concert', 'theatre', 'exhibition', 'fair', 'race', 'sea', 'games', 'book', 'visit', 'other'] as const
@@ -46,7 +46,14 @@ export type AgendaEvent = {
   /** Paths of her articles. */
   articles: string[]
   photo: AgendaPhoto | null
+  /** Approved translations of the free texts, by language. Null when there are none. See translate.ts. */
+  i18n: Record<string, EventTexts> | null
+  /** The language of `name`, when it is not the page's. */
+  nameLang?: string
 }
+
+/** Null for a text that has no translation. `priceLabels` has one for each of `prices`. */
+export type EventTexts = { name: string | null; words: string | null; priceNote: string | null; priceLabels: (string | null)[] | null }
 
 export type WeatherDay = { date: string; rain: boolean; mm: number }
 
@@ -57,6 +64,7 @@ export type Agenda = {
   weather: { source: string; checkedAt: string; days: WeatherDay[] } | null
   quiet: { rain: string[]; dry: string[]; chosen: { weekend: string; path: string }[] }
   events: AgendaEvent[]
+  i18n: Record<string, { phrase: string | null }> | null
 }
 
 type Fields = Record<string, unknown>
@@ -95,13 +103,12 @@ const openingHours = (value: unknown) =>
     })
   )
 
+/** `rank` is the price's place in what Edito gave: its translated labels are in the same order. */
 const amounts = (value: unknown) =>
-  orNull(
-    list(value).flatMap((item) => {
-      const given = record(item)
-      return given && typeof given.amount === 'number' && given.amount >= 0 && Number.isFinite(given.amount) ? [{ label: text(given.label), amount: given.amount }] : []
-    })
-  )
+  list(value).flatMap((item, rank) => {
+    const given = record(item)
+    return given && typeof given.amount === 'number' && given.amount >= 0 && Number.isFinite(given.amount) ? [{ label: text(given.label), amount: given.amount, rank }] : []
+  })
 
 function ages(value: unknown): AgendaEvent['age'] {
   const given = record(value)
@@ -130,6 +137,7 @@ function event(value: unknown): AgendaEvent | null {
   if (!isDay(end) || end < given.start) return null
   const startTime = time(given.startTime)
   const position = positionOf(given)
+  const prices = amounts(given.prices)
   return {
     slug,
     name,
@@ -145,7 +153,7 @@ function event(value: unknown): AgendaEvent | null {
     lon: position?.lon ?? null,
     hours: openingHours(given.hours),
     price: oneOf(given.price, ['free', 'paid']),
-    prices: amounts(given.prices),
+    prices: orNull(prices.map(({ label, amount }) => ({ label, amount }))),
     priceNote: text(given.priceNote),
     booking: oneOf(given.booking, ['none', 'advised', 'required']),
     age: ages(given.age),
@@ -154,7 +162,13 @@ function event(value: unknown): AgendaEvent | null {
     url: address(given.url),
     words: text(given.words),
     articles: paths(given.articles),
-    photo: photo(given.photo)
+    photo: photo(given.photo),
+    i18n: translations(given.i18n, (texts) => ({
+      name: text(texts.name),
+      words: text(texts.words),
+      priceNote: text(texts.priceNote),
+      priceLabels: Array.isArray(texts.priceLabels) ? prices.map(({ rank }) => text(list(texts.priceLabels)[rank])) : null
+    }))
   }
 }
 
@@ -203,7 +217,8 @@ export function parseAgenda(value: unknown, left: string[] = []): Agenda | null 
         return choice && isDay(choice.weekend) && chosen ? [{ weekend: choice.weekend, path: chosen }] : []
       })
     },
-    events: [...events.values()].sort(byDate)
+    events: [...events.values()].sort(byDate),
+    i18n: translations(given.i18n, ({ phrase }) => ({ phrase: text(phrase) }))
   }
 }
 

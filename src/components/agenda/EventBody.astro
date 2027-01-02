@@ -2,11 +2,13 @@
 // What an opened event shows. Sarah's words and articles only when there are some.
 import { Image } from 'astro:assets'
 import { decode } from 'html-entities'
+import { sayIn } from '../../i18n/say'
 import portrait from '../../images/sarah.webp'
 import type { AgendaEvent } from '../../lib/agenda/data'
 import { featuredPhoto, type Photo as PhotoData } from '../../lib/content'
+import { AGENDA_PATHS } from '../../lib/agenda/path'
+import { addressOf, articlesAt } from '../../lib/pairing'
 import { AUTHOR_PHOTO_ALT } from '../../lib/site'
-import { getSnapshot } from '../../lib/wordpress'
 import Icon from '../Icon.astro'
 import Photo from '../Photo.astro'
 import PlaceText from '../PlaceText.astro'
@@ -21,8 +23,9 @@ type Props = {
 }
 
 const { event, photo, plain } = Astro.props
-const { postsBySlug } = await getSnapshot('fr')
-const articles = event.articles.flatMap((path) => postsBySlug.get(path.replaceAll('/', '')) ?? [])
+const lang = Astro.currentLocale as string
+const say = sayIn(lang)
+const articles = [...(await articlesAt(event.articles, lang)).values()]
 ---
 
 <div class="ag-body">
@@ -38,14 +41,14 @@ const articles = event.articles.flatMap((path) => postsBySlug.get(path.replaceAl
     }
     <EventFacts event={event} />
     <div class="ag-actions">
-      <a href={`/agenda/${event.slug}.ics`} class:list={['cv-btn ag-btn', plain ? 'cv-btn-dark' : 'cv-btn-ink']}>
+      <a href={`${AGENDA_PATHS[lang]}${event.slug}.ics`} class:list={['cv-btn ag-btn', plain ? 'cv-btn-dark' : 'cv-btn-ink']}>
         <Icon name="calendarPlus" size={20} />
-        Ajouter à mon calendrier
+        {say('event.calendar')}
       </a>
       {
         event.url && (
           <a href={event.url} target="_blank" rel="noopener" class="cv-btn ag-btn ag-btn-light">
-            Site officiel
+            {say('event.site')}
             <Icon name="external" size={18} />
           </a>
         )
@@ -55,13 +58,13 @@ const articles = event.articles.flatMap((path) => postsBySlug.get(path.replaceAl
   {
     articles.length > 0 && (
       <div class="ag-articles">
-        <h4>À lire avant d’y aller</h4>
+        <h4>{say('event.articles')}</h4>
         <ul>
           {articles.map((post) => {
             const picture = featuredPhoto(post)
             return (
               <li>
-                <a href={`/${post.slug}/`} class="group">
+                <a href={addressOf(post, lang)} class="group">
                   {picture && <Photo photo={{ ...picture, alt: '' }} budget="thumb" transition="card" class="ag-thumb" />}
                   <span data-transition-text class="group-hover:underline">
                     <PlaceText text={decode(post.title.rendered)} />

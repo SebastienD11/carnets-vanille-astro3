@@ -1,7 +1,7 @@
 // The site's data with its links ready to use. Use getSite() instead when no link is needed.
 import { useTranslations } from '../i18n/ui'
 import { linkSite } from './links'
-import { MAP_PATH } from './map/path'
+import { MAP_PATHS } from './map/path'
 import { hasMap } from './map/source'
 import { getSite, type LinkedSite } from './site'
 import { getSnapshot } from './wordpress'
@@ -11,7 +11,7 @@ function withMapLinks(site: LinkedSite, lang: string): LinkedSite {
   const t = useTranslations(lang as 'fr')
   const [visit, ...others] = site.footer
   const { town } = site.menu
-  const link = { label: t('map.link'), href: MAP_PATH }
+  const link = { label: t('map.link'), href: MAP_PATHS[lang] }
   const mine = { ...link, label: t('map.link.mine') }
   // After what fills a day and where to park, before the pages on whole regions.
   const at = site.nav.findIndex(({ href }) => href === town.all.href)
@@ -29,7 +29,7 @@ export async function getLinkedSite(lang: string): Promise<LinkedSite> {
   const data = getSite(lang)
   const library = await getSnapshot(lang)
   const { site, problems } = linkSite(data, library)
-  if (problems.length === 0) return lang === 'fr' && (await hasMap()) ? withMapLinks(site, lang) : site
+  if (problems.length === 0) return (await hasMap()) ? withMapLinks(site, lang) : site
 
   const other = await getSnapshot(lang === 'en' ? 'fr' : 'en')
   const details = linkSite(data, library, other).problems

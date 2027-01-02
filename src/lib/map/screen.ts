@@ -1,15 +1,16 @@
 // The map on the screen: Leaflet moves it, canvas.ts draws it, layout.ts says what fits. Loaded after the page.
 import { DivIcon, LatLngBounds, Map as LeafletMap, Marker, Point } from 'leaflet/dist/leaflet-src.esm.js'
+import type { Say } from '../../i18n/fill.ts'
 import { parisDay } from '../agenda/dates.ts'
 import type { ListedEvent, ListedPlace } from './app.ts'
 import { CanvasTiles } from './canvas.ts'
-import { arrange, arrangeEvents, isCut, type Box, type EventMark, type Spot } from './layout.ts'
+import { arrange, arrangeEvents, datesOf, isCut, type Box, type EventMark, type Spot } from './layout.ts'
 import { distance } from './places.ts'
 import { TOWNS } from './towns.ts'
 
 type Position = { lat: number; lon: number }
 type Shown = { places: ListedPlace[]; events: ListedEvent[]; open: ListedPlace | null; /** The event the address names. */ event: string }
-type Calls = { open: (id: string) => void; say: (text: string) => void; ready: () => void; failed: (error: unknown) => void }
+type Calls = { lang: string; say: Say; open: (id: string) => void; tell: (text: string) => void; ready: () => void; failed: (error: unknown) => void }
 
 /** What the map shows first: the walled town and the beach. */
 const START = new LatLngBounds([48.6447, -2.0335], [48.6555, -2.0125])
@@ -103,7 +104,10 @@ export function makeScreen(root: HTMLElement, places: ListedPlace[], calls: Call
     if (same > 0) aside.set(place.id, same * 38)
   }
 
-  const towns = TOWNS.map((town) => ({ town, marker: mark(town, `<span class="mp-town${town.sea ? ' mp-sea' : ''}">${town.name}</span>`, 'mp-pin-town'), width: 0 }))
+  const towns = TOWNS.map((town) => {
+    const name = 'key' in town ? calls.say(town.key) : town.name
+    return { town, name, marker: mark(town, `<span class="mp-town${town.sea ? ' mp-sea' : ''}">${name}</span>`, 'mp-pin-town'), width: 0 }
+  })
   let labels: Marker[] = []
   let current: Shown = { places: [], events: [], open: null, event: '' }
   let pointed: string | null = null
@@ -132,7 +136,7 @@ export function makeScreen(root: HTMLElement, places: ListedPlace[], calls: Call
 
     for (const label of labels) label.remove()
     const dated: EventMark[] = current.events.flatMap(({ id, start, end, position }) => (position ? [{ id, start, end, ...position, ...pointAt(at(position)) }] : []))
-    const arranged = arrangeEvents(dated, today, (text) => widthOf(text, 15) + 36, covers)
+    const arranged = arrangeEvents(dated, (events) => datesOf(events, today, calls.lang, calls.say), (text) => widthOf(text, 15) + 36, covers)
     labels = arranged.map(({ events, text, dx, dy, x, y }) => {
       const moved = dx !== 0 || dy !== 0
       const label = mark(events[0], `${moved ? '<span class="mp-spot"></span>' : ''}<span class="mp-date" style="translate:calc(-50% + ${dx}px) calc(-50% + ${dy}px)"></span>`, 'mp-pin-date')
@@ -159,11 +163,11 @@ export function makeScreen(root: HTMLElement, places: ListedPlace[], calls: Call
       }),
       ...arranged.map(({ x, y, dx, dy, width }) => ({ left: x + dx - width / 2, right: x + dx + width / 2, top: y + dy - 19, bottom: y + dy + 19 }))
     ]
-    for (const { town, marker, width } of towns) {
+    for (const { town, name, marker, width } of towns) {
       let shift: number | undefined
       if (zoom >= town.from && zoom <= town.to) {
         const { x, y } = at(town)
-        const half = (width || widthOf(town.name, town.sea ? 19 : 16)) / 2 + 4
+        const half = (width || widthOf(name, town.sea ? 19 : 16)) / 2 + 4
         shift = [0, 26, -26, 44, -44].find((dy) => {
           const box = { left: x - half, right: x + half, top: y + dy - 12, bottom: y + dy + 12 }
           if (isCut(box, { x, y: y + dy }, covers)) return false
@@ -325,14 +329,14 @@ export function makeScreen(root: HTMLElement, places: ListedPlace[], calls: Call
         map.setZoomAround(map.mouseEventToContainerPoint(event), map.getZoom() + Math.sign(steps) * Math.min(Math.abs(steps), 2) * 0.5)
       } else if (!told) {
         told = true
-        calls.say(`${/Mac/.test(navigator.userAgent) ? '⌘' : 'Ctrl'} + molette pour zoomer sur la carte`)
+        calls.tell(calls.say('map.screen.wheel', { key: /Mac/.test(navigator.userAgent) ? '⌘' : 'Ctrl' }))
       }
     },
     { passive: false }
   )
 
   holder.setAttribute('role', 'region')
-  holder.setAttribute('aria-label', 'Carte des adresses. Les flèches la déplacent, plus et moins changent le zoom. La liste donne les mêmes adresses.')
+  holder.setAttribute('aria-label', calls.say('map.screen.region'))
   // The list beside the map says the same, in words.
   map.getPane('mapPane')!.setAttribute('aria-hidden', 'true')
   // Names are measured with the page's font, which may arrive after the map.

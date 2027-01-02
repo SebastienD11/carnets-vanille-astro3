@@ -1,7 +1,9 @@
 ---
 // An event with its photo. Closed: the name on the photo ("photo"), or a colour panel beside it ("panel").
 // Opened: one wide coloured box. <details> brings the keyboard, and works without any script.
+import { sayIn } from '../../i18n/say'
 import type { AgendaEvent } from '../../lib/agenda/data'
+import { capital } from '../../lib/agenda/dates'
 import type { Photo as PhotoData } from '../../lib/content'
 import Icon from '../Icon.astro'
 import Photo from '../Photo.astro'
@@ -26,6 +28,7 @@ type Props = {
 }
 
 const { event, photo, look = 'photo', date, shortDate, line, lineClosed, large, priority, class: className } = Astro.props
+const say = sayIn(Astro.currentLocale as string)
 const [from, to] = look === 'panel' && date ? date.split(' → ') : []
 ---
 
@@ -46,17 +49,17 @@ const [from, to] = look === 'panel' && date ? date.split(' → ') : []
         look === 'panel' && (
           <span class="ag-period">
             {from}
-            {to && <><Icon name="arrow" size={20} /><span class="sr-only">&nbsp;au&nbsp;</span>{to}</>}
+            {to && <><Icon name="arrow" size={20} /><span class="sr-only">&nbsp;{say('event.days.between', { from: '', to: '' }).trim()}&nbsp;</span>{to}</>}
           </span>
         )
       }
-      <h3 class="ag-name"><PlaceText text={event.name} /></h3>
+      <h3 class="ag-name" lang={event.nameLang}><PlaceText text={event.name} /></h3>
       <span class="ag-where">
         <span class="cv-dots">
           {line?.map((part) => <span>{part}</span>)}
           {lineClosed?.map((part) => <span class="ag-when-closed">{part}</span>)}
           <span class={line && 'ag-when-open'}><PlaceText text={event.town} /></span>
-          {event.soldOut && <span class="ag-sold-out">Complet</span>}
+          {event.soldOut && <span class="ag-sold-out">{capital(say('event.soldOut'))}</span>}
         </span>
       </span>
     </span>

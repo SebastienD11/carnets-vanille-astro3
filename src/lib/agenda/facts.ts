@@ -1,25 +1,21 @@
 // What is known of an event, in words, for each line of an opened event: its hours, place, price, age, and whether
 // it is inside. Edito gives every one of them in its own field. What is unknown has no line.
 // No runtime imports besides relative .ts files, so Node can run the unit tests without a build.
-import { ui } from '../../i18n/ui.ts'
+import { LANGUAGE_TAGS, sayIn, SOURCE } from '../../i18n/say.ts'
 import { WEEK, type AgendaEvent, type EventHours, type Weekday } from './data.ts'
 import { capital, dayAndShortMonth, dayNumber, fullDay, hour, hours, monthOf, weekdayNameAt } from './dates.ts'
 
-type Key = keyof typeof ui.fr
-const say = (lang: string, key: Key, values: Record<string, string | number> = {}) =>
-  Object.entries(values).reduce<string>((text, [name, value]) => text.replace(`{${name}}`, String(value)), ui[lang as 'fr'][key])
-
 /** "mercredi, jeudi et dimanche" */
 const listed = (items: string[], lang: string) =>
-  items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} ${say(lang, 'event.and')} ${items.at(-1)}`
+  items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} ${sayIn(lang)('event.and')} ${items.at(-1)}`
 
 /** "Mercredi et dimanche", "Du mardi au samedi", "Tous les jours" */
 function daysOf(days: Weekday[], lang: string) {
   const ranks = days.map((day) => WEEK.indexOf(day))
   const names = ranks.map((rank) => weekdayNameAt(rank, lang))
-  if (ranks.length === 7) return say(lang, 'event.days.all')
+  if (ranks.length === 7) return sayIn(lang)('event.days.all')
   const inARow = ranks.length > 2 && ranks.at(-1)! - ranks[0] === ranks.length - 1
-  return capital(inARow ? say(lang, 'event.days.range', { from: names[0], to: names.at(-1)! }) : listed(names, lang))
+  return capital(inARow ? sayIn(lang)('event.days.range', { from: names[0], to: names.at(-1)! }) : listed(names, lang))
 }
 
 /** "24 et 31 déc., 2 janv." */
@@ -35,7 +31,7 @@ function datesOf(dates: string[], lang: string) {
 
 const daysIn = (row: EventHours, lang: string) => ('days' in row ? daysOf(row.days, lang) : datesOf(row.dates, lang))
 const at = (day: string, from: string, to: string | null, lang: string) =>
-  say(lang, to ? 'event.when.range' : 'event.when.from', { day, from: hour(from, lang), ...(to && { to: hour(to, lang) }) })
+  sayIn(lang)(to ? 'event.when.range' : 'event.when.from', { day, from: hour(from, lang), ...(to && { to: hour(to, lang) }) })
 
 export type When = { text: string } | { rows: { days: string; hours: string }[] }
 /** Null when only the day is known: the page already says it beside the name. */
@@ -55,20 +51,25 @@ export function venueOf({ place, address }: AgendaEvent): { name: string; addres
   return short ? { name: short, address: null } : null
 }
 
-const LANGUAGE_TAGS: Record<string, string> = { fr: 'fr-FR', en: 'en-GB' }
 /** "9 €", "7,50 €", "€7.50" */
 export const euros = (amount: number, lang: string) =>
   new Intl.NumberFormat(LANGUAGE_TAGS[lang], { style: 'currency', currency: 'EUR', minimumFractionDigits: Number.isInteger(amount) ? 0 : 2 }).format(amount)
 
 /** The price first, then what comes with it. Null when nothing is known. */
 export function priceOf({ price, prices, priceNote, booking }: AgendaEvent, lang: string): { main: string[]; notes: string[] } | null {
-  const book = booking && say(lang, booking === 'required' && price === 'free' ? 'event.booking.signup' : `event.booking.${booking}`)
+  const book = booking && sayIn(lang)(booking === 'required' && price === 'free' ? 'event.booking.signup' : `event.booking.${booking}`)
   const note = priceNote ? [priceNote] : []
   if (prices) {
-    const main = prices.map(({ label, amount }) => [label, amount === 0 ? say(lang, 'event.price.free').toLowerCase() : euros(amount, lang)].filter(Boolean).join(' '))
+    const sum = (amount: number) => (amount === 0 ? sayIn(lang)('event.price.free').toLowerCase() : euros(amount, lang))
+    // Nothing says what sets them apart on this page: from the lowest to the highest.
+    const sorted = [...new Set(prices.map(({ amount }) => amount))].sort((a, b) => a - b)
+    const isRange = lang !== SOURCE && sorted.length > 1 && prices.every(({ label }) => !label)
+    const main = isRange
+      ? [capital(sayIn(lang)('event.price.range', { from: sum(sorted[0]), to: sum(sorted.at(-1)!) }))]
+      : prices.map(({ label, amount }) => [label, sum(amount)].filter(Boolean).join(' '))
     return { main, notes: [...(book ? [capital(book)] : []), ...note] }
   }
-  const words = [price && say(lang, `event.price.${price}`), book].filter((word) => word !== null)
+  const words = [price && sayIn(lang)(`event.price.${price}`), book].filter((word) => word !== null)
   if (words.length > 0) return { main: [capital(words.join(', '))], notes: note }
   return note.length > 0 ? { main: note, notes: [] } : null
 }
@@ -76,8 +77,8 @@ export function priceOf({ price, prices, priceNote, booking }: AgendaEvent, lang
 export function ageOf({ age }: AgendaEvent, lang: string): string | null {
   if (!age) return null
   const { min, max } = age
-  if (max === null) return min ? say(lang, min === 1 ? 'event.age.from1' : 'event.age.from', { min }) : say(lang, 'event.age.all')
-  return min === null ? say(lang, max === 1 ? 'event.age.to1' : 'event.age.to', { max }) : say(lang, 'event.age.range', { min, max })
+  if (max === null) return min ? sayIn(lang)(min === 1 ? 'event.age.from1' : 'event.age.from', { min }) : sayIn(lang)('event.age.all')
+  return min === null ? sayIn(lang)(max === 1 ? 'event.age.to1' : 'event.age.to', { max }) : sayIn(lang)('event.age.range', { min, max })
 }
 
-export const settingOf = ({ setting }: AgendaEvent, lang: string) => setting && say(lang, `event.setting.${setting}`)
+export const settingOf = ({ setting }: AgendaEvent, lang: string) => setting && sayIn(lang)(`event.setting.${setting}`)

@@ -4,8 +4,9 @@
 // (`stagesFrom`), and a small script in the page picks the right one. See AgendaStages.astro.
 //
 // No runtime imports besides relative .ts files, so Node can run the unit tests without a build.
+import { sayIn } from '../../i18n/say.ts'
 import type { Agenda, AgendaEvent } from './data.ts'
-import { addDays, dayAndMonth, dayNumber, fullDay, lengthInDays, monthOf, range, weekdayName, weekdayOf } from './dates.ts'
+import { addDays, capital, dayAndMonth, dayNumber, fullDay, hour, lengthInDays, monthOf, weekdayName, weekdayOf } from './dates.ts'
 
 /** From this length on, an event goes to "Sur plusieurs semaines". */
 const LONG_DAYS = 15
@@ -138,47 +139,50 @@ export function stagesFrom(today: string, agenda: Agenda, isBig: (event: AgendaE
 
 // ---- Words ----
 
-const inMonths = (saturday: string, sunday: string, write: (day: string, last: boolean) => string) =>
-  `${write(saturday, monthOf(saturday) !== monthOf(sunday))} et ${write(sunday, true)}`
-
 /** "Samedi 9 et dimanche 10 janvier", or "Dimanche 10 janvier" on the day itself. */
-export function weekendDates({ saturday, sunday, sundayOnly }: Weekend) {
-  if (sundayOnly) return `Dimanche ${dayAndMonth(sunday)}`
-  return inMonths(saturday, sunday, (day, withMonth) => `${day === saturday ? 'Samedi' : 'dimanche'} ${withMonth ? dayAndMonth(day) : dayNumber(day)}`)
+export function weekendDates({ saturday, sunday, sundayOnly }: Weekend, lang: string) {
+  if (sundayOnly) return capital(fullDay(sunday, lang))
+  return capital(sayIn(lang)('event.days.and', { from: `${weekdayName(saturday, lang)} ${firstDay(saturday, sunday, lang)}`, to: fullDay(sunday, lang) }))
 }
+/** "9", or "31 juillet" when the next day is in another month. */
+const firstDay = (day: string, next: string, lang: string) => (monthOf(day) === monthOf(next) ? dayNumber(day, lang) : dayAndMonth(day, lang))
 
 const HEAVY_MM = 5
+const rainIs = (mm: number) => (mm >= HEAVY_MM ? 'showers' : 'rain')
 
 /** "un peu de pluie", or an empty text when nothing is known. */
-export const skyWords = ({ sky, mm }: Pick<View, 'sky' | 'mm'>) =>
-  sky === null ? '' : sky === 'dry' ? 'il va faire beau' : mm >= HEAVY_MM ? 'des averses' : 'un peu de pluie'
+export const skyWords = ({ sky, mm }: Pick<View, 'sky' | 'mm'>, lang: string) =>
+  sky === null ? '' : sayIn(lang)(sky === 'dry' ? 'agenda.sky.dry' : `agenda.sky.${rainIs(mm)}`)
 
 /** "Rien de prévu les 2 et 3 janvier, et des averses annoncées" */
-export function quietWords(view: Pick<View, 'weekend' | 'sky' | 'mm'>) {
+export function quietWords(view: Pick<View, 'weekend' | 'sky' | 'mm'>, lang: string) {
+  const say = sayIn(lang)
   const { saturday, sunday, sundayOnly } = view.weekend
-  const dates = sundayOnly
-    ? `ce dimanche ${dayAndMonth(sunday)}`
-    : `les ${inMonths(saturday, sunday, (day, withMonth) => (withMonth ? dayAndMonth(day) : dayNumber(day)))}`
-  const sky = view.sky === 'rain' ? `, et ${skyWords(view)} ${view.mm >= HEAVY_MM ? 'annoncées' : 'annoncée'}` : view.sky === 'dry' ? ', et il va faire beau' : ''
-  return `Rien de prévu ${dates}${sky}`
+  const sky = view.sky === null ? '' : say(view.sky === 'dry' ? 'agenda.quiet.dry' : `agenda.quiet.${rainIs(view.mm)}`)
+  if (sundayOnly) return say('agenda.quiet.sunday', { day: dayAndMonth(sunday, lang), sky })
+  return say('agenda.quiet.dates', { days: say('event.days.and', { from: firstDay(saturday, sunday, lang), to: dayAndMonth(sunday, lang) }), sky })
 }
 
-const hasHour = (event: AgendaEvent) => event.start === event.end && event.startTime !== null
+const dayAndHour = ({ startTime }: AgendaEvent, day: string, lang: string) => (startTime ? `${day}, ${hour(startTime, lang)}` : day)
 
-/** When an event of this weekend takes place: "Samedi, 10h30", "Jusqu’au mardi 12 janvier". */
-export function weekendWhen(event: AgendaEvent, { weekend, today }: Pick<View, 'weekend' | 'today'>, hour: (time: string) => string) {
+/** When an event of this weekend takes place: "samedi, 10h30", "jusqu’au mardi 12 janvier". */
+export function weekendWhen(event: AgendaEvent, { weekend, today }: Pick<View, 'weekend' | 'today'>, lang: string) {
+  const say = sayIn(lang)
   const { saturday, sunday } = weekend
-  if (event.start === event.end) return `${weekdayName(event.start)}${hasHour(event) ? `, ${hour(event.startTime!)}` : ''}`
-  if (event.start >= saturday && event.start > today) {
-    if (event.end === sunday) return 'samedi et dimanche'
-    return `dès ${weekdayName(event.start)}, jusqu’au ${fullDay(event.end)}`
+  const { start, end } = event
+  if (start === end) return dayAndHour(event, weekdayName(start, lang), lang)
+  if (start >= saturday && start > today) {
+    const from = weekdayName(start, lang)
+    return end === sunday ? say('event.days.and', { from, to: weekdayName(end, lang) }) : say('event.days.from', { from, to: fullDay(end, lang) })
   }
-  return event.end === sunday ? 'jusqu’à dimanche' : `jusqu’au ${fullDay(event.end)}`
+  return end === sunday ? say('agenda.until.sunday') : say('agenda.until', { day: fullDay(end, lang) })
 }
 
-/** When an event takes place, on any day: "samedi 9 janvier, 10h30", "du 6 au 12 janvier". */
-export function when(event: AgendaEvent, today: string, hour: (time: string) => string, weekdays = false) {
-  if (event.start === event.end) return `${fullDay(event.start)}${hasHour(event) ? `, ${hour(event.startTime!)}` : ''}`
-  if (event.start < today) return `jusqu’au ${weekdays ? fullDay(event.end) : dayAndMonth(event.end)}`
-  return `du ${range(event.start, event.end, weekdays)}`
+/** When an event takes place, on any day: "samedi 9 janvier, 10h30", "du 6 au 12 janvier", "du 28 janvier au 1er février". */
+export function when(event: AgendaEvent, today: string, lang: string) {
+  const say = sayIn(lang)
+  const { start, end } = event
+  if (start === end) return dayAndHour(event, fullDay(start, lang), lang)
+  if (start < today) return say('agenda.until', { day: dayAndMonth(end, lang) })
+  return say('event.days.range', { from: firstDay(start, end, lang), to: dayAndMonth(end, lang) })
 }

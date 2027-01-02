@@ -6,11 +6,12 @@ import stored from '../src/data/agenda.json' with { type: 'json' }
 import { bigEventsIn } from '../src/lib/agenda/bigEvents.ts'
 import { calendarFile } from '../src/lib/agenda/calendarFile.ts'
 import { hasEventsToCome, parseAgenda, type Agenda, type AgendaEvent } from '../src/lib/agenda/data.ts'
-import { hour, isDay, parisDay, range } from '../src/lib/agenda/dates.ts'
+import { hour, isDay, parisDay } from '../src/lib/agenda/dates.ts'
 import { ageOf, priceOf, settingOf, venueOf, whenOf } from '../src/lib/agenda/facts.ts'
 import { articlePhoto, choosePhotos } from '../src/lib/agenda/photos.ts'
 import { eventSchema } from '../src/lib/agenda/schema.ts'
 import { quietWords, skyOf, stagesFrom, viewOn, weekendDates, weekendOf, weekendWhen, when } from '../src/lib/agenda/view.ts'
+import { agendaIn, eventIn } from '../src/lib/agenda/translate.ts'
 import { dayLabel, datesTogether, whereIs } from '../src/lib/agenda/words.ts'
 
 const agenda = parseAgenda(sample)!
@@ -99,7 +100,7 @@ test('7 January: everything is in one place, as on the drawing', () => {
 test('a quiet rainy weekend has its articles and the next events', () => {
   const view = viewOn('2027-01-01', agenda, isBig)
   assert.deepEqual(view.quiet, agenda.quiet.rain)
-  assert.equal(quietWords(view), 'Rien de prévu les 2 et 3 janvier, et des averses annoncées')
+  assert.equal(quietWords(view, 'fr'), 'Rien de prévu les 2 et 3 janvier, et des averses annoncées')
   assert.equal(view.soon.length, 3)
   const shown = [...view.soon, ...view.long, ...view.big, ...view.months.flatMap(({ events }) => events)]
   assert.equal(new Set(shown).size, agenda.events.length)
@@ -114,7 +115,7 @@ test("Sarah's own choice comes first, without appearing twice", () => {
 
 test('without a forecast, nothing is said of the weather and the dry list is used', () => {
   const view = viewOn('2027-03-09', { ...agenda, events: [] }, isBig)
-  assert.equal(quietWords(view), 'Rien de prévu les 13 et 14 mars')
+  assert.equal(quietWords(view, 'fr'), 'Rien de prévu les 13 et 14 mars')
   assert.deepEqual(view.quiet, agenda.quiet.dry)
   assert.deepEqual([view.soon, view.long, view.months, view.big], [[], [], [], []])
 })
@@ -125,25 +126,25 @@ test('the prepared stages follow one another over at least the next weekend', ()
   assert.deepEqual(spans('2027-01-10'), ['01-10 01-10', '01-11 01-16', '01-17 01-17'])
   const sunday = stagesFrom('2027-01-07', agenda, isBig)[1].view
   assert.deepEqual(slugs(sunday.thisWeekend), ['festival-cinema-japonais-contemporain'])
-  assert.equal(weekendDates(sunday.weekend), 'Dimanche 10 janvier')
+  assert.equal(weekendDates(sunday.weekend, 'fr'), 'Dimanche 10 janvier')
 })
 
 test('dates are written as people say them', () => {
   const view = { weekend: weekendOf('2027-01-07'), today: '2027-01-07' }
-  const words = (start: string, end: string, startTime: string | null = null) => weekendWhen(event({ start, end, startTime }), view, hour)
+  const words = (start: string, end: string, startTime: string | null = null) => weekendWhen(event({ start, end, startTime }), view, 'fr')
   assert.equal(words('2027-01-09', '2027-01-09', '10:30'), 'samedi, 10h30')
   assert.equal(words('2027-01-06', '2027-01-12'), 'jusqu’au mardi 12 janvier')
   assert.equal(words('2027-01-09', '2027-01-10'), 'samedi et dimanche')
   assert.equal(words('2027-01-10', '2027-02-08'), 'dès dimanche, jusqu’au lundi 8 février')
   assert.equal(words('2027-01-05', '2027-01-10'), 'jusqu’à dimanche')
-  assert.equal(when(event({ start: '2027-01-06', end: '2027-01-12' }), '2027-01-01', hour, true), 'du mercredi 6 au mardi 12 janvier')
-  assert.equal(range('2027-01-28', '2027-02-01'), '28 janvier au 1er février')
-  assert.equal(weekendDates(weekendOf('2027-07-31')), 'Samedi 31 juillet et dimanche 1er août')
-  assert.deepEqual(['14:00', '09:05'].map((time) => hour(time)), ['14h', '9h05'])
+  assert.equal(when(event({ start: '2027-01-06', end: '2027-01-12' }), '2027-01-01', 'fr'), 'du 6 au 12 janvier')
+  assert.equal(when(event({ start: '2027-01-28', end: '2027-02-01' }), '2027-01-01', 'fr'), 'du 28 janvier au 1er février')
+  assert.equal(weekendDates(weekendOf('2027-07-31'), 'fr'), 'Samedi 31 juillet et dimanche 1er août')
+  assert.deepEqual(['14:00', '09:05'].map((time) => hour(time, 'fr')), ['14h', '9h05'])
 })
 
 test('the calendar file is right for hours, whole days and nights', () => {
-  const file = (fields: Partial<AgendaEvent>) => calendarFile(event(fields), agenda.updatedAt)
+  const file = (fields: Partial<AgendaEvent>) => calendarFile(event(fields), agenda.updatedAt, 'fr')
   const winter = file({ start: '2027-01-09', end: '2027-01-09', startTime: '10:30', endTime: null })
   assert.match(winter, /\r\nDTSTART:20270109T093000Z\r\n/)
   assert.doesNotMatch(winter, /DTEND/)
@@ -159,10 +160,10 @@ test('the calendar file is right for hours, whole days and nights', () => {
 })
 
 test('search engines only get what is known', () => {
-  const known = eventSchema(event({ start: '2027-07-09', end: '2027-07-09', startTime: '10:30', endTime: null, price: null, prices: null, url: null }))
+  const known = eventSchema(event({ start: '2027-07-09', end: '2027-07-09', startTime: '10:30', endTime: null, price: null, prices: null, url: null }), 'fr')
   assert.equal(known.startDate, '2027-07-09T10:30:00+02:00')
   assert.ok(!('endDate' in known) && !('isAccessibleForFree' in known) && !('offers' in known) && !('description' in known))
-  const { offers } = eventSchema(event({ soldOut: true, prices: null }))
+  const { offers } = eventSchema(event({ soldOut: true, prices: null }), 'fr')
   assert.ok(offers && 'availability' in offers && offers.availability === 'https://schema.org/SoldOut')
 })
 
@@ -211,8 +212,8 @@ test('the short texts beside a name', () => {
   assert.equal(whereIs(event({ place: 'Le Grand Large', town: 'Saint-Malo' })), 'Le Grand Large, Saint-Malo')
   assert.equal(whereIs(event({ place: 'Port de Saint-Malo', town: 'Saint-Malo' })), 'Port de Saint-Malo')
   assert.equal(whereIs(event({ place: null, town: 'Dinard' })), 'Dinard')
-  assert.equal(dayLabel(event({ start: '2027-02-19', end: '2027-02-21' }), '2027-02-01').day, '19–21')
-  assert.deepEqual(dayLabel(event({ start: '2027-01-06', end: '2027-01-12' }), '2027-01-09'), { until: true, day: '12', weekday: 'mardi', shortWeekday: 'mar.' })
+  assert.equal(dayLabel(event({ start: '2027-02-19', end: '2027-02-21' }), '2027-02-01', 'fr').day, '19–21')
+  assert.deepEqual(dayLabel(event({ start: '2027-01-06', end: '2027-01-12' }), '2027-01-09', 'fr'), { until: true, day: '12', weekday: 'mardi', shortWeekday: 'mar.' })
   assert.equal(datesTogether('Rien de prévu les 2 et 3 janvier, et').replaceAll('\u00a0', '_'), 'Rien de prévu les_2_et_3_janvier, et')
 })
 
@@ -259,12 +260,77 @@ test('price, booking, age and venue: what is unknown has no line', () => {
 
 test('search engines and the calendar file get the venue, the hours and the prices', () => {
   const market = open({ ...night, place: 'Esplanade Saint-Vincent', address: '1 esplanade Saint-Vincent, 35400 Saint-Malo', lat: 48.65, lon: -2.02, price: 'paid', prices: [{ label: 'Adulte', amount: 9 }], age: { min: 3, max: null }, hours: [{ days: ['wed'], from: '14:00', to: null }, { dates: ['2026-12-24'], from: '11:00', to: '18:00' }] })
-  const schema = JSON.parse(JSON.stringify(eventSchema(market)))
+  const schema = JSON.parse(JSON.stringify(eventSchema(market, 'fr')))
   assert.deepEqual(schema.location.address, { '@type': 'PostalAddress', streetAddress: '1 esplanade Saint-Vincent', postalCode: '35400', addressLocality: 'Saint-Malo', addressCountry: 'FR' })
   assert.deepEqual(schema.eventSchedule.map(({ startTime, endTime }: { startTime: string; endTime?: string }) => [startTime, endTime]), [['14:00', undefined], ['11:00', '18:00']])
   assert.deepEqual(schema.offers, [{ '@type': 'Offer', url: market.url, name: 'Adulte', price: 9, priceCurrency: 'EUR' }].map((offer) => JSON.parse(JSON.stringify(offer))))
   assert.equal(schema.typicalAgeRange, '3-')
-  const file = calendarFile(market, agenda.updatedAt).replaceAll('\r\n ', '')
+  const file = calendarFile(market, agenda.updatedAt, 'fr').replaceAll('\r\n ', '')
   assert.match(file, /LOCATION:Esplanade Saint-Vincent\\, 1 esplanade Saint-Vincent\\, 35400 Saint-Malo\r\nGEO:48\.65;-2\.02/)
   assert.match(file, /Mercredi : 14h\\n24 déc\. : 11h à 18h\\nAdulte 9\u00a0€\\nDès 3 ans/)
+})
+
+// ---- In another language ----
+
+const translated = { name: 'Christmas market', words: 'Go at nightfall.', priceNote: null, priceLabels: [null, 'Students', null] }
+const fair = { name: 'Marché de Noël', words: 'Allez-y à la tombée de la nuit.', price: 'paid', priceNote: 'Gratuit le mercredi', prices: [{ label: 'Adulte', amount: 7.5 }, { label: 'Étudiant', amount: 6 }, { label: 'Enfant', amount: 5 }] }
+
+test('another language only shows what is translated, and a French name says so', () => {
+  const before = open(fair)
+  assert.equal(eventIn(before, 'fr'), before)
+  const plain = eventIn(before, 'en')
+  assert.deepEqual([plain.name, plain.nameLang, plain.words, plain.priceNote], ['Marché de Noël', 'fr', null, null])
+  const approved = eventIn(open({ ...fair, i18n: { en: translated } }), 'en')
+  assert.deepEqual([approved.name, approved.nameLang, approved.words, approved.priceNote], ['Christmas market', undefined, 'Go at nightfall.', null])
+  // A language nobody has translated yet.
+  assert.equal(eventIn(open({ ...fair, prices: null, i18n: { en: translated } }), 'de').nameLang, 'fr')
+})
+
+test('usual price names translate by themselves, and prices without a name become a range', () => {
+  const main = (fields: object) => priceOf(eventIn(open({ ...fair, ...fields }), 'en'), 'en')!.main
+  assert.deepEqual(main({ i18n: { en: translated } }), ['Adult €7.50', 'Students €6', 'Child €5'])
+  assert.deepEqual(main({}), ['€5 to €7.50'])
+  assert.deepEqual(main({ prices: [{ label: 'Étudiant', amount: 6 }] }), ['€6'])
+  // A price that is left out does not move the names of the others.
+  assert.deepEqual(main({ prices: [{ label: 'Adulte', amount: 'x' }, ...fair.prices.slice(1)], i18n: { en: translated } }), ['Students €6', 'Child €5'])
+  assert.deepEqual(priceOf(open({ ...fair, prices: [{ label: null, amount: 6 }, { label: null, amount: 9 }] }), 'fr')!.main, ['6\u00a0€', '9\u00a0€'])
+})
+
+test('the list in another language leaves out the phrase and the articles it has no version of', () => {
+  const given = parseAgenda({ ...sample, i18n: { en: { phrase: 'I keep what is worth the trip.' } } })!
+  assert.equal(agendaIn(given, 'en', () => true).phrase, 'I keep what is worth the trip.')
+  assert.equal(agendaIn({ ...agenda, i18n: null }, 'en', () => true).phrase, '')
+  assert.deepEqual(agendaIn(agenda, 'en', (path) => path === agenda.quiet.rain[1]).quiet.rain, [agenda.quiet.rain[1]])
+  // The published list is read again when Edito does not answer.
+  assert.deepEqual(parseAgenda(JSON.parse(JSON.stringify(given))), given)
+})
+
+test('a wrong translation is ignored', () => {
+  for (const i18n of [null, [], 'x', { en: null }, { en: { name: 3, words: '', priceLabels: 'x' } }, { '../x': translated }]) {
+    const { name, nameLang } = eventIn(open({ ...fair, i18n }), 'en')
+    assert.deepEqual([name, nameLang], ['Marché de Noël', 'fr'])
+  }
+})
+
+test('dates and hours in English', () => {
+  const view = { weekend: weekendOf('2027-01-07'), today: '2027-01-07' }
+  const words = (start: string, end: string, startTime: string | null = null) => weekendWhen(event({ start, end, startTime }), view, 'en')
+  assert.equal(weekendDates(view.weekend, 'en'), 'Saturday 9 and Sunday 10 January')
+  assert.equal(weekendDates(weekendOf('2027-07-31'), 'en'), 'Saturday 31 July and Sunday 1 August')
+  assert.equal(words('2027-01-09', '2027-01-09', '10:30'), 'Saturday, 10:30am')
+  assert.equal(words('2027-01-06', '2027-01-12'), 'until Tuesday 12 January')
+  assert.equal(words('2027-01-09', '2027-01-10'), 'Saturday and Sunday')
+  assert.equal(when(event({ start: '2027-01-06', end: '2027-01-12' }), '2027-01-01', 'en'), '6 to 12 January')
+  assert.equal(quietWords({ weekend: weekendOf('2027-01-01'), sky: 'rain', mm: 9 }, 'en'), 'Nothing planned for 2 and 3 January, with showers forecast')
+  assert.equal(dayLabel(event({ start: '2027-02-19', end: '2027-02-21' }), '2027-02-01', 'en').weekday, 'Fri to Sun')
+  assert.equal(datesTogether('Saturday 9 and Sunday 10 January').replaceAll('\u00a0', '_'), 'Saturday_9 and Sunday_10_January')
+})
+
+test('search engines and the calendar file in English', () => {
+  const market = eventIn(open({ ...night, ...fair, age: { min: 3, max: null }, soldOut: true, hours: [{ days: ['wed'], from: '14:00', to: null }, { dates: ['2026-12-24'], from: '11:00', to: '18:00' }], i18n: { en: translated } }), 'en')
+  const schema = JSON.parse(JSON.stringify(eventSchema(market, 'en')))
+  assert.deepEqual([schema.name, schema.description, schema.url, schema.offers[0].name], ['Christmas market', 'Go at nightfall.', `https://carnetsvanille.com/en/events/#${market.slug}`, 'Adult'])
+  const file = calendarFile(market, agenda.updatedAt, 'en').replaceAll('\r\n ', '')
+  assert.match(file, /SUMMARY:Christmas market\r\n/)
+  assert.match(file, /DESCRIPTION:Sold out\.\\nGo at nightfall\.\\nWednesday: 2pm\\n24 Dec: 11am to 6pm\\nAdult €7\.50\\, Students €6\\, Child €5\\nAges 3 and over/)
 })

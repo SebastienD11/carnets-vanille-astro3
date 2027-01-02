@@ -1,9 +1,9 @@
 // The .ics file behind "Ajouter à mon calendrier" (RFC 5545).
 import type { AgendaEvent } from './data.ts'
-import { addDays } from './dates.ts'
+import { sayIn } from '../../i18n/say.ts'
+import { addDays, capital } from './dates.ts'
 import { ageOf, priceOf, whenOf } from './facts.ts'
-
-const PAGE = 'https://carnetsvanille.com/agenda/'
+import { agendaUrl } from './path.ts'
 
 const escape = (text: string) => text.replace(/[\\;,]/g, '\\$&').replace(/\r?\n/g, '\\n')
 
@@ -40,20 +40,20 @@ export function parisInstant(day: string, time: string): Date {
 const stamp = (date: Date) => `${compact(date.toISOString().slice(0, 19))}Z`
 
 /** What the calendar has no field for: the hours that change with the day, the price, the age. */
-function factLines(event: AgendaEvent) {
-  const when = event.hours && !(event.startTime && event.start === event.end) ? whenOf(event, 'fr') : null
-  const price = priceOf(event, 'fr')
+function factLines(event: AgendaEvent, lang: string) {
+  const when = event.hours && !(event.startTime && event.start === event.end) ? whenOf(event, lang) : null
+  const price = priceOf(event, lang)
   return [
-    ...(when ? ('rows' in when ? when.rows.map(({ days, hours }) => `${days} : ${hours}`) : [when.text]) : []),
+    ...(when ? ('rows' in when ? when.rows.map((row) => sayIn(lang)('event.when.row', row)) : [when.text]) : []),
     ...(price ? [price.main.join(', '), ...price.notes] : []),
-    ageOf(event, 'fr')
+    ageOf(event, lang)
   ]
 }
 
-export function calendarFile(event: AgendaEvent, updatedAt: string) {
-  const link = `${PAGE}#${event.slug}`
+export function calendarFile(event: AgendaEvent, updatedAt: string, lang: string) {
+  const link = `${agendaUrl(lang)}#${event.slug}`
   const timed = event.startTime !== null && event.start === event.end
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Carnets Vanille//Agenda//FR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT']
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:-//Carnets Vanille//Agenda//${lang.toUpperCase()}`, 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT']
   lines.push(`UID:${event.slug}-${event.start}@carnetsvanille.com`, `DTSTAMP:${stamp(new Date(updatedAt))}`)
   if (timed) {
     lines.push(`DTSTART:${stamp(parisInstant(event.start, event.startTime!))}`)
@@ -70,7 +70,7 @@ export function calendarFile(event: AgendaEvent, updatedAt: string) {
     `SUMMARY:${escape(event.name)}`,
     `LOCATION:${escape(event.address ? [event.place, event.address].filter(Boolean).join(', ') : [event.place, event.town].filter(Boolean).join(', '))}`,
     ...(event.lat !== null ? [`GEO:${event.lat};${event.lon}`] : []),
-    `DESCRIPTION:${escape([event.soldOut && 'Complet.', event.words, ...factLines(event), event.url, link].filter(Boolean).join('\n'))}`,
+    `DESCRIPTION:${escape([event.soldOut && `${capital(sayIn(lang)('event.soldOut'))}.`, event.words, ...factLines(event, lang), event.url, link].filter(Boolean).join('\n'))}`,
     `URL:${link}`,
     'END:VEVENT',
     'END:VCALENDAR'

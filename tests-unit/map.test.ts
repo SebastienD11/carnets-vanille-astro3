@@ -5,15 +5,18 @@ import sample from './places-sample.json' with { type: 'json' }
 import stored from '../src/data/places.json' with { type: 'json' }
 import { parseAgenda } from '../src/lib/agenda/data.ts'
 import agendaSample from './agenda-sample.json' with { type: 'json' }
-import { numberPlaces, titleOf, writeNumbers } from '../src/lib/map/article.ts'
+import { sayIn } from '../src/i18n/say.ts'
+import { numberPlaces, numbersIn, titleOf, writeNumbers } from '../src/lib/map/article.ts'
 import { findPlaces, searchable } from '../src/lib/map/find.ts'
 import { frameFor, FRAMES } from '../src/lib/map/frame.ts'
 import { arrange, arrangeEvents, datesOf, RADIUS, type Box, type Mark } from '../src/lib/map/layout.ts'
 import { ENOUGH, hasEnough, listToShow, parsePlaces, wayTo, type Place } from '../src/lib/map/places.ts'
 import { readState, writeState } from '../src/lib/map/state.ts'
+import { placeIn } from '../src/lib/map/translate.ts'
 import { decodeTile, encodeTile, hasTile, tileFor } from '../src/lib/map/tile.ts'
 
 const list = parsePlaces(sample)!
+const [fr, en] = [sayIn('fr'), sayIn('en')]
 const place = (fields: Partial<Place>): Place => ({ ...list.places[0], ...fields })
 const many = (count: number) => ({ ...sample, places: sample.places.slice(0, count) })
 
@@ -82,7 +85,7 @@ test('the numbers are the same when the article is cut in pieces', () => {
 test('an article with fewer than three places has no map', () => {
   assert.equal(numberPlaces('/creperies/', '<h2>Gallo</h2>', article.slice(0, 2)), null)
   assert.equal(numberPlaces('/autre/', '<h2>Gallo</h2>', article), null)
-  assert.equal(titleOf(article.map((item) => ({ ...item, type: 'manger', sub: 'Crêperie' }))), 'Les 3 crêperies')
+  assert.equal(titleOf(article.map((item) => ({ ...item, type: 'manger', sub: 'Crêperie' })), fr), 'Les 3 crêperies')
 })
 
 test('on every small map the numbers are on the picture, apart from each other', () => {
@@ -120,9 +123,9 @@ test('pins never overlap, and a small choice of places is shown whole', () => {
 
 test('the date of an event moves out from under the panel', () => {
   const event = { id: 'a', start: '2027-01-17', end: '2027-01-17', x: 220, y: 200, lat: 48.65, lon: -2.02 }
-  const [label] = arrangeEvents([event], '2027-01-02', () => 100, [{ left: 0, right: 200, top: 0, bottom: 400 }])
+  const [label] = arrangeEvents([event], () => '17 janv.', () => 100, [{ left: 0, right: 200, top: 0, bottom: 400 }])
   assert.ok(label.x + label.dx - label.width / 2 > 200)
-  assert.equal(arrangeEvents([event], '2027-01-02', () => 100)[0].dx, 0)
+  assert.equal(arrangeEvents([event], () => '17 janv.', () => 100)[0].dx, 0)
 })
 
 test('names find a place in any crowd of numbers', () => {
@@ -167,12 +170,12 @@ test('on a small map, a name takes any free side before it is left out', () => {
 
 test('the dates on the map: one label for a place, and labels never touch', () => {
   const on = (id: string, start: string, end = start) => ({ id, start, end })
-  assert.equal(datesOf([on('a', '2027-01-17')], '2027-01-02'), '17 janv.')
-  assert.equal(datesOf([on('a', '2027-01-06', '2027-01-12')], '2027-01-02'), 'Du 6 au 12 janv.')
-  assert.equal(datesOf([on('a', '2026-11-27', '2027-01-06')], '2027-01-02'), 'Jusqu’au 6 janv.')
-  assert.equal(datesOf([on('a', '2027-01-09'), on('b', '2027-01-24'), on('c', '2027-01-29')], '2027-01-02'), '9, 24 et 29 janv.')
+  assert.equal(datesOf([on('a', '2027-01-17')], '2027-01-02', 'fr', fr), '17 janv.')
+  assert.equal(datesOf([on('a', '2027-01-06', '2027-01-12')], '2027-01-02', 'fr', fr), 'Du 6 au 12 janv.')
+  assert.equal(datesOf([on('a', '2026-11-27', '2027-01-06')], '2027-01-02', 'fr', fr), 'Jusqu’au 6 janv.')
+  assert.equal(datesOf([on('a', '2027-01-09'), on('b', '2027-01-24'), on('c', '2027-01-29')], '2027-01-02', 'fr', fr), '9, 24 et 29 janv.')
   const events = Array.from({ length: 12 }, (_, index) => ({ ...on(String(index), `2027-01-${10 + index}`), x: index * 9, y: (index % 3) * 8, lat: 48, lon: -2 }))
-  const labels = arrangeEvents(events, '2027-01-02', (text) => text.length * 8)
+  const labels = arrangeEvents(events, (group) => datesOf(group, '2027-01-02', 'fr', fr), (text) => text.length * 8)
   assert.equal(labels.flatMap(({ events }) => events).length, 12)
   labels.forEach((a, index) => labels.slice(0, index).forEach((b) => assert.ok(Math.abs(a.x + a.dx - b.x - b.dx) >= (a.width + b.width) / 2 || Math.abs(a.y + a.dy - b.y - b.dy) >= 34)))
 })
@@ -187,16 +190,16 @@ test('the address keeps the filters, and forgets what does not exist', () => {
 })
 
 test('the search knows related words and small mistakes', () => {
-  const places = [searchable('a', 'Crêperie Gallo Saint-Malo'), searchable('b', 'Plage du Sillon')]
-  for (const query of ['gallo', 'galette', 'galete', 'CREPERIE', 'crêp']) assert.deepEqual([...findPlaces(places, query)!], ['a'], query)
-  assert.equal(findPlaces(places, ' '), null)
-  assert.equal(findPlaces(places, 'zzzz')!.size, 0)
-  assert.equal(findPlaces(places, 'plage gallo')!.size, 0)
+  const places = [searchable('a', 'Crêperie Gallo Saint-Malo', 'fr'), searchable('b', 'Plage du Sillon', 'fr')]
+  for (const query of ['gallo', 'galette', 'galete', 'CREPERIE', 'crêp']) assert.deepEqual([...findPlaces(places, query, 'fr')!], ['a'], query)
+  assert.equal(findPlaces(places, ' ', 'fr'), null)
+  assert.equal(findPlaces(places, 'zzzz', 'fr')!.size, 0)
+  assert.equal(findPlaces(places, 'plage gallo', 'fr')!.size, 0)
 })
 
 test('distances are said the way one would', () => {
-  assert.equal(wayTo(40), '1 min à pied')
-  assert.match(wayTo(12_000), /^à \d+\skm$/)
+  assert.equal(wayTo(40, fr), '1 min à pied')
+  assert.match(wayTo(12_000, fr), /^à \d+\skm$/)
 })
 
 test('a tile comes back as it was written, and past the edge a wider one is used', () => {
@@ -205,4 +208,32 @@ test('a tile comes back as it was written, and past the edge a wider one is used
   assert.deepEqual(Object.entries(back.shapes).map(([kind, lines]) => [kind, lines!.map((line) => [...line])]).sort(), Object.entries(tile.shapes).sort())
   assert.equal(hasTile(14, 0, 0), false)
   assert.equal(tileFor(14, 0, 0), null)
+})
+
+test('a translated article keeps the numbers of the original, in the headings that name the same places', () => {
+  const names = { solidor: 'Tour Solidor', national: 'Fort National', sillon: 'Plage du Sillon', port: 'Le port' }
+  const places = Object.entries(names).map(([id, name]) => place({ id, name, articles: ['/forts/'] }))
+  const numbered = numberPlaces('/forts/', '<h2>Fort National</h2><h2>La tour Solidor</h2><h2>Plage du Sillon</h2>', places)!
+  const html = '<h2>Solidor Tower</h2><h3>The National Fort</h3><h3>The harbour</h3><h3>Sillon Beach or the National Fort?</h3><h3>Near the Sillon</h3>'
+  assert.deepEqual([...numbersIn(html, numbered, 'en').headings], [[1, 1], [0, 2]])
+  // Nothing is known of how this language names the kinds of places: only the names that stay the same.
+  assert.deepEqual([...numbersIn('<h2>Fort National</h2><h2>Solidor Turm</h2>', numbered, 'de').headings], [[0, 1]])
+})
+
+test('a place in English keeps its name, and shows only translated texts', () => {
+  const given = { ...sample.places[0], sub: 'crêperie', words: 'Ma préférée.' }
+  const read = (i18n?: object) => placeIn(parsePlaces({ ...sample, places: [{ ...given, i18n }] })!.places[0], 'en')
+  assert.deepEqual([read().name, read().sub, read().words], [given.name, null, null])
+  const { sub, words } = read({ en: { sub: 'crêperie', words: 'My favourite.' } })
+  assert.deepEqual([sub, words], ['crêperie', 'My favourite.'])
+})
+
+test('the texts of the map in English', () => {
+  const on = (id: string, start: string, end = start) => ({ id, start, end })
+  const dates = (...events: ReturnType<typeof on>[]) => datesOf(events, '2027-01-02', 'en', en)
+  assert.equal(dates(on('a', '2027-01-06', '2027-01-12')), '6 to 12 Jan')
+  assert.equal(dates(on('a', '2027-01-09'), on('b', '2027-01-24'), on('c', '2027-01-29')), '9, 24 and 29 Jan')
+  assert.equal(wayTo(40, en), '1 min walk')
+  assert.equal(titleOf(article.map((item) => ({ ...item, type: 'plage', sub: 'plage' })), en), 'The 3 beaches')
+  assert.deepEqual([...findPlaces([searchable('a', 'Plage du Sillon Beach', 'en')], 'beaches', 'en')!], ['a'])
 })

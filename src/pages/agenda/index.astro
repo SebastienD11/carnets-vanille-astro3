@@ -1,29 +1,5 @@
 ---
-// The calendar of events, in French only. The events come from Edito, see docs/AGENDA.md.
-import '../../styles/agenda.css'
-import AgendaStages from '../../components/agenda/AgendaStages.astro'
-import AgendaView from '../../components/agenda/AgendaView.astro'
-import Layout from '../../layouts/Layout.astro'
-import { bigEventsIn } from '../../lib/agenda/bigEvents'
-import { agendaSeo } from '../../lib/agenda/page'
-import { buildDay, getAgenda } from '../../lib/agenda/source'
-import { stagesFrom, type View } from '../../lib/agenda/view'
-import { featuredPhoto, headingsOf } from '../../lib/content'
-import { EVENTS_POST_ID } from '../../lib/site'
-import { getPostById } from '../../lib/wordpress'
-
-const agenda = await getAgenda()
-const today = buildDay()
-const article = await getPostById(EVENTS_POST_ID, 'fr')
-const stages = stagesFrom(today, agenda, bigEventsIn(headingsOf(article?.content.rendered ?? '')))
+import Agenda from '../../templates/Agenda.astro'
 ---
 
-<Layout seo={{ yoast: agendaSeo(agenda, today, article && featuredPhoto(article)), alternates: [] }} headerOverlay="vanille">
-  <main data-agenda>
-    <AgendaStages stages={stages}>{(view: View) => <AgendaView view={view} agenda={agenda} />}</AgendaStages>
-  </main>
-</Layout>
-
-<script>
-  import '../../lib/agenda/open'
-</script>
+<Agenda />

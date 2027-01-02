@@ -3,9 +3,11 @@ import { Image } from 'astro:assets'
 import { getRelativeLocaleUrl } from 'astro:i18n'
 import { decode } from 'html-entities'
 import portrait from '../images/sarah.webp'
+import { sayIn } from '../i18n/say'
 import { useTranslations } from '../i18n/ui'
 import { afterIntroduction, featuredPhoto, formatDate, formatMonth, processContent } from '../lib/content'
 import { withMap } from '../lib/map/inArticle'
+import { originalOf } from '../lib/pairing'
 import { AUTHOR_PHOTO_ALT, EVENTS_POST_ID, getSite } from '../lib/site'
 import { getCommentsFor, getRelatedPosts, getTermsOf, type Post } from '../lib/wordpress'
 import AgendaBlock from '../components/agenda/AgendaBlock.astro'
@@ -32,12 +34,10 @@ const photo = featuredPhoto(post)
 const content = processContent(post.content.rendered)
 // The article on the year's events shows this weekend's: before its first section on desktop, right under the
 // title on phones and tablets. Only one of the two is ever displayed.
-const hasAgenda = post.id === EVENTS_POST_ID
+const hasAgenda = (await originalOf(post))?.id === EVENTS_POST_ID
 const { segments, map } = hasAgenda
   ? { segments: afterIntroduction(content.segments, { type: 'agenda' }), map: null }
-  : lang === 'fr'
-    ? await withMap(post, content.segments)
-    : { segments: content.segments, map: null }
+  : await withMap(post, content.segments, lang)
 const { toc } = content
 const { categories, tags } = await getTermsOf(post, lang)
 const related = await getRelatedPosts(post, lang)
@@ -110,7 +110,7 @@ const TOC_PREVIEW = 3
                 <ol class="flex flex-col gap-2.5 text-sm leading-snug" data-toc>
                   {hasAgenda && (
                     <li>
-                      <a href="#ce-week-end" class="text-muted hover:text-body aria-[current=true]:font-extrabold aria-[current=true]:text-body">Ce week-end</a>
+                      <a href="#ce-week-end" class="text-muted hover:text-body aria-[current=true]:font-extrabold aria-[current=true]:text-body">{sayIn(lang)('agenda.weekend')}</a>
                     </li>
                   )}
                   {toc.map((entry) => (

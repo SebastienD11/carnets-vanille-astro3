@@ -1,6 +1,6 @@
 # The calendar of events
 
-`/agenda/` (French only) and the yellow block in the article `/evenements-saint-malo/`. Both are made by the
+`/agenda/`, `/en/events/` and the yellow block in the article `/evenements-saint-malo/`. Both are made by the
 build. Nothing is added in WordPress: the block recognises the article by its id (`EVENTS_POST_ID`).
 The French Home's tile "Les événements" opens the calendar, with the article's photo (`opens` in `src/lib/site.ts`).
 
@@ -44,6 +44,27 @@ The page also holds the next two periods (Sunday, next week). `stages.js` picks 
 is painted, and hides what is over. So it stays right for about a week without a build. After that the top
 of the page becomes "L’agenda de Saint-Malo et autour", without a weekend.
 
+## In another language
+
+The page, the map (`/en/map/`) and the small maps are the same code in every language. Nothing is translated by a
+machine:
+
+- The words of the page are in `src/i18n/ui.ts` (`agenda.`, `event.`, `map.`). A missing one stops the build: these
+  pages never fall back on French.
+- Days, hours, prices, ages, inside or outside are written from Edito's fields. So are the usual price names (Adulte,
+  Enfant, Réduit).
+- Sarah's texts come from Edito, translated and approved: `i18n.en` of an event (`name`, `words`, `priceNote`,
+  `priceLabels`), of the list (`phrase`), of a place (`sub`, `words`). Without a translation a name stays French, marked
+  `lang="fr"`; any other text is left out. When a price name is missing, the prices become "€5 to €7.50".
+- Edito names every article by its French address. `src/lib/pairing.ts` finds the other version. An article without one
+  is left out. Two links lead to the French article instead and say "in French": a place's, and the events article's.
+- An article's small map has the same picture, places and numbers as the French one. The headings that clearly name a
+  place get its number (`numbersIn` in `src/lib/map/article.ts`); the other numbers open the map.
+
+To add a language: its texts in `ui.ts`, its dates in `lib/agenda/dates.ts`, its tag in `i18n/say.ts`, its addresses in
+`lib/agenda/path.ts` and `lib/map/path.ts`, its page files beside `src/pages/en/events/` and `src/pages/en/map/`, and
+the kinds of places in its headings (`KIND_WORDS`). `tests-unit/i18n.test.ts` says what is missing.
+
 ## Looking at another day or another list
 
 Outside production builds only:
@@ -53,4 +74,5 @@ AGENDA_TODAY=2027-01-07 npm run dev
 AGENDA_FILE=tests-unit/agenda-sample.json npm run dev
 ```
 
-`npm run test:unit` covers the rules, `tests/agenda.spec.ts` the page.
+`npm run test:unit` covers the rules, `tests/agenda.spec.ts` the page, `tests/english.spec.ts` the
+English pages.

@@ -1,10 +1,14 @@
 // Gets the places, once per build. Same rules as the calendar (agenda/source.ts): without a good answer from
 // Edito, the last good list is used, from the site already online or from the code.
 import { inferRemoteSize } from 'astro:assets'
+import { decode } from 'html-entities'
 import stored from '../../data/places.json'
+import { SOURCE } from '../../i18n/say'
 import type { Photo } from '../content'
 import { fromEdito, fromFile, fromSite, SITE_ONLINE } from '../edito'
+import { addressOf, articlesAt } from '../pairing'
 import { hasEnough, inOrder, listToShow, parsePlaces, type Place, type PlaceList } from './places'
+import { placeIn } from './translate'
 
 async function load(): Promise<PlaceList> {
   const given = await fromFile('PLACES_FILE', parsePlaces)
@@ -52,3 +56,25 @@ export const getPlaces = () =>
   (places ??= getShownList().then((list) => (hasEnough(list) ? Promise.all(inOrder(list.places).map(withSize)) : [])))
 
 export const hasMap = async () => hasEnough(await getShownList())
+
+/** A place as one language shows it. */
+export type PlaceShown = PlaceWithPhoto & {
+  /** The names of its articles in an address, as in /carte/?article=creperies-saint-malo. */
+  slugs: string[]
+  /** Her main article on the place, when it is online. In French when there is none in this language. */
+  article: { href: string; lang: string } | null
+}
+
+export async function getPlacesIn(lang: string): Promise<{ places: PlaceShown[]; /** By the articles' names. */ titles: Record<string, string> }> {
+  const all = await getPlaces()
+  const paths = [...new Set(all.flatMap(({ articles }) => articles))]
+  const [own, originals] = await Promise.all([articlesAt(paths, lang), articlesAt(paths, SOURCE)])
+  const places = all.map((place) => {
+    const first = (posts: typeof own, lang: string) => {
+      const post = place.articles.flatMap((path) => posts.get(path) ?? [])[0]
+      return post && { href: addressOf(post, lang), lang }
+    }
+    return { ...placeIn(place, lang), slugs: place.articles.flatMap((path) => own.get(path)?.slug ?? []), article: first(own, lang) ?? first(originals, SOURCE) ?? null }
+  })
+  return { places, titles: Object.fromEntries([...own.values()].map(({ slug, title }) => [slug, decode(title.rendered)])) }
+}

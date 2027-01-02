@@ -1,6 +1,7 @@
 // The small map in an article: which places it shows, their numbers, and the headings that get the same number.
 // Nothing is written in WordPress: this reads the article as it is.
 // No runtime imports besides relative .ts files, so Node can run the unit tests without a build.
+import type { Key, Say } from '../../i18n/fill.ts'
 import type { Place } from './places.ts'
 
 type Named = Pick<Place, 'id' | 'name' | 'type' | 'articles'>
@@ -10,7 +11,7 @@ export const MIN_IN_ARTICLE = 3
 /** With more than this, only the places that have their own heading are shown. */
 const MANY = 12
 
-export const plainWords = (text: string) =>
+export const plainWords = (text: string): string[] =>
   text
     .replace(/œ/gi, 'oe')
     .normalize('NFD')
@@ -93,6 +94,67 @@ export function numberPlaces<Item extends Named>(path: string, html: string, all
   return { places, headings: new Map(inHeadings.map(({ id }, index) => [ranks.get(id)!, index + 1])) }
 }
 
+// ---- The same article in another language ----
+
+/** What a kind of place is called in the headings of a translated article. The rest of a name stays as it is. */
+const KIND_WORDS: Record<string, Record<string, string>> = {
+  en: {
+    abbaye: 'abbey',
+    aquarium: 'aquarium',
+    cap: 'cape',
+    cathedrale: 'cathedral',
+    chapelle: 'chapel',
+    chateau: 'castle',
+    creperie: 'creperie',
+    eglise: 'church',
+    fort: 'fort',
+    hotel: 'hotel',
+    ile: 'island',
+    jardin: 'garden',
+    jardins: 'gardens',
+    manoir: 'manor',
+    marche: 'market',
+    musee: 'museum',
+    national: 'national',
+    parc: 'park',
+    parking: 'parking',
+    phare: 'lighthouse',
+    plage: 'beach',
+    pointe: 'pointe',
+    port: 'harbour',
+    remparts: 'ramparts',
+    tour: 'tower'
+  }
+}
+const SMALL_WORDS = new Set(['a', 'au', 'aux', 'd', 'de', 'des', 'du', 'et', 'l', 'la', 'le', 'les'])
+
+/** The only place a translated heading names: "Solidor Tower" is "La tour Solidor". Every word of the name has to be
+ *  there, and a name made of common words only ("Le port") is never sure enough. */
+function placeInTranslated(heading: string, places: Named[], lang: string): Named | null {
+  if (heading.includes('?')) return null
+  const kinds = KIND_WORDS[lang] ?? {}
+  const words = plainWords(heading)
+  const found = places.flatMap((place) => {
+    const key = plainWords(place.name).filter((word) => !SMALL_WORDS.has(word))
+    const isNamed = key.some((word) => !(word in kinds)) || key.length > 1
+    const isWhole = key.every((word) => words.includes(word) || words.includes(kinds[word] ?? word))
+    return isNamed && isWhole ? [{ place, key }] : []
+  })
+  const meant = found.filter((a) => !found.some((b) => b !== a && b.key.length > a.key.length && a.key.every((word) => b.key.includes(word))))
+  return meant.length === 1 ? meant[0].place : null
+}
+
+/** The translated article keeps the map of the original: same places, same numbers. Only the headings are its own. */
+export function numbersIn<Item extends Named>(html: string, { places }: Numbered<Item>, lang: string): Numbered<Item> {
+  const named = [...html.matchAll(HEADING)].map(([, , , inner]) => placeInTranslated(textOf(inner), places, lang)?.id)
+  const headings = new Map<number, number>()
+  places.forEach(({ id }, index) => {
+    const ranks = named.flatMap((other, rank) => (other === id ? [rank] : []))
+    if (ranks.length > 0 && ranks.length < 3) headings.set(ranks[0], index + 1)
+  })
+  return { places, headings }
+}
+
 /** The address of a place inside an article, for the numbers of the small map. */
 export const anchorOf = (id: string) => `lieu-${id}`
 
@@ -111,19 +173,20 @@ export function writeNumbers(html: string, { places, headings }: Numbered<Named>
 
 // ---- The picture and what stands on it ----
 
-const KINDS: Record<string, string> = {
-  crêperie: 'crêperies',
-  restaurant: 'restaurants',
-  plage: 'plages',
-  hôtel: 'hôtels',
-  parking: 'parkings',
-  fort: 'forts',
-  malouinière: 'malouinières'
+/** Edito's own words for a kind of place, when several of them have a name of their own. */
+const KINDS: Record<string, Key> = {
+  crêperie: 'map.places.crêperie',
+  restaurant: 'map.places.restaurant',
+  plage: 'map.places.plage',
+  hôtel: 'map.places.hôtel',
+  parking: 'map.places.parking',
+  fort: 'map.places.fort',
+  malouinière: 'map.places.malouinière'
 }
-/** "Les 8 crêperies de l’article", or "adresses" when they are not all the same. */
-export function titleOf(places: Pick<Place, 'sub' | 'type'>[]) {
+/** "Les 8 crêperies", or "adresses" when they are not all the same. `places` are as Edito gives them. */
+export function titleOf(places: Pick<Place, 'sub' | 'type'>[], say: Say) {
   const subs = new Set(places.map(({ sub }) => sub?.toLowerCase() ?? ''))
   const kind = subs.size === 1 ? KINDS[[...subs][0]] : undefined
   const sights = places.every(({ type }) => type === 'voir' || type === 'plage')
-  return `Les ${places.length} ${kind ?? (sights ? 'lieux' : 'adresses')}`
+  return say('map.block.title', { count: places.length, kind: say(kind ?? (sights ? 'map.places.sights' : 'map.places.any')) })
 }

@@ -2,6 +2,7 @@
 // reader presses changes the address, then the page follows it. So refresh, back and sharing just work.
 //
 // The list is already in the page. Leaflet and the map's drawing come after it, and the list does not need them.
+import { fill, type Say } from '../../i18n/fill.ts'
 import { distance, wayTo } from './places.ts'
 import { findPlaces, searchable } from './find.ts'
 import type { MapScreen } from './screen.ts'
@@ -15,7 +16,11 @@ const list = one('[data-places]')
 const items = all('.mp-place')
 const scroller = one('[data-scroll]')
 const field = one<HTMLInputElement>('[data-search]')
-const titles: Record<string, string> = JSON.parse(one('[data-articles][type]').textContent!)
+/** The names of the articles, and the texts of ui.ts this script needs. */
+const given: { titles: Record<string, string>; texts: Record<string, string> } = JSON.parse(one('[data-given]').textContent!)
+const { titles } = given
+const lang = document.documentElement.lang
+const say: Say = (key, values) => fill(given.texts[key], values)
 const filters = all('[data-filter]')
 const months = all('[data-month-chip]')
 
@@ -28,14 +33,14 @@ const places = items.map((item, rank) => ({
   lat: Number(item.dataset.lat),
   lon: Number(item.dataset.lon),
   photo: item.querySelector<HTMLImageElement>('img.mp-thumb'),
-  articles: item.dataset.articles!.split(' ').map((path) => path.replaceAll('/', ''))
+  articles: item.dataset.articles!.split(' ')
 }))
 export type ListedPlace = (typeof places)[number]
 const byId = new Map(places.map((place) => [place.id, place]))
 const index = places.map(({ id, item, type }) => {
   const label = filters.find(({ dataset }) => dataset.filter === type)?.textContent ?? ''
   const text = ['.mp-name', '.mp-line', '.mp-card-body > p', '.mp-words p'].flatMap((selector) => all(selector, item).map((element) => element.textContent))
-  return searchable(id, [label, ...text].join(' '))
+  return searchable(id, [label, ...text].join(' '), lang)
 })
 
 const events = all('.mp-event').map((item) => ({
@@ -73,14 +78,13 @@ const isSheet = () => matchMedia('(max-width: 1023px)').matches
 // ---- What the address asks for ----
 
 function shown(): ListedPlace[] {
-  const found = findPlaces(index, state.q)
+  const found = findPlaces(index, state.q, lang)
   return places.filter(
     ({ id, type, articles }) => (!state.type || state.type === type) && (!state.article || articles.includes(state.article)) && (!found || found.has(id))
   )
 }
 
-const quoted = (text: string) => `« ${text} »`
-const many = (count: number) => (count === 0 ? 'Aucune adresse' : count === 1 ? '1 adresse' : `${count} adresses`)
+const many = (count: number) => say(count === 0 ? 'map.screen.places.none' : count === 1 ? 'map.screen.place' : 'map.screen.places', { count })
 
 function render(before: State | null) {
   const visible = shown()
@@ -101,12 +105,12 @@ function render(before: State | null) {
 
   const empty = one('[data-empty]')
   empty.hidden = visible.length > 0 || state.type === 'evenements'
-  one('p', empty).textContent = state.q ? `Rien pour ${quoted(state.q.trim())} ici.` : 'Aucune adresse ici.'
-  one('[data-clear]', empty).textContent = state.type && state.q ? 'Chercher partout' : 'Voir toutes les adresses'
+  one('p', empty).textContent = state.q ? say('map.screen.empty.search', { query: state.q.trim() }) : say('map.screen.empty')
+  one('[data-clear]', empty).textContent = say(state.type && state.q ? 'map.screen.everywhere' : 'map.screen.everything')
 
   const article = one('[data-article]')
   article.hidden = !state.article
-  one('span', article).textContent = state.article ? `${many(visible.length)} de mon article ${quoted(titles[state.article])}.` : ''
+  one('span', article).textContent = state.article ? say('map.screen.article', { count: many(visible.length), title: titles[state.article] }) : ''
 
   const month = state.mois || months[0]?.dataset.monthChip
   for (const chip of months) chip.setAttribute('aria-pressed', String(chip.dataset.monthChip === month))
@@ -119,13 +123,13 @@ function render(before: State | null) {
   one('[data-count]').textContent = state.lieu
     ? ''
     : state.type === 'evenements'
-      ? `${onMap.length} événement${onMap.length > 1 ? 's' : ''}`
+      ? say(onMap.length > 1 ? 'map.screen.events' : 'map.screen.event', { count: onMap.length })
       : many(visible.length)
 
   screen?.show({ places: state.type === 'evenements' ? [] : visible, events: state.type === 'evenements' ? onMap : [], open: byId.get(state.lieu) ?? null, event: state.sortie })
 }
 
-/** "À deux pas": the three nearest places of any kind, made from the list's own rows. */
+/** The three nearest places of any kind, made from the list's own rows. */
 function fillNear(place: ListedPlace) {
   const box = one('[data-near]', place.item)
   if (box.childElementCount > 0) return
@@ -138,7 +142,7 @@ function fillNear(place: ListedPlace) {
   if (near.length === 0) return
   const title = document.createElement('h3')
   title.className = 'mp-near-title'
-  title.textContent = 'À deux pas'
+  title.textContent = say('map.screen.close')
   const rows = document.createElement('ul')
   for (const { other, metres } of near) {
     const row = document.createElement('li')
@@ -151,10 +155,12 @@ function fillNear(place: ListedPlace) {
     const name = document.createElement('strong')
     name.className = 'mp-name'
     name.textContent = other.name
-    one('h3', text).replaceWith(name)
+    const title = one('h3', text)
+    if (title.lang) name.lang = title.lang
+    title.replaceWith(name)
     const parts = all('.cv-dots > *', text)
     parts.slice(1).forEach((part) => part.remove())
-    parts[0].after(Object.assign(document.createElement('span'), { textContent: wayTo(metres) }))
+    parts[0].after(Object.assign(document.createElement('span'), { textContent: wayTo(metres, say) }))
     button.append(thumb, text)
     row.append(button)
     rows.append(row)
@@ -278,20 +284,20 @@ scroller.addEventListener('pointerleave', () => screen?.point(null))
 
 const note = one('[data-note]')
 let noteTimer = 0
-export function say(text: string) {
+function tell(text: string) {
   note.textContent = text
   clearTimeout(noteTimer)
   noteTimer = window.setTimeout(() => (note.textContent = ''), 5000)
 }
 
 function locate(button: HTMLElement) {
-  if (!('geolocation' in navigator)) return say('Votre position n’est pas disponible.')
+  if (!('geolocation' in navigator)) return tell(say('map.screen.noPosition'))
   button.setAttribute('aria-busy', 'true')
   navigator.geolocation.getCurrentPosition(
     ({ coords }) => {
       button.removeAttribute('aria-busy')
       const position = { lat: coords.latitude, lon: coords.longitude }
-      if (!screen?.covers(position)) return say('Vous êtes hors de la carte pour l’instant.')
+      if (!screen?.covers(position)) return tell(say('map.screen.outside'))
       here = position
       button.setAttribute('aria-pressed', 'true')
       sortByDistance()
@@ -299,7 +305,7 @@ function locate(button: HTMLElement) {
     },
     ({ code }) => {
       button.removeAttribute('aria-busy')
-      say(code === 1 ? 'Autorisez la position dans votre navigateur pour vous voir sur la carte.' : 'Votre position n’est pas disponible.')
+      tell(say(code === 1 ? 'map.screen.allow' : 'map.screen.noPosition'))
     },
     { enableHighAccuracy: true, timeout: 10_000, maximumAge: 60_000 }
   )
@@ -311,7 +317,7 @@ function sortByDistance() {
   list.append(...sorted.map(({ item }) => item))
   for (const place of places) {
     const way = one('[data-way]', place.item)
-    way.textContent = wayTo(distance(here!, place))
+    way.textContent = wayTo(distance(here!, place), say)
     way.hidden = false
     // In the place of the town, so every row keeps its height.
     ;(way.previousElementSibling as HTMLElement).hidden = true
@@ -335,7 +341,9 @@ async function start() {
     const { makeScreen } = await import('./screen.ts')
     screen ??= makeScreen(root, places, {
       open: (id) => openPlace(id, null),
+      lang,
       say,
+      tell,
       ready: () => (wait.hidden = true),
       failed: giveUp
     })

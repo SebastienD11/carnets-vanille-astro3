@@ -1,7 +1,7 @@
 # The map of places
 
-`/carte/` (French only) and the small maps in the articles. Both are made by the build. Nothing is added in
-WordPress.
+`/carte/`, `/en/map/` and the small maps in the articles. Both are made by the build. Nothing is added in
+WordPress. For the other languages, see [AGENDA.md](AGENDA.md#in-another-language).
 
 ## Where the places come from
 

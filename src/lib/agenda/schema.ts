@@ -2,10 +2,9 @@
 import { parisInstant } from './calendarFile.ts'
 import type { AgendaEvent } from './data.ts'
 import { addDays } from './dates.ts'
+import { agendaUrl } from './path.ts'
 
 const DAYS = { mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday' }
-
-export const AGENDA_URL = 'https://carnetsvanille.com/agenda/'
 
 /** "2027-01-09T10:30:00+01:00" */
 function parisTime(day: string, time: string) {
@@ -39,7 +38,8 @@ function offers({ prices, soldOut, url }: AgendaEvent) {
   return soldOut ? shared : null
 }
 
-export function eventSchema(event: AgendaEvent) {
+export function eventSchema(event: AgendaEvent, lang: string) {
+  const address = `${agendaUrl(lang)}#${event.slug}`
   const timed = event.startTime !== null && event.start === event.end
   const endDay = timed && event.endTime && event.endTime <= event.startTime! ? addDays(event.end, 1) : event.end
   const eventSchedule = timed ? [] : schedules(event)
@@ -47,8 +47,8 @@ export function eventSchema(event: AgendaEvent) {
   const offered = offers(event)
   return {
     '@type': 'Event',
-    '@id': `${AGENDA_URL}#${event.slug}`,
-    url: `${AGENDA_URL}#${event.slug}`,
+    '@id': address,
+    url: address,
     name: event.name,
     startDate: timed ? parisTime(event.start, event.startTime!) : event.start,
     ...(timed ? event.endTime && { endDate: parisTime(endDay, event.endTime) } : { endDate: event.end }),
