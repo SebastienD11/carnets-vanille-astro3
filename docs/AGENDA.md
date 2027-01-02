@@ -12,7 +12,7 @@ The French Home's tile "Les événements" opens the calendar, with the article's
    (`/data/agenda.json`), or `src/data/agenda.json` stored with the code, whichever is newer.
 
 A build never fails because of Edito. The build log says which list was used (`[agenda]`). A wrong event is
-left out, a wrong field is emptied, a photo that no longer exists is replaced by the events article's.
+left out, a wrong field is emptied, a photo that no longer exists is replaced by another one of the same town.
 `src/lib/agenda/data.ts` describes the list.
 
 A change in Edito shows after the next build, at night.
@@ -38,7 +38,8 @@ leaves empty has no line, and is never guessed:
 - The small calendars mark every day left of an event of 14 days or less, wherever the page shows it.
 - Under this weekend, always: the card that leads to the events article, with its current title and its main photo,
   or another of its photos when an event or an idea already shows that one.
-- No photo appears twice on the page while another is available.
+- An event never shows another town: its own photo, then another one of its town (`src/lib/agenda/townPhotos.ts`), then
+  its own again. The same in every language.
 
 The page also holds the next two periods (Sunday, next week). `stages.js` picks the right one before anything
 is painted, and hides what is over. So it stays right for about a week without a build. After that the top

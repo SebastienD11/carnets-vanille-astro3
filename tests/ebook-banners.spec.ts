@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from './site'
 
 // This article has the free excerpt form, the large ebook card and the sidebar box.
 const ARTICLE = '/remparts-saint-malo/'

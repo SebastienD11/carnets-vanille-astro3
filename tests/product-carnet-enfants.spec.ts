@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect } from './site'
 
 const CARNET_URL = '/carnet-jeux-saint-malo-enfants/'
 

@@ -26,20 +26,28 @@ gull's feet stand on the edge of the colour. Keyboard focus always shows, and no
 ## Tests
 
 - Quick: `npm run test:unit`, `npx astro check`.
-- Build: `npm run build`, then `npm run check:build` and `npm run check:secrets`. Without network access to the lists
-  of Edito: `PLACES_FILE=tests-unit/places-sample.json AGENDA_FILE=tests-unit/agenda-sample.json npm run build`.
-- Browser: `BASE_URL=<site> npx playwright test [name]`. Without `BASE_URL` it reads the live site. Three tests of
-  `download.spec.ts` need the Worker and a Stripe test key.
-- GitHub runs the browser tests every day (`.github/workflows/playwright.yml`).
+- The site the browser tests read: `npm run test:build` (10 seconds). Always the same day, calendar, places and weather,
+  and a copy of WordPress kept in `.cache/tests/`. `npm run test:build -- --fresh` copies it again and needs the `.env`.
+  Never commit that copy: this repository is public.
+- Browser: `npm test` (35 seconds), or `npx playwright test <name>` for one file. It starts that site with its real
+  Worker. Stripe, MailerLite and WordPress are imitated (`scripts/test-site.mjs`), and nothing leaves the machine.
+- The same tests on a site online: `BASE_URL=<site> npx playwright test`. `journeys` is skipped there. On the 2027
+  preview, three tests of `download` fail: that page is not served there.
+- Before publishing: `npm run build`, then `npm run check:build` and `npm run check:secrets`.
+- No night run of every test: the owner's choice. GitHub reads the live site once a day (`.github/workflows/playwright.yml`).
 
-Risky areas: payment and download (`src/pages/api`, `src/lib/checkout.ts`), comment and newsletter forms, addresses
-and language links (`src/lib/links.ts`), shared styles (`src/styles/global.css`), and the build itself, which publishes.
+New tests import from `./site`, which sets the day. Write `now()` for the date, never `new Date()`. `purchase-flow` is
+always skipped: it needs Stripe's own test page, see `docs/DOWNLOADS.md`.
+
+Risky areas, which need every test: payment and download (`src/pages/api`, `src/lib/checkout.ts`), comment and
+newsletter forms, addresses and language links (`src/lib/links.ts`), shared styles (`src/styles/global.css`), and the
+build itself, which publishes.
 
 Key journeys, each with its test in `tests/`:
 
-1. Buy the ebook and download it: `purchase-flow`, `product-ebook`, `download`
-2. Leave a comment: `comments`
-3. Join the newsletter: `newsletter`
+1. Buy the ebook, up to the payment page, then download it: `journeys`, `product-ebook`, `download`
+2. Leave a comment: `journeys`, `comments`
+3. Join the newsletter: `journeys`, `newsletter`
 4. Find an article by searching: `search`
 5. Open the menu and go to a page: `menu`
 6. See what is on this weekend, open an event: `agenda`

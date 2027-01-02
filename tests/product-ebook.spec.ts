@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect } from './site'
 
 const EBOOK_URL = '/ebook-saint-malo/'
 

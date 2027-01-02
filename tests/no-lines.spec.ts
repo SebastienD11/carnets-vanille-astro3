@@ -1,6 +1,6 @@
 // Colour and photos separate things: nothing has a black line around it, and no light one in dark mode. The rule is
 // in CLAUDE.md. This test opens each kind of page and looks for a border, an outline or a ring on two sides or more.
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './site'
 
 /** What keeps a line, and why. Anything else that fails the test loses its line. */
 const ALLOWED = [

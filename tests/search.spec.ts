@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './site'
 
 const LIST = '**/search/fr.json'
 const panel = (page: Page) => page.locator('#cv-search')

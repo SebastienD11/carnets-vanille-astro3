@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect } from './site'
 
 const BLOG_POST_URL = '/visiter-saint-malo-intra-muros/'
 

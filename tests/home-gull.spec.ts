@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './site'
 
 // The gull on Sarah's photo, at every width.
 for (const path of ['/', '/en/']) {

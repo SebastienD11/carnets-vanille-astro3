@@ -27,10 +27,11 @@ Node 24 is required (`.node-version`). Astro 7 does not run on older versions.
 ### Tests
 
 - `npm run test:unit`: links, what the forms may send, prices, downloads.
-- `npm test`: Playwright, against the live site unless `BASE_URL` says otherwise. The specs answer the
-  comment, newsletter and checkout requests themselves, so nothing is sent for real. One posts a review
-  with a made-up purchase, which the site refuses. GitHub runs them every day, and after each push to
-  `master` once Cloudflare has published it.
+- `npm run test:build`, then `npm test`: Playwright, on a site made for the tests, on this machine. Everything outside is
+  imitated: no comment, sign-up or purchase is ever real. See `CLAUDE.md`.
+- `BASE_URL=<site> npm test`: the same tests on a site online. The specs answer the comment, newsletter and checkout
+  requests themselves, so nothing is sent for real. One posts a review with a made-up purchase, which the site refuses.
+  GitHub runs them every day on the live site, and after each push to `master` once Cloudflare has published it.
 - The purchase test needs a site with a Stripe test key, see `docs/DOWNLOADS.md`.
 
 ## Hosting

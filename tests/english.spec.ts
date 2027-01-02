@@ -1,6 +1,6 @@
 // The calendar and the map in English. What they do is tested in French (agenda.spec.ts, map.spec.ts): the code is
 // the same. Here: the two languages lead to each other, and no French shows by accident.
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './site'
 import { ui } from '../src/i18n/ui'
 
 const PAIRS = [

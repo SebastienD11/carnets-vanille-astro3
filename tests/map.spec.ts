@@ -1,6 +1,6 @@
 // The map of places. The list changes with Edito, so these tests read the page to know what to expect.
 // Without enough places the page does not exist, and they are skipped.
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './site'
 
 const PAGE = '/carte/'
 const places = (page: Page) => page.locator('.mp-place:visible')

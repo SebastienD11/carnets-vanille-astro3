@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './site'
 
 // The gull that opens and closes the menu, below the desktop width.
 const menu = (page: Page) => page.locator('#cv-menu')
@@ -12,8 +12,14 @@ const open = async (page: Page) => {
 }
 const settled = (page: Page) =>
   expect
-    .poll(() => menu(page).evaluate((element) => element.getAnimations({ subtree: true }).length))
+    .poll(() => menu(page).evaluate((element) => element.getAnimations({ subtree: true }).length), { intervals: [50] })
     .toBe(0)
+/** For the tests that open the menu at many widths, and only look at it once it is still. */
+const quickly = async (page: Page) => {
+  const browser = await page.context().newCDPSession(page)
+  await browser.send('Animation.enable')
+  await browser.send('Animation.setPlaybackRate', { playbackRate: 10 })
+}
 /** The word that shows, among those drawn on a badge. */
 const word = (page: Page, badge: ReturnType<typeof opener>) =>
   badge
@@ -32,6 +38,7 @@ for (const { path, close } of [
   test(`the button says Menu, then ${close}, and stays exactly in place: ${path}`, async ({
     page
   }) => {
+    await quickly(page)
     await page.goto(path)
     for (const width of [320, 360, 390, 430, 767, 768, 1023]) {
       await page.setViewportSize({ width, height: 844 })
@@ -75,6 +82,7 @@ for (const { path, close } of [
   })
 
   test(`nothing overlaps or is cut in the bar: ${path}`, async ({ page }) => {
+    await quickly(page)
     await page.goto(path)
     for (const width of [320, 360, 390, 430, 768, 1023]) {
       await page.setViewportSize({ width, height: 844 })

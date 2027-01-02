@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect } from './site'
 
 // The download page after a Stripe purchase. A real purchase needs a Stripe session, so these
 // smoke tests cover the pages anyone can reach; the purchase lookup has unit tests in tests-unit/.

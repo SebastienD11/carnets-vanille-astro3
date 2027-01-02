@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect } from './site'
 
 // End-to-end purchase: product page → Stripe Checkout (test mode) → download page.
 //

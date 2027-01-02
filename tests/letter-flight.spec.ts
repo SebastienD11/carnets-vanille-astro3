@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './site'
 
 // The gull of a newsletter card brings its letter to the panel, and takes it back.
 
@@ -81,16 +81,16 @@ for (const [card, width, home] of [
     const before = await size()
     await record(page)
     await opener(page).click()
-    await expect.poll(() => gulls(page)).toBe('air')
+    await expect.poll(() => gulls(page), { intervals: [100] }).toBe('air')
     // The panel can be used from the first moment.
     await panel(page).locator('#nl-firstName').fill('Test')
-    await expect.poll(() => gulls(page), { timeout: 8000 }).toBe('panel')
+    await expect.poll(() => gulls(page), { timeout: 8000, intervals: [100] }).toBe('panel')
     await expect(panel(page).locator('[data-gull-paper]')).toBeVisible()
     expect(await size()).toEqual(before)
 
     await panel(page).locator('[data-dialog-close]').click()
     await expect(opener(page)).toBeFocused()
-    await expect.poll(() => gulls(page), { timeout: 8000 }).toBe('card')
+    await expect.poll(() => gulls(page), { timeout: 8000, intervals: [100] }).toBe('card')
     const log = await recorded(page)
     expectOneGull(log)
     if (card === 'wide' && width === 768) expect(log.some(({ view }) => view === 'front')).toBe(true)
@@ -108,9 +108,9 @@ for (const moment of [60, 300, 700, 1200, 1900]) {
     await expect(panel(page)).toBeHidden()
     await page.waitForTimeout(moment / 2)
     await opener(page).press('Enter')
-    await expect.poll(() => gulls(page), { timeout: 8000 }).toBe('panel')
+    await expect.poll(() => gulls(page), { timeout: 8000, intervals: [100] }).toBe('panel')
     await page.keyboard.press('Escape')
-    await expect.poll(() => gulls(page), { timeout: 8000 }).toBe('card')
+    await expect.poll(() => gulls(page), { timeout: 8000, intervals: [100] }).toBe('card')
     expectOneGull(await recorded(page))
   })
 }
@@ -123,11 +123,11 @@ test('the window changes and the page scrolls on the way', async ({ page }) => {
   await page.waitForTimeout(400)
   // Under 1024px the article shows its other card.
   await page.setViewportSize({ width: 800, height: 700 })
-  await expect.poll(() => gulls(page), { timeout: 8000 }).toBe('panel')
+  await expect.poll(() => gulls(page), { timeout: 8000, intervals: [100] }).toBe('panel')
   await page.keyboard.press('Escape')
   await page.waitForTimeout(300)
   await page.evaluate(() => scrollTo(0, 0))
-  await expect.poll(() => gulls(page), { timeout: 8000 }).toBe('card')
+  await expect.poll(() => gulls(page), { timeout: 8000, intervals: [100] }).toBe('card')
 })
 
 test('opened without a card, the gull and its letter are already there', async ({ page }) => {
@@ -140,7 +140,7 @@ test('opened without a card, the gull and its letter are already there', async (
   })
   expect(await gulls(page)).toBe('panel')
   await page.keyboard.press('Escape')
-  await expect.poll(() => gulls(page)).toBe('card')
+  await expect.poll(() => gulls(page), { intervals: [100] }).toBe('card')
 })
 
 test.describe('reduced motion', () => {
@@ -153,7 +153,7 @@ test.describe('reduced motion', () => {
     expect(await gulls(page)).toBe('panel')
     await expect(panel(page).locator('[data-gull-paper]')).toBeVisible()
     await page.keyboard.press('Escape')
-    await expect.poll(() => gulls(page)).toBe('card')
+    await expect.poll(() => gulls(page), { intervals: [100] }).toBe('card')
     expect(asked).toBe(0)
   })
 })
@@ -163,9 +163,9 @@ test('the panel works when the flight cannot load', async ({ page }) => {
   await visit(page, 'list')
   await opener(page).click()
   await expect(panel(page)).toBeVisible()
-  await expect.poll(() => gulls(page)).toBe('panel')
+  await expect.poll(() => gulls(page), { intervals: [100] }).toBe('panel')
   await page.keyboard.press('Escape')
-  await expect.poll(() => gulls(page)).toBe('card')
+  await expect.poll(() => gulls(page), { intervals: [100] }).toBe('card')
 })
 
 test('a flight that loads too late is not waited for', async ({ page }) => {
@@ -194,7 +194,7 @@ test('after a sign-up the gull is back on its card', async ({ page }) => {
   expect(await gulls(page)).toBe('')
   await expect(panel(page).locator('[data-gull-paper]')).toBeHidden()
   await page.keyboard.press('Escape')
-  await expect.poll(() => gulls(page)).toBe('card')
+  await expect.poll(() => gulls(page), { intervals: [100] }).toBe('card')
 })
 
 test('nothing of the flight loads with the page, and it is hidden from screen readers', async ({ page }) => {

@@ -1,5 +1,5 @@
 // The calendar of events. The list changes every week, so these tests read the page to know what to expect.
-import { expect, test, type Page } from '@playwright/test'
+import { expect, now as siteNow, test, type Page } from './site'
 
 const PAGE = '/agenda/'
 const ARTICLE = '/evenements-saint-malo/'
@@ -49,8 +49,10 @@ test('an opened event does not move, and its map link opens the map on it', asyn
 })
 
 test('every marked day goes to an event, and none of them is over', async ({ page }) => {
+  // The way there is not what is tested: without the smooth scrolling.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   for (const days of [0, 6]) {
-    const now = day(new Date(), days)
+    const now = day(siteNow(), days)
     await page.clock.setFixedTime(now)
     await page.goto(PAGE)
     const marks = page.locator('.ag-calendar a')
@@ -78,7 +80,7 @@ test('the calendar file is a real one', async ({ page, request }) => {
 
 test('what is over does not show, even when the page was made days ago', async ({ page }) => {
   for (const days of [4, 9, 20, 60]) {
-    const now = day(new Date(), days)
+    const now = day(siteNow(), days)
     await page.clock.setFixedTime(now)
     await page.goto(PAGE)
     const ends = await events(page).evaluateAll((all) => all.map((event) => event.dataset.ends!))
@@ -93,7 +95,7 @@ test('what is over does not show, even when the page was made days ago', async (
 
 test('one card leads to the events article, in every state of the page', async ({ page }) => {
   for (const days of [0, 6, 9, 20, 60]) {
-    await page.clock.setFixedTime(day(new Date(), days))
+    await page.clock.setFixedTime(day(siteNow(), days))
     await page.goto(PAGE)
     const link = page.locator('.ag-page').getByRole('link', { name: 'mois par mois, dans mon article' })
     await expect(link).toHaveCount(1)
