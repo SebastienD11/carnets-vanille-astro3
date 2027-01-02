@@ -165,12 +165,12 @@ export function quietWords(view: Pick<View, 'weekend' | 'sky' | 'mm'>, lang: str
 
 const dayAndHour = ({ startTime }: AgendaEvent, day: string, lang: string) => (startTime ? `${day}, ${hour(startTime, lang)}` : day)
 
-/** When an event of this weekend takes place: "samedi, 10h30", "jusqu’au mardi 12 janvier". */
+/** When an event of this weekend takes place: "samedi 9 janvier, 10h30", "jusqu’au mardi 12 janvier". */
 export function weekendWhen(event: AgendaEvent, { weekend, today }: Pick<View, 'weekend' | 'today'>, lang: string) {
   const say = sayIn(lang)
   const { saturday, sunday } = weekend
   const { start, end } = event
-  if (start === end) return dayAndHour(event, weekdayName(start, lang), lang)
+  if (start === end) return dayAndHour(event, fullDay(start, lang), lang)
   if (start >= saturday && start > today) {
     const from = weekdayName(start, lang)
     return end === sunday ? say('event.days.and', { from, to: weekdayName(end, lang) }) : say('event.days.from', { from, to: fullDay(end, lang) })

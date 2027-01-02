@@ -17,7 +17,16 @@ left out, a wrong field is emptied, a photo that no longer exists is replaced by
 
 A change in Edito shows after the next build, at night.
 
-## An opened event
+## An event on the page
+
+- A card with its photo (`EventCard.astro`): the weekend, "Et bientôt", "Sur plusieurs semaines", "Les grands
+  rendez-vous". Everything is on it, nothing opens. Three on a line when their number is a multiple of three, two
+  otherwise, and the last one of an odd number takes the whole line. `agenda.css` counts them, as `stages.js` may
+  remove one.
+- A row that opens in place (`EventRow.astro`, `open.ts`): the months, and the bars under the cards of the weekend.
+
+`/agenda/#event` leads to its card, or opens its row. The clock line is left out of a card when the yellow label
+already says the day and the hour (`isSaidByItsDate`).
 
 One line for each thing known: hours, place, price, age, inside or outside (`src/lib/agenda/facts.ts` writes them,
 `EventFacts.astro` shows them, the event's data for search engines and its calendar file say the same). What Edito
@@ -33,7 +42,7 @@ leaves empty has no line, and is never guessed:
   is on during the weekend, long ones included.
 - 15 days or more: "Sur plusieurs semaines". Two days or more and named in a heading of the events article:
   "Les grands rendez-vous". The rest: the months. Each event is in one place only.
-- Sold out this weekend: a bar under the cards. No event this weekend: Sarah's articles for rain or dry
+- This weekend: three cards. The other events, and those sold out, are bars under them. No event this weekend: Sarah's articles for rain or dry
   weather, then the next three events. Rain is 1 mm or more on either day.
 - The small calendars mark every day left of an event of 14 days or less, wherever the page shows it.
 - Under this weekend, always: the card that leads to the events article, with its current title and its main photo,

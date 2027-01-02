@@ -1,15 +1,45 @@
 // The calendar of events. The list changes every week, so these tests read the page to know what to expect.
-import { expect, now as siteNow, test, type Page } from './site'
+import { expect, isTestSite, now as siteNow, test, type Page } from './site'
 
 const PAGE = '/agenda/'
 const ARTICLE = '/evenements-saint-malo/'
-const events = (page: Page) => page.locator('details[data-ends]')
+const events = (page: Page) => page.locator('[data-ends]')
+/** In the lists, where an event opens in place. */
+const rows = (page: Page) => page.locator('details[data-ends]')
+const cards = (page: Page) => page.locator('article[data-ends]')
+/** Under the sticky header, and on the screen. */
+const arrivedAt = async (page: Page, slug: string) => {
+  const title = page.locator(`[id="${slug}"] h3`)
+  await expect(title).toBeInViewport({ ratio: 1 })
+  const gap = async () => {
+    const header = (await page.locator('.cv-header-bar').boundingBox())!
+    return (await page.locator(`[id="${slug}"]`).boundingBox())!.y - header.y - header.height
+  }
+  await expect.poll(gap, slug).toBeGreaterThanOrEqual(8)
+}
 const day = (from: Date, days: number) => new Date(from.getTime() + days * 86_400_000)
 const parisDay = (date: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(date)
 
+test('a click on a card of "Et bientôt" moves nothing', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto(PAGE)
+  const part = page.locator('section', { has: page.getByRole('heading', { name: 'Et bientôt' }) })
+  const cards = part.locator('[data-ends]')
+  await expect(cards).toHaveCount(3)
+  await cards.first().scrollIntoViewIfNeeded()
+  const places = async () => [await page.evaluate(() => scrollY), ...(await cards.evaluateAll((all) => all.map((card) => JSON.stringify(card.getBoundingClientRect()))))]
+  const before = await places()
+  for (const card of await cards.all()) {
+    const { x, y } = (await card.locator('h3').boundingBox())!
+    await page.mouse.click(x + 8, y + 8)
+    await page.waitForTimeout(300)
+    expect(await places()).toEqual(before)
+  }
+})
+
 test('an event opens and closes with the keyboard, and its address can be shared', async ({ page }) => {
   await page.goto(PAGE)
-  const event = events(page).first()
+  const event = rows(page).first()
   const slug = (await event.getAttribute('id'))!
   await event.locator('summary').focus()
   await page.keyboard.press('Enter')
@@ -21,19 +51,97 @@ test('an event opens and closes with the keyboard, and its address can be shared
   await expect(event).not.toHaveAttribute('open')
 })
 
-test('the address of an event opens it and goes to it', async ({ page }) => {
+for (const width of [1440, 390]) {
+  test(`the address of an event leads to its card, or opens it in its list, at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto(PAGE)
+    for (const slug of await Promise.all([cards(page).first(), cards(page).last(), rows(page).last()].map(async (event) => (await event.getAttribute('id'))!))) {
+      await page.goto('about:blank')
+      await page.goto(`${PAGE}#${slug}`)
+      await arrivedAt(page, slug)
+      const row = page.locator(`details[id="${slug}"]`)
+      if (await row.count()) await expect(row).toHaveAttribute('open', '')
+    }
+  })
+}
+
+test('a card says everything, once, and has nothing to open', async ({ page }) => {
   await page.goto(PAGE)
-  const slug = (await events(page).last().getAttribute('id'))!
-  await page.goto('about:blank')
-  await page.goto(`${PAGE}#${slug}`)
-  const event = page.locator(`[id="${slug}"]`)
-  await expect(event).toHaveAttribute('open', '')
-  await expect(event.locator('h3')).toBeInViewport()
+  await expect(cards(page).locator('summary, details')).toHaveCount(0)
+  for (const card of await cards(page).all()) {
+    await expect(card.getByRole('link', { name: 'Ajouter à mon calendrier', exact: true })).toBeVisible()
+    await expect(card.getByRole('link', { name: 'Ajouter à mon calendrier' })).toHaveText('Mon calendrier')
+  }
+  test.skip(!isTestSite, 'the rest is about the events of tests-unit/agenda-sample.json')
+  const has = async (slug: string, texts: string[]) => {
+    for (const text of texts) await expect(page.locator(`article[id="${slug}"]`), slug).toContainText(text)
+  }
+  await has('festival-cinema-japonais-contemporain', ['Du 6 au 12 janvier', 'Dinard', '14h à 22h', '18h', 'Adulte 7,50 €', 'Réduit 5 €', 'Réservation conseillée', 'Pass pour tout le festival', 'Tout public', 'En intérieur', 'Site officiel'])
+  await has('sainte-ouine', ['17 janv.', '8 févr.', 'Je ne suis pas forcément fan', '11h à 20h', 'Payant', 'En extérieur', 'À lire avant d’y aller'])
+  await expect(page.locator('#sainte-ouine .ag-articles a')).toHaveCount(2)
+  // Its yellow label already says the day and the hour.
+  const race = (await page.locator('#course-du-petit-gue').textContent())!
+  expect(race).toContain('Samedi 9 janvier, 10h30')
+  expect(race.match(/10h30/g)).toHaveLength(1)
+  await page.goto('/en/events/')
+  await has('festival-cinema-japonais-contemporain', ['Annual festival of contemporary Japanese cinema', '2pm to 10pm', 'Festival pass', 'All ages', 'Indoors', 'My calendar'])
+  await expect(page.locator('#festival-cinema-japonais-contemporain').getByRole('link', { name: 'Add to my calendar', exact: true })).toBeVisible()
+})
+
+test('the cards of a line have the same height, and their buttons stand on one line', async ({ page }) => {
+  for (const [width, path] of [[1440, PAGE], [1440, '/en/events/'], [1024, PAGE], [768, PAGE], [390, '/en/events/']] as const) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto(path)
+    // Side by side, or one under the other at the same width.
+    for (const card of await cards(page).all()) {
+      const boxes = await card.locator('.ag-actions > *').evaluateAll((all) => all.map((button) => button.getBoundingClientRect().toJSON()))
+      if (boxes.length > 1 && boxes[0].top !== boxes[1].top) expect(boxes[1].width, `${width}px ${path}`).toBe(boxes[0].width)
+    }
+    const all = await cards(page).evaluateAll((all) =>
+      all.map((card) => ({ card: card.getBoundingClientRect(), button: card.querySelector('.ag-actions')!.getBoundingClientRect() })).map(({ card, button }) => ({ top: Math.round(card.top), bottom: Math.round(card.bottom), button: Math.round(button.bottom) }))
+    )
+    for (const one of all) for (const other of all) if (one.top === other.top) expect(other, `${width}px`).toEqual(one)
+  }
+})
+
+test('a row opens smoothly in its list, and the page does not scroll', async ({ page }) => {
+  await page.goto(PAGE)
+  for (const row of await rows(page).all()) {
+    const summary = row.locator('summary')
+    await summary.scrollIntoViewIfNeeded()
+    const before = [await page.evaluate(() => scrollY), (await summary.boundingBox())!.y]
+    const heights = await row.evaluate(async (element) => {
+      const seen: number[] = []
+      element.querySelector('summary')!.click()
+      for (const start = performance.now(); performance.now() - start < 400; ) {
+        await new Promise(requestAnimationFrame)
+        seen.push(element.getBoundingClientRect().height)
+      }
+      return seen
+    })
+    expect(heights.filter((height) => height > heights[0] + 1 && height < heights.at(-1)! - 1).length).toBeGreaterThan(2)
+    expect([await page.evaluate(() => scrollY), (await summary.boundingBox())!.y]).toEqual(before)
+  }
+  // Nothing moves for who asked for it.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const row = rows(page).first()
+  await row.locator('summary').click()
+  await expect(row).not.toHaveAttribute('open')
+  expect(await row.evaluate((element) => { element.querySelector('summary')!.click(); return element.getAnimations({ subtree: true }).filter((animation) => !(animation instanceof CSSTransition)).length })).toBe(0)
+})
+
+test('two quick clicks leave a row closed', async ({ page }) => {
+  await page.goto(PAGE)
+  const row = rows(page).first()
+  await row.locator('summary').dblclick()
+  await page.waitForTimeout(500)
+  await expect(row).not.toHaveAttribute('open')
+  await expect(page).toHaveURL(new RegExp(`${PAGE}$`))
 })
 
 test('an opened event does not move, and its map link opens the map on it', async ({ page }) => {
   await page.goto(PAGE)
-  const event = events(page).filter({ has: page.getByRole('link', { name: 'Voir sur la carte', includeHidden: true }) }).last()
+  const event = rows(page).filter({ has: page.getByRole('link', { name: 'Voir sur la carte', includeHidden: true }) }).last()
   test.skip((await event.count()) === 0, 'no event with a position')
   const slug = (await event.getAttribute('id'))!
   const name = (await event.locator('h3').textContent())!.trim()
@@ -45,7 +153,7 @@ test('an opened event does not move, and its map link opens the map on it', asyn
   expect(Math.abs((await summary.boundingBox())!.y - before)).toBeLessThan(1)
   await event.getByRole('link', { name: 'Voir sur la carte' }).click()
   await expect(page).toHaveURL(new RegExp(`/carte/\\?sortie=${slug}$`))
-  await expect(page.locator('[data-chosen]')).toContainText(name)
+  await expect(page.locator('li[data-chosen]')).toContainText(name)
 })
 
 test('every marked day goes to an event, and none of them is over', async ({ page }) => {
@@ -61,8 +169,9 @@ test('every marked day goes to an event, and none of them is over', async ({ pag
       expect(await mark.getAttribute('data-day'), slug).toBeTruthy()
       expect((await mark.getAttribute('data-day'))! >= parisDay(now), slug).toBe(true)
       await mark.click()
-      await expect(page.locator(`[id="${slug}"]`)).toHaveAttribute('open', '')
-      await expect(page.locator(`[id="${slug}"] h3`)).toBeInViewport()
+      await arrivedAt(page, slug)
+      const row = page.locator(`details[id="${slug}"]`)
+      if (await row.count()) await expect(row).toHaveAttribute('open', '')
     }
   }
 })
@@ -83,7 +192,7 @@ test('what is over does not show, even when the page was made days ago', async (
     const now = day(siteNow(), days)
     await page.clock.setFixedTime(now)
     await page.goto(PAGE)
-    const ends = await events(page).evaluateAll((all) => all.map((event) => event.dataset.ends!))
+    const ends = await events(page).evaluateAll((all) => all.map((event) => (event as HTMLElement).dataset.ends!))
     expect(ends.filter((end) => end < parisDay(now))).toEqual([])
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     if (days >= 20) {
@@ -100,7 +209,7 @@ test('one card leads to the events article, in every state of the page', async (
     const link = page.locator('.ag-page').getByRole('link', { name: 'mois par mois, dans mon article' })
     await expect(link).toHaveCount(1)
     await expect(link).toHaveAttribute('href', ARTICLE)
-    const photos = await page.locator('.ag-page .ag-card > :is(summary, a) > img').evaluateAll((all) => all.map((image) => (image as HTMLImageElement).src))
+    const photos = await page.locator('.ag-page .ag-photo').evaluateAll((all) => all.map((image) => (image as HTMLImageElement).src))
     const own = await link.locator('img').evaluate((image) => (image as HTMLImageElement).src)
     expect(photos.filter((src) => src === own)).toHaveLength(1)
     // Right under this weekend, before every other part.
@@ -132,7 +241,8 @@ test('the page makes sense without any script', async ({ browser, baseURL }) => 
   const page = await context.newPage()
   await page.goto(PAGE)
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Ce week-end')
-  const event = events(page).first()
+  await expect(cards(page).first().getByRole('link', { name: 'Ajouter à mon calendrier' })).toBeVisible()
+  const event = rows(page).first()
   await event.locator('summary').click()
   await expect(event.getByRole('link', { name: 'Ajouter à mon calendrier' })).toBeVisible()
   await context.close()
@@ -144,7 +254,7 @@ for (const width of [1440, 1280, 1024, 768, 390, 320]) {
     await page.goto(PAGE)
     const past = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
     expect(await past()).toBeLessThanOrEqual(0)
-    await events(page).evaluateAll((all) => all.forEach((event) => ((event as HTMLDetailsElement).open = true)))
+    await rows(page).evaluateAll((all) => all.forEach((event) => ((event as HTMLDetailsElement).open = true)))
     expect(await past()).toBeLessThanOrEqual(0)
   })
 }

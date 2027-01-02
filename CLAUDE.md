@@ -14,7 +14,8 @@ green, yellow, cream and sand, which is for thin lines only. No lilac, pink, lig
 | :-- | :-- |
 | Box, tag, secondary button on a white page | cream, `--cv-tint` / `bg-tint` (`.cv-btn-soft`, `.cv-chip`). One cream, and no grey box |
 | Secondary button on a coloured card | white, `.cv-btn-white` |
-| Box of the calendar or of an advice | turquoise, soft turquoise, cream or yellow, with black text, the same in both themes |
+| Box of an advice | turquoise, soft turquoise, cream or yellow, with black text, the same in both themes |
+| Box of the calendar | `--cv-tint`, dark in dark mode. Turquoise for one event that runs for weeks, the same in both themes |
 | Link | `--cv-link`: deep blue, turquoise in dark mode |
 | Success, error | `text-green`, `text-red`, on `bg-white` |
 | Main button | `.cv-btn-dark` (vanille in dark mode), or `.cv-btn-ink` on vanille |
@@ -56,7 +57,7 @@ Key journeys, each with its test in `tests/`:
 3. Join the newsletter: `journeys`, `newsletter`
 4. Find an article by searching: `search`
 5. Open the menu and go to a page: `menu` on a phone, `visit` on a computer
-6. See what is on this weekend, open an event: `agenda`
+6. See what is on this weekend, read an event's card, open a row of a month: `agenda`
 7. Find a place on the map, by filter, search or pin: `map`
 8. Go from French to English and back: `english`
 

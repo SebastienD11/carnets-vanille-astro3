@@ -1,0 +1,21 @@
+---
+// Sarah's own words on an event, when there are some.
+import { Image } from 'astro:assets'
+import portrait from '../../images/sarah.webp'
+import type { AgendaEvent } from '../../lib/agenda/data'
+import { AUTHOR_PHOTO_ALT } from '../../lib/site'
+import PlaceText from '../PlaceText.astro'
+
+type Props = { event: AgendaEvent }
+
+const { words } = Astro.props.event
+---
+
+{
+  words && (
+    <div class="ag-words">
+      <Image src={portrait} alt={AUTHOR_PHOTO_ALT} width={56} height={56} densities={[1, 2]} loading="lazy" />
+      <p><PlaceText text={words} /></p>
+    </div>
+  )
+}

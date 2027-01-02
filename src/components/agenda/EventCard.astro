@@ -1,6 +1,6 @@
 ---
-// An event with its photo. Closed: the name on the photo ("photo"), or a colour panel beside it ("panel").
-// Opened: one wide coloured box. <details> brings the keyboard, and works without any script.
+// An event with its photo, and everything known of it: nothing to open. Where the cards stand in their group, and
+// the card alone on its line, with its photo beside the words: agenda.css.
 import { sayIn } from '../../i18n/say'
 import type { AgendaEvent } from '../../lib/agenda/data'
 import { capital } from '../../lib/agenda/dates'
@@ -8,62 +8,47 @@ import type { Photo as PhotoData } from '../../lib/content'
 import Icon from '../Icon.astro'
 import Photo from '../Photo.astro'
 import PlaceText from '../PlaceText.astro'
-import EventBody from './EventBody.astro'
+import EventActions from './EventActions.astro'
+import EventArticles from './EventArticles.astro'
+import EventFacts from './EventFacts.astro'
+import EventWords from './EventWords.astro'
 
 type Props = {
   event: AgendaEvent
   photo?: PhotoData
-  look?: 'photo' | 'panel'
-  /** In the yellow tag, or the large line of a panel. */
-  date?: string
-  /** A shorter one for phones. */
-  shortDate?: string
-  /** Under the name, instead of the town. Once open, the town is there too. */
-  line?: string[]
-  /** Only there while closed: once open, it has its own line below. */
-  lineClosed?: string[]
-  large?: boolean
+  /** How many cards its group has: three stand on one line. */
+  of: number
+  /** In the yellow label, or in large for an event that runs for weeks: "13 janv. → 5 mars". */
+  date: string
+  long?: boolean
   priority?: boolean
   class?: string
 }
 
-const { event, photo, look = 'photo', date, shortDate, line, lineClosed, large, priority, class: className } = Astro.props
+const { event, photo, of, date, long, priority, class: className } = Astro.props
 const say = sayIn(Astro.currentLocale as string)
-const [from, to] = look === 'panel' && date ? date.split(' → ') : []
+const [from, to] = date.split(' → ')
 ---
 
-<details id={event.slug} data-ends={event.end} class:list={['ag-card', `ag-card-${look}`, large && 'ag-card-large', className]}>
-  <summary>
-    {photo && <Photo photo={{ ...photo, alt: '' }} budget={large ? 'feature' : 'card'} priority={priority} class="ag-photo" />}
-    {
-      look === 'photo' && date && (
-        <span class="ag-tags">
-          <span class="ag-tag">
-            {shortDate ? <><span class="sm:hidden">{shortDate}</span><span class="max-sm:hidden">{date}</span></> : date}
-          </span>
+<article id={event.slug} data-ends={event.end} class:list={['ag-card ag-event', long && 'ag-event-long', className]}>
+  {photo && <Photo photo={{ ...photo, alt: '' }} budget={of % 3 === 0 ? 'third' : 'half'} priority={priority} class="ag-photo" />}
+  <div class="ag-event-body">
+    <p class={long ? 'ag-period' : 'ag-tags'}>
+      {long ? (
+        <span>
+          {from}
+          {to && <><Icon name="arrow" size={20} /><span class="sr-only">&nbsp;{say('event.days.between', { from: '', to: '' }).trim()}&nbsp;</span>{to}</>}
         </span>
-      )
-    }
-    <span class="ag-text">
-      {
-        look === 'panel' && (
-          <span class="ag-period">
-            {from}
-            {to && <><Icon name="arrow" size={20} /><span class="sr-only">&nbsp;{say('event.days.between', { from: '', to: '' }).trim()}&nbsp;</span>{to}</>}
-          </span>
-        )
-      }
-      <h3 class="ag-name" lang={event.nameLang}><PlaceText text={event.name} /></h3>
-      <span class="ag-where">
-        <span class="cv-dots">
-          {line?.map((part) => <span>{part}</span>)}
-          {lineClosed?.map((part) => <span class="ag-when-closed">{part}</span>)}
-          <span class={line && 'ag-when-open'}><PlaceText text={event.town} /></span>
-          {event.soldOut && <span class="ag-sold-out">{capital(say('event.soldOut'))}</span>}
-        </span>
-      </span>
-    </span>
-    <span class="ag-toggle"><Icon name="down" size={20} /></span>
-  </summary>
-  <EventBody event={event} photo={photo} />
-</details>
+      ) : (
+        <span class="ag-tag">{date}</span>
+      )}
+      {event.soldOut && <span class="ag-sold-out">{capital(say('event.soldOut'))}</span>}
+    </p>
+    <h3 class="ag-name" lang={event.nameLang}><PlaceText text={event.name} /></h3>
+    <p class="ag-where"><PlaceText text={event.town} /></p>
+    <EventWords event={event} />
+    <EventFacts event={event} dated />
+    <EventArticles event={event} />
+    <EventActions event={event} short />
+  </div>
+</article>

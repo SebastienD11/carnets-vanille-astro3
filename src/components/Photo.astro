@@ -11,6 +11,10 @@ const budgets = {
   row: { widths: [240], sizes: '84px' },
   card: { widths: [420, 840], sizes: '(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw' },
   feature: { widths: [840, 1200], sizes: '(min-width: 1024px) 600px, 100vw' },
+  // An event's card: three on a line, or two, or one with its photo on the left half. On a tablet, the last one of
+  // an odd number takes the whole line.
+  third: { widths: [420, 840], sizes: '(min-width: 1248px) 391px, (min-width: 1024px) 31vw, 92vw' },
+  half: { widths: [420, 840, 1200], sizes: '(min-width: 1248px) 600px, (min-width: 1024px) 48vw, 92vw' },
   hero: { widths: [840, 1200, 1600], sizes: '(min-width: 1248px) 1200px, 100vw' }
 } as const
 

@@ -22,8 +22,8 @@ const VISITS: Visit[] = [
     name: 'calendar with an event opened',
     path: '/agenda/',
     act: async (page) => {
-      await page.locator('details.ag-card:visible summary').first().click()
-      await expect(page.locator('details.ag-card[open]')).toBeVisible()
+      await page.locator('details.ag-row:visible summary').first().click()
+      await expect(page.locator('details.ag-row[open]')).toBeVisible()
     }
   },
   { name: 'map', path: '/carte/', act: mapReady },

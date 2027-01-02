@@ -1,4 +1,4 @@
-// What is known of an event, in words, for each line of an opened event: its hours, place, price, age, and whether
+// What is known of an event, in words, for each line of an event: its hours, place, price, age, and whether
 // it is inside. Edito gives every one of them in its own field. What is unknown has no line.
 // No runtime imports besides relative .ts files, so Node can run the unit tests without a build.
 import { LANGUAGE_TAGS, sayIn, SOURCE } from '../../i18n/say.ts'
@@ -41,6 +41,8 @@ export function whenOf({ start, end, startTime, endTime, hours: table }: AgendaE
   if (table.length === 1) return { text: at(daysIn(table[0], lang), table[0].from, table[0].to, lang) }
   return { rows: table.map((row) => ({ days: daysIn(row, lang), hours: hours(row.from, row.to, lang) })) }
 }
+/** "Samedi 9 janvier, 10h30" beside the name already says it all: only a last hour or a table adds something. */
+export const isSaidByItsDate = ({ start, end, startTime, endTime }: AgendaEvent) => start === end && !!startTime && !endTime
 
 /** "2 rue Nicolas Bouvier, Saint-Malo": the postcode is for letters. */
 const withoutPostcode = (address: string) => address.replace(/\b\d{5}\s+/, '')

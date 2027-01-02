@@ -8,7 +8,7 @@ import rainGull from '../../icons/mascot/gull-rain.svg?url'
 import sunGull from '../../icons/mascot/gull-sun.svg?url'
 import portrait from '../../images/sarah.webp'
 import { ideaPhotosOn, type getCalendar } from '../../lib/agenda/calendar'
-import { capital, dayAndMonth, dayAndShortMonth, dayNumber, hour, monthName, shortWeekday, weekdayName } from '../../lib/agenda/dates'
+import { capital, dayAndMonth, dayAndShortMonth, monthName } from '../../lib/agenda/dates'
 import { articlePhoto, choosePhotos } from '../../lib/agenda/photos'
 import { getTownPhotos } from '../../lib/agenda/townPhotos'
 import { quietWords, skyWords, weekendDates, weekendWhen, when, type View } from '../../lib/agenda/view'
@@ -48,19 +48,6 @@ const sky = skyWords(view, lang)
 // On phones the month is left out: "Samedi 9 et dimanche 10".
 const [, days, month] = weekendDates(weekend, lang).match(/^(.*) (\S+)$/)!
 const bird = !quiet ? null : view.sky === 'rain' ? { src: rainGull, width: 887, height: 1000 } : view.sky === 'dry' ? { src: sunGull, width: 810, height: 1000 } : { src: gull, width: 1635, height: 1636 }
-// "Sam. 10h30", "Jusqu’au mardi 12"
-const shortWhen = (event: (typeof cards)[number]) =>
-  event.start === event.end
-    ? event.startTime
-      ? `${capital(shortWeekday(event.start, lang))} ${hour(event.startTime, lang)}`
-      : undefined
-    : event.end > weekend.sunday && event.end.slice(0, 7) === weekend.sunday.slice(0, 7) && event.start < weekend.saturday
-      ? capital(say('agenda.until', { day: `${weekdayName(event.end, lang)} ${dayNumber(event.end, lang)}` }))
-      : undefined
-// Without a yellow panel: yellow is for the top of the page.
-const panels = ['turquoise', 'cream']
-/** With one of them open, an even number is left. */
-const pairs = ({ length }: unknown[]) => length % 2 === 1 && length > 1 && 'ag-pairs'
 const bigYears = [...new Set(big.map(({ start }) => start.slice(0, 4)))]
 // The heading already says the year.
 const withoutYear = (name: string) => (bigYears.length === 1 ? name.replace(new RegExp(`\\s+${bigYears[0]}$`), '') : name)
@@ -104,11 +91,11 @@ const articleWords = say(article ? 'agenda.article' : 'agenda.article.inSource')
   <section id="ce-week-end" class="ag-weekend" aria-label={say('agenda.weekend')} data-weekend>
     {
       quiet ? (
-        <ul class="ag-grid ag-grid-3">
+        <ul class="ag-grid ag-ideas">
           {ideas.map((post, index) => {
             const photo = featuredPhoto(post)
             return (
-              <li class:list={['ag-card ag-card-photo ag-idea', index === 0 && 'ag-card-large']}>
+              <li class:list={['ag-card ag-idea', index === 0 && 'ag-idea-large']}>
                 <a href={addressOf(post, lang)} class="group">
                   {photo && <Photo photo={{ ...photo, alt: '' }} budget={index === 0 ? 'feature' : 'card'} priority={index === 0} transition="card" class="ag-photo" />}
                   {index === 0 && <span class="ag-tags" data-transition-text><span class="ag-tag">{say('agenda.idea')}</span></span>}
@@ -121,19 +108,16 @@ const articleWords = say(article ? 'agenda.article' : 'agenda.article.inSource')
           })}
         </ul>
       ) : (
-        <div class:list={['ag-grid', `ag-grid-${cards.length}`, pairs(cards), bars.length > 0 && 'ag-grid-bars']}>
-          {cards.map((event, index) => (
-            <EventCard
-              event={event}
-              photo={photoOf(event)}
-              date={capital(weekendWhen(event, view, lang))}
-              shortDate={shortWhen(event)}
-              large={index === 0 || cards.length === 2}
-              priority={index === 0}
-            />
-          ))}
-          {bars.map((event) => <EventRow event={event} today={weekend.sundayOnly ? weekend.sunday : weekend.saturday} boxed />)}
-        </div>
+        <>
+          <div class="ag-grid ag-cards">
+            {cards.map((event, index) => <EventCard event={event} photo={photoOf(event)} of={cards.length} date={capital(weekendWhen(event, view, lang))} priority={index === 0} />)}
+          </div>
+          {bars.length > 0 && (
+            <div class="ag-grid">
+              {bars.map((event) => <EventRow event={event} today={weekend.sundayOnly ? weekend.sunday : weekend.saturday} boxed />)}
+            </div>
+          )}
+        </>
       )
     }
   </section>
@@ -152,7 +136,7 @@ const articleWords = say(article ? 'agenda.article' : 'agenda.article.inSource')
 
   {
     original && (
-      <div class="ag-card ag-card-panel ag-article">
+      <div class="ag-card ag-article">
         <a href={article ? addressOf(article, lang) : addressOf(original, SOURCE)} hreflang={article ? undefined : SOURCE}>
           {cardPhoto && <Photo photo={{ ...cardPhoto, alt: '' }} budget="card" transition={cardPhoto === mainPhoto ? 'card' : undefined} class="ag-photo" />}
           <span data-transition-text class="ag-text">
@@ -168,8 +152,8 @@ const articleWords = say(article ? 'agenda.article' : 'agenda.article.inSource')
     soon.length > 0 && (
       <section data-with-events>
         <h2 class="ag-title">{say('agenda.soon')}</h2>
-        <div class:list={['ag-grid', soon.length === 3 ? 'ag-grid-thirds' : `ag-grid-${soon.length}`, pairs(soon)]}>
-          {soon.map((event) => <EventCard event={event} photo={photoOf(event)} date={capital(when(event, today, lang))} large={soon.length < 3} />)}
+        <div class="ag-grid ag-cards">
+          {soon.map((event) => <EventCard event={event} photo={photoOf(event)} of={soon.length} date={capital(when(event, today, lang))} />)}
         </div>
       </section>
     )
@@ -179,14 +163,15 @@ const articleWords = say(article ? 'agenda.article' : 'agenda.article.inSource')
     long.length > 0 && (
       <section data-with-events>
         <h2 class="ag-title">{say('agenda.long')}</h2>
-        <div class:list={['ag-grid', long.length === 1 ? 'ag-grid-1' : 'ag-grid-2', pairs(long)]}>
+        <div class="ag-grid ag-cards">
           {long.map((event, index) => (
             <EventCard
               event={event}
               photo={photoOf(event)}
-              look="panel"
+              of={long.length}
               date={event.start < today ? capital(say('agenda.until', { day: dayAndMonth(event.end, lang) })) : `${dayAndShortMonth(event.start, lang)} → ${dayAndShortMonth(event.end, lang)}`}
-              class={`ag-${panels[index % panels.length]}`}
+              long
+              class={index % 2 === 0 ? 'ag-turquoise' : undefined}
             />
           ))}
         </div>
@@ -223,10 +208,8 @@ const articleWords = say(article ? 'agenda.article' : 'agenda.article.inSource')
     big.length > 0 && (
       <section id="grands-rendez-vous" data-with-events>
         <h2 class="ag-title" set:html={bigYears.length === 1 ? say('agenda.big.year', { year: bigYears[0] }) : say('agenda.big.title')} />
-        <div class:list={['ag-grid', big.length === 1 ? 'ag-grid-1' : 'ag-grid-2', pairs(big)]}>
-          {big.map((event) => (
-            <EventCard event={{ ...event, name: withoutYear(event.name) }} photo={photoOf(event)} line={[capital(when(event, today, lang))]} lineClosed={event.price === 'free' ? [say('event.price.free').toLowerCase()] : []} large />
-          ))}
+        <div class="ag-grid ag-cards">
+          {big.map((event) => <EventCard event={{ ...event, name: withoutYear(event.name) }} photo={photoOf(event)} of={big.length} date={capital(when(event, today, lang))} />)}
         </div>
       </section>
     )

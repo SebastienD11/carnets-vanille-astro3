@@ -132,7 +132,7 @@ test('the prepared stages follow one another over at least the next weekend', ()
 test('dates are written as people say them', () => {
   const view = { weekend: weekendOf('2027-01-07'), today: '2027-01-07' }
   const words = (start: string, end: string, startTime: string | null = null) => weekendWhen(event({ start, end, startTime }), view, 'fr')
-  assert.equal(words('2027-01-09', '2027-01-09', '10:30'), 'samedi, 10h30')
+  assert.equal(words('2027-01-09', '2027-01-09', '10:30'), 'samedi 9 janvier, 10h30')
   assert.equal(words('2027-01-06', '2027-01-12'), 'jusqu’au mardi 12 janvier')
   assert.equal(words('2027-01-09', '2027-01-10'), 'samedi et dimanche')
   assert.equal(words('2027-01-10', '2027-02-08'), 'dès dimanche, jusqu’au lundi 8 février')
@@ -339,7 +339,7 @@ test('dates and hours in English', () => {
   const words = (start: string, end: string, startTime: string | null = null) => weekendWhen(event({ start, end, startTime }), view, 'en')
   assert.equal(weekendDates(view.weekend, 'en'), 'Saturday 9 and Sunday 10 January')
   assert.equal(weekendDates(weekendOf('2027-07-31'), 'en'), 'Saturday 31 July and Sunday 1 August')
-  assert.equal(words('2027-01-09', '2027-01-09', '10:30'), 'Saturday, 10:30am')
+  assert.equal(words('2027-01-09', '2027-01-09', '10:30'), 'Saturday 9 January, 10:30am')
   assert.equal(words('2027-01-06', '2027-01-12'), 'until Tuesday 12 January')
   assert.equal(words('2027-01-09', '2027-01-10'), 'Saturday and Sunday')
   assert.equal(when(event({ start: '2027-01-06', end: '2027-01-12' }), '2027-01-01', 'en'), '6 to 12 January')

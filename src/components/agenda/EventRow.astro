@@ -6,7 +6,10 @@ import type { Photo as PhotoData } from '../../lib/content'
 import Icon from '../Icon.astro'
 import Photo from '../Photo.astro'
 import PlaceText from '../PlaceText.astro'
-import EventBody from './EventBody.astro'
+import EventActions from './EventActions.astro'
+import EventArticles from './EventArticles.astro'
+import EventFacts from './EventFacts.astro'
+import EventWords from './EventWords.astro'
 import { capital } from '../../lib/agenda/dates'
 import { dayLabel, hoursOf } from '../../lib/agenda/words'
 
@@ -46,5 +49,12 @@ const time = hoursOf(event, lang)
     {photo && !boxed && <Photo photo={{ ...photo, alt: '' }} budget="thumb" class="ag-thumb" />}
     <span class="ag-toggle"><Icon name="down" size={20} /></span>
   </summary>
-  <EventBody event={event} plain={!boxed} />
+  <div class="ag-body">
+    <div class="ag-main">
+      <EventWords event={event} />
+      <EventFacts event={event} />
+      <EventActions event={event} plain={!boxed} />
+    </div>
+    <EventArticles event={event} />
+  </div>
 </details>

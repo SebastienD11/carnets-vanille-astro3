@@ -46,6 +46,8 @@
 }
 
 .ag-weekend {
+  display: grid;
+  gap: 10px;
   margin-top: -150px;
 }
 
@@ -88,7 +90,12 @@
   height: 84px;
 }
 
-/* ---- Cards ---- */
+/* Reached by its address, an event stands clear of the sticky header. */
+[data-ends] {
+  scroll-margin-top: 12px;
+}
+
+/* ---- Boxes: an event, an idea, the events article, a bar of the weekend ---- */
 
 .ag-card,
 .ag-row-boxed {
@@ -96,55 +103,24 @@
   min-width: 0;
   overflow: hidden;
   border-radius: var(--radius-lg);
-  --cv-focus: var(--color-ink);
-  background: var(--box, var(--color-cream));
-  color: var(--color-ink);
+  background: var(--cv-tint);
+  color: var(--cv-tint-ink);
+  --cv-focus: var(--cv-tint-ink);
 }
 
+/* The same in both themes. */
 .ag-turquoise {
-  --box: var(--color-turquoise);
+  background: var(--color-turquoise);
+  color: var(--color-ink);
+  --cv-focus: var(--color-ink);
+  --cv-muted: var(--color-ink);
+  --line-yellow: var(--line-dark);
+  --line-yellow-dotted: var(--line-dark-dotted);
 }
 
-.ag-cream {
-  --box: var(--color-cream);
-}
-
-.ag-card summary,
-.ag-row summary {
-  list-style: none;
-}
-
-.ag-card summary::-webkit-details-marker,
-.ag-row summary::-webkit-details-marker {
-  display: none;
-}
-
-/* The whole closed card can be pressed. */
-.ag-card:not([open]) summary::after,
-:is(.ag-idea, .ag-article) a::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-}
-
-/* The outline of the focus is drawn inside: the card hides what goes past it. */
-.ag-card summary:focus-visible,
-:is(.ag-idea, .ag-article) a:focus-visible {
-  outline: none;
-}
-
-.ag-card:not([open]) summary:focus-visible::after,
-.ag-card[open] summary:focus-visible .ag-toggle,
-:is(.ag-idea, .ag-article) a:focus-visible::after {
-  border-radius: inherit;
-  box-shadow:
-    inset 0 0 0 3px var(--color-ink),
-    inset 0 0 0 6px #fff;
-}
-
-.ag-card[open] summary:focus-visible .ag-toggle {
-  border-radius: var(--radius-pill);
-  box-shadow: 0 0 0 3px var(--color-ink);
+.dark .ag-turquoise .cv-btn-dark {
+  background: var(--color-ink);
+  color: #fff;
 }
 
 .ag-name {
@@ -161,27 +137,6 @@
   display: block;
   font-size: 0.9375rem;
   line-height: 1.35;
-}
-
-.ag-when-open {
-  display: none;
-}
-
-[open] .ag-when-open {
-  display: inline;
-}
-
-[open] .ag-when-closed {
-  display: none;
-}
-
-.ag-tags {
-  position: absolute;
-  z-index: 1;
-  top: 14px;
-  left: 14px;
-  right: 14px;
-  display: flex;
 }
 
 .ag-tag,
@@ -206,24 +161,165 @@
   background: var(--color-cream);
 }
 
-.ag-where .ag-sold-out {
-  margin-left: 14px;
+/* ---- The card of an event ---- */
+
+.ag-event {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
 }
 
-.ag-where .ag-sold-out::before {
-  content: none;
+.ag-event > .ag-photo {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 358 / 190;
+  object-fit: cover;
+}
+
+.ag-event-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 20px;
+}
+
+.ag-event .ag-tags,
+.ag-period {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ag-event .ag-name {
+  margin-top: 12px;
+  font-size: 1.5rem;
+}
+
+.ag-event .ag-where {
+  margin-top: 8px;
+  color: var(--cv-muted);
+  font-size: 1rem;
+}
+
+/* An event that runs for weeks: its dates are what counts. */
+.ag-period {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.ag-period > :first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 10px;
+}
+
+.ag-period .ag-sold-out {
+  font-family: var(--font-sans);
+  letter-spacing: 0;
+}
+
+.ag-event-long .ag-name {
+  margin-top: 8px;
+  font-family: var(--font-sans);
+  font-size: 1.125rem;
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+
+.ag-event-long .ag-where {
+  margin-top: 4px;
+}
+
+.ag-event-body > :is(.ag-words, .ag-facts, .ag-articles) {
+  margin-top: 20px;
+  margin-bottom: 0;
+}
+
+/* At the bottom, on the same line in every card beside it. */
+.ag-event .ag-actions {
+  flex-flow: row wrap;
+  margin-top: auto;
+  padding-top: 28px;
+}
+
+.ag-event .ag-actions .cv-btn {
+  padding-inline: 12px;
+}
+
+@container (max-width: 357px) {
+  .ag-event .ag-actions {
+    flex-direction: column;
+  }
+}
+
+@container (min-width: 420px) {
+  .ag-event .ag-actions .cv-btn {
+    padding-inline: 20px;
+  }
+}
+
+/* Alone on its line: a photo on top that leaves room for the words, or beside them and as tall as they are. */
+@container (min-width: 640px) {
+  .ag-event > .ag-photo {
+    aspect-ratio: 2 / 1;
+  }
+}
+
+@container (min-width: 760px) {
+  .ag-event > .ag-photo {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 50%;
+    height: 100%;
+    aspect-ratio: auto;
+  }
+
+  .ag-event > .ag-photo + .ag-event-body {
+    min-height: 360px;
+    margin-left: 50%;
+  }
+}
+
+/* ---- The ideas of a quiet weekend, and the events article: links ---- */
+
+/* The whole box can be pressed. */
+:is(.ag-idea, .ag-article) a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+/* The outline of the focus is drawn inside: the box hides what goes past it. */
+:is(.ag-idea, .ag-article) a:focus-visible {
+  outline: none;
+}
+
+:is(.ag-idea, .ag-article) a:focus-visible::after {
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 3px var(--color-ink),
+    inset 0 0 0 6px #fff;
 }
 
 /* Name on the photo. The dark fade grows with the text: where the first line starts, it is already dark
    enough for white letters on a white photo (4.5 to 1). */
-.ag-card-photo:not([open]) {
+.ag-idea {
   min-height: 210px;
   background: none;
   color: #fff;
 }
 
+.ag-idea-large {
+  min-height: 236px;
+}
+
 /* Waiting behind the photo. One pixel smaller, or it shows as a dark hair line at the corners. */
-.ag-card-photo:not([open])::before {
+.ag-idea::before {
   content: '';
   position: absolute;
   inset: 1px;
@@ -232,11 +328,7 @@
   pointer-events: none;
 }
 
-.ag-card-photo.ag-card-large:not([open]) {
-  min-height: 236px;
-}
-
-.ag-card-photo:not([open]) .ag-photo {
+.ag-idea .ag-photo {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -244,14 +336,23 @@
   object-fit: cover;
 }
 
-.ag-card-photo:not([open]) > :is(summary, a) {
+.ag-idea > a {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   height: 100%;
 }
 
-.ag-card-photo:not([open]) .ag-text {
+.ag-idea .ag-tags {
+  position: absolute;
+  z-index: 1;
+  top: 14px;
+  left: 14px;
+  right: 14px;
+  display: flex;
+}
+
+.ag-idea .ag-text {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -260,35 +361,33 @@
   background: linear-gradient(to top, rgb(20 17 15 / 0.88), rgb(20 17 15 / 0.64) calc(100% - 68px), transparent);
 }
 
-.ag-card-photo .ag-name {
+.ag-idea .ag-name {
   font-size: 1.25rem;
 }
 
-.ag-card-large .ag-name {
+.ag-idea-large .ag-name {
   font-size: 1.625rem;
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .ag-photo {
+  .ag-idea .ag-photo {
     transition: scale 300ms;
   }
 
-  .ag-card-photo:not([open]):hover .ag-photo {
+  .ag-idea:hover .ag-photo {
     scale: 1.04;
   }
 }
 
-.ag-card:not([open]) .ag-toggle {
-  display: none;
-}
-
-/* Colour panel and photo. */
-.ag-card-panel:not([open]) > :is(summary, a) {
+/* The way to the events article: a colour panel, and its photo. */
+.ag-article a {
+  display: flex;
+  align-items: center;
   min-height: 138px;
   padding-right: 36%;
 }
 
-.ag-card-panel:not([open]) .ag-photo {
+.ag-article .ag-photo {
   position: absolute;
   inset: 0 0 0 auto;
   width: 36%;
@@ -296,31 +395,15 @@
   object-fit: cover;
 }
 
-.ag-card-panel:not([open]) .ag-text {
+.ag-article .ag-text {
   display: block;
   padding: 16px 12px 16px 16px;
 }
 
-.ag-period,
 .ag-article .ag-name {
-  font-family: var(--font-display);
   font-size: 1.375rem;
-  font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.2;
-}
-
-.ag-period {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: 10px;
-}
-
-/* The way to the events article. */
-.ag-article a {
-  display: flex;
-  align-items: center;
 }
 
 .ag-article .ag-where {
@@ -333,79 +416,7 @@
   vertical-align: -4px;
 }
 
-.ag-card-panel:not([open]) h3.ag-name {
-  margin-top: 6px;
-  font-family: var(--font-sans);
-  font-size: 1.0625rem;
-  letter-spacing: 0;
-  line-height: 1.3;
-}
-
-/* ---- An opened card ---- */
-
-.ag-grid > .ag-card[open] {
-  grid-column: 1 / -1;
-}
-
-.ag-card[open] {
-  padding: 18px;
-}
-
-.ag-card[open] summary .ag-photo {
-  display: none;
-}
-
-.ag-card[open] .ag-text {
-  display: block;
-  padding-right: 48px;
-}
-
-.ag-card[open] .ag-tags {
-  position: static;
-  margin-bottom: 12px;
-}
-
-.ag-card[open] .ag-name {
-  margin-top: 4px;
-  font-size: 1.625rem;
-}
-
-.ag-card[open] .ag-where {
-  margin-top: 6px;
-  font-weight: 700;
-}
-
-.ag-toggle {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  color: var(--cv-muted);
-}
-
-[open] > summary .ag-toggle svg {
-  rotate: 180deg;
-}
-
-.ag-card .ag-toggle {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 1;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-pill);
-  background: #fff;
-  color: var(--color-ink);
-}
-
-.ag-body-photo {
-  width: 100%;
-  aspect-ratio: 400 / 220;
-  margin-top: 16px;
-  border-radius: var(--radius-lg);
-  object-fit: cover;
-}
+/* ---- What is known of an event ---- */
 
 .ag-main,
 .ag-articles {
@@ -434,7 +445,7 @@
   white-space: pre-line;
 }
 
-/* What is known of the event, line by line. Two columns where there is room. */
+/* Line by line. In a list, two columns where there is room. */
 .ag-main {
   container-type: inline-size;
 }
@@ -470,17 +481,13 @@
 }
 
 .ag-facts strong {
+  display: block;
   font-weight: 700;
 }
 
 .ag-facts p {
   color: var(--cv-muted);
   font-size: 0.9375rem;
-}
-
-/* The boxes keep their colours in the dark theme, so their words do too. */
-:is(.ag-card, .ag-row-boxed) .ag-facts p {
-  color: #44403c;
 }
 
 .ag-facts a {
@@ -490,11 +497,6 @@
 
 .ag-facts a:hover .cv-text-link {
   background-image: var(--line-yellow-dotted);
-}
-
-/* The yellow stroke would vanish on the cream. */
-.ag-row-boxed .ag-facts .cv-text-link {
-  background-image: var(--line-dark);
 }
 
 .ag-hours {
@@ -516,11 +518,11 @@
 }
 
 @container (min-width: 520px) {
-  .ag-facts {
+  .ag-main .ag-facts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .ag-facts > :only-child {
+  .ag-main .ag-facts > :only-child {
     grid-column: 1 / -1;
   }
 }
@@ -587,6 +589,7 @@
 }
 
 .ag-row summary {
+  list-style: none;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -635,12 +638,30 @@
   color: var(--cv-muted);
 }
 
-.ag-row .ag-toggle {
-  width: 20px;
+.ag-row summary::-webkit-details-marker {
+  display: none;
 }
 
-.ag-row[open] {
-  padding-bottom: 20px;
+.ag-toggle {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  color: var(--cv-muted);
+}
+
+[open]:not([data-closing]) > summary .ag-toggle svg {
+  rotate: 180deg;
+}
+
+/* Its margins stay inside, so its height is all it takes (open.ts unfolds it). */
+.ag-body {
+  display: flow-root;
+}
+
+.ag-body > :last-child {
+  margin-bottom: 20px;
 }
 
 .ag-row .ag-main {
@@ -649,7 +670,7 @@
 
 @media (hover: hover) {
   .ag-row summary:hover .ag-name,
-  .ag-card-panel:not([open]):hover .ag-name {
+  .ag-article:hover .ag-name {
     text-decoration: underline;
     text-decoration-thickness: 2px;
     text-underline-offset: 3px;
@@ -663,12 +684,6 @@
 
 .ag-row-boxed summary {
   min-height: 70px;
-}
-
-.ag-row-boxed .ag-day > span,
-.ag-row-boxed .ag-where,
-.ag-row-boxed .ag-toggle {
-  color: #57534e;
 }
 
 /* ---- The rest ---- */
@@ -713,27 +728,27 @@
   font-size: 0.875rem;
 }
 
-/* Two small cards side by side under the large one. */
+/* Two small ideas side by side under the large one. */
 @media (max-width: 1023px) {
-  .ag-weekend .ag-grid-3:not(:has(> .ag-card[open])) {
+  .ag-ideas {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .ag-weekend .ag-grid-3:not(:has(> .ag-card[open])) > :is(.ag-card-large, .ag-row) {
+  .ag-idea-large {
     grid-column: 1 / -1;
   }
 }
 
 @media (max-width: 767px) {
-  .ag-weekend .ag-card-photo:not(.ag-card-large, [open]) {
+  .ag-idea:not(.ag-idea-large) {
     min-height: 204px;
   }
 
-  .ag-weekend .ag-card-photo:not(.ag-card-large, [open]) .ag-text {
+  .ag-idea:not(.ag-idea-large) .ag-text {
     padding-inline: 14px;
   }
 
-  .ag-weekend .ag-card-photo:not(.ag-card-large, [open]) .ag-name {
+  .ag-idea:not(.ag-idea-large) .ag-name {
     font-size: 1.125rem;
   }
 }
@@ -756,15 +771,12 @@
     font-size: 2rem;
   }
 
-  .ag-grid-2:not(:has(> .ag-card[open])) {
+  /* Two on a line. The last one of an odd number has its line alone. */
+  .ag-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .ag-grid-thirds:not(:has(> .ag-card[open])) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .ag-grid > .ag-row {
+  .ag-cards > :nth-child(odd):last-child {
     grid-column: 1 / -1;
   }
 
@@ -780,6 +792,7 @@
   }
 
   .ag-weekend {
+    gap: 14px;
     margin-top: -190px;
   }
 
@@ -840,88 +853,16 @@
 
   /* ---- Cards ---- */
 
-  .ag-tags {
-    top: 18px;
-    left: 18px;
+  .ag-event > .ag-photo {
+    aspect-ratio: 16 / 9;
   }
 
-  .ag-card-photo:not([open]) {
-    min-height: 290px;
+  .ag-event-body {
+    padding: 24px;
   }
 
-  .ag-card-photo.ag-card-large:not([open]) {
-    min-height: 300px;
-  }
-
-  .ag-weekend .ag-card-photo:not([open]) {
-    min-height: 310px;
-  }
-
-  .ag-weekend .ag-grid-3 > .ag-card-photo:not(.ag-card-large, [open]) {
-    min-height: 250px;
-  }
-
-  .ag-weekend .ag-idea.ag-card-photo,
-  .ag-weekend .ag-grid-1 > .ag-card-photo:not([open]),
-  .ag-weekend .ag-grid-2 > .ag-card-photo:not([open]) {
-    min-height: 400px;
-  }
-
-  /* Around an opened card, two others stand side by side. */
-  .ag-pairs:has(> .ag-card[open]) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-flow: dense;
-  }
-
-  .ag-pairs:has(> .ag-card[open]) > .ag-row {
-    grid-column: 1 / -1;
-  }
-
-  /* Beside an opened card, the others are only reminders. */
-  .ag-grid:has(> .ag-card[open]) > .ag-card-photo:not([open]) {
-    min-height: 190px;
-  }
-
-  .ag-card-photo:not([open]) .ag-text {
-    padding: 72px 22px 22px;
-  }
-
-  .ag-card-photo .ag-name {
-    font-size: 1.4375rem;
-  }
-
-  .ag-card-large .ag-name {
-    font-size: 1.875rem;
-  }
-
-  .ag-weekend .ag-card-large:not([open]) .ag-text {
-    padding-inline: 28px;
-  }
-
-  .ag-weekend .ag-card-large:not([open]) .ag-tags {
-    top: 24px;
-    left: 26px;
-  }
-
-  .ag-idea.ag-card-large .ag-name {
-    font-size: 2.25rem;
-  }
-
-  .ag-card-panel:not([open]) > :is(summary, a) {
-    min-height: 171px;
-  }
-
-  .ag-card-panel:not([open]) .ag-text {
-    padding: 22px 20px 22px 23px;
-  }
-
-  .ag-grid:has(> .ag-card[open]) > .ag-card-panel:not([open]) summary {
-    min-height: 145px;
-    padding-right: 25%;
-  }
-
-  .ag-grid:has(> .ag-card[open]) > .ag-card-panel:not([open]) .ag-photo {
-    width: 25%;
+  .ag-event:not(.ag-event-long) .ag-name {
+    font-size: 1.625rem;
   }
 
   .ag-period,
@@ -929,31 +870,51 @@
     font-size: 1.6875rem;
   }
 
-  .ag-card-panel:not([open]) h3.ag-name {
-    font-size: 1.125rem;
+  .ag-idea {
+    min-height: 250px;
   }
 
-  /* ---- Opened ---- */
-
-  .ag-card[open] {
-    padding: 28px;
+  .ag-idea-large {
+    min-height: 400px;
   }
 
-  .ag-card[open] .ag-name {
-    font-size: 2.375rem;
+  .ag-idea .ag-tags {
+    top: 24px;
+    left: 26px;
   }
 
-  .ag-card[open] .ag-where {
-    margin-top: 8px;
-    font-size: 1rem;
+  .ag-idea .ag-text {
+    padding: 72px 22px 22px;
   }
 
-  .ag-words img {
+  .ag-idea-large .ag-text {
+    padding-inline: 28px;
+  }
+
+  .ag-idea .ag-name {
+    font-size: 1.4375rem;
+  }
+
+  .ag-idea-large .ag-name {
+    font-size: 2.25rem;
+  }
+
+  .ag-article a {
+    min-height: 171px;
+  }
+
+  .ag-article .ag-text {
+    padding: 22px 20px 22px 23px;
+  }
+
+  /* ---- What is known of an event ---- */
+
+  .ag-main .ag-words img {
     width: 56px;
     height: 56px;
   }
 
-  .ag-words p {
+  .ag-main .ag-words p {
     font-size: 1.625rem;
     line-height: 1.32;
   }
@@ -1001,11 +962,6 @@
     font-size: 1rem;
   }
 
-  .ag-row > .ag-body,
-  .ag-row::details-content {
-    padding-left: 0;
-  }
-
   .ag-row .ag-body {
     margin-left: 110px;
   }
@@ -1048,72 +1004,24 @@
   .ag-credit {
     margin-top: -44px;
   }
-
-  /* The photo and the articles stand beside the words. Browsers that cannot do it yet show them below. */
-  @supports selector(::details-content) {
-    .ag-card[open] {
-      display: grid;
-      grid-template:
-        'summary photo' auto
-        'main photo' auto
-        'main articles' 1fr / minmax(0, 1fr) minmax(240px, 33.5%);
-      column-gap: clamp(28px, 5vw, 72px);
-    }
-
-    .ag-card[open]::details-content,
-    .ag-card[open] > .ag-body {
-      display: contents;
-    }
-
-    .ag-card[open] > summary {
-      grid-area: summary;
-    }
-
-    .ag-card[open] .ag-text {
-      padding-right: 0;
-    }
-
-    .ag-card[open] .ag-main {
-      grid-area: main;
-    }
-
-    .ag-card[open] .ag-body-photo {
-      grid-area: photo;
-      aspect-ratio: 400 / 190;
-      margin-top: 0;
-    }
-
-    .ag-card[open] .ag-articles {
-      grid-area: articles;
-    }
-
-    .ag-card[open] .ag-toggle {
-      top: 38px;
-      right: 38px;
-    }
-  }
 }
 
 @media (min-width: 1024px) {
-  .ag-weekend .ag-grid-3 > .ag-card-photo:not(.ag-card-large, [open]) {
-    min-height: 310px;
+  /* Three, six: three on a line. */
+  .ag-cards:has(> :nth-child(3n):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .ag-grid-2:not(:has(> .ag-card[open])) > .ag-row {
+  .ag-cards:has(> :nth-child(3n):last-child) > :last-child {
     grid-column: auto;
   }
 
-  .ag-grid-3:not(:has(> .ag-card[open])) {
+  .ag-ideas {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  .ag-grid-3:not(:has(> .ag-card[open])) > :is(.ag-card-large, .ag-row) {
+  .ag-idea-large {
     grid-column: span 2;
-  }
-
-  /* The large card runs down to the bottom of the first bar. */
-  .ag-grid-3.ag-grid-bars:not(:has(> .ag-card[open])) > .ag-card-large {
-    grid-row: span 2;
   }
 
   .ag-hero-sarah {

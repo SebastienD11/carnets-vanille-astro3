@@ -1,18 +1,22 @@
 ---
-// What is known of an opened event, one line for each thing. Nothing at all when nothing is known.
+// What is known of an event, one line for each thing. Nothing at all when nothing is known.
 import type { AgendaEvent } from '../../lib/agenda/data'
-import { ageOf, priceOf, settingOf, venueOf, whenOf } from '../../lib/agenda/facts'
+import { ageOf, isSaidByItsDate, priceOf, settingOf, venueOf, whenOf } from '../../lib/agenda/facts'
 import { langOfSource, sayIn } from '../../i18n/say'
 import { MAP_PATHS } from '../../lib/map/path'
 import { hasMap } from '../../lib/map/source'
 import Icon from '../Icon.astro'
 import PlaceText from '../PlaceText.astro'
 
-type Props = { event: AgendaEvent }
+type Props = {
+  event: AgendaEvent
+  /** Its day and hour are already written above. */
+  dated?: boolean
+}
 
-const { event } = Astro.props
+const { event, dated } = Astro.props
 const lang = Astro.currentLocale as string
-const when = whenOf(event, lang)
+const when = dated && isSaidByItsDate(event) ? null : whenOf(event, lang)
 const venue = venueOf(event)
 const price = priceOf(event, lang)
 const age = ageOf(event, lang)
