@@ -8,6 +8,7 @@ import GullBadge from './GullBadge.astro'
 import Icon from './Icon.astro'
 import Logo from './Logo.astro'
 import LanguagePicker from './LanguagePicker.astro'
+import VisitMenu from './VisitMenu.astro'
 
 type Props = {
   alternates?: Alternate[]
@@ -19,6 +20,7 @@ const { alternates, overlay } = Astro.props
 const lang = Astro.currentLocale as string
 const t = useTranslations(lang as 'fr')
 const site = await getLinkedSite(lang)
+const bar = site.menu.town.links.filter(({ on }) => on === 'bar')
 const withSlash = (path: string) => (path.endsWith('/') ? path : `${path}/`)
 const currentPath = withSlash(Astro.url.pathname)
 ---
@@ -30,11 +32,13 @@ const currentPath = withSlash(Astro.url.pathname)
       <Logo class="cv-header-logo" overlay={overlay} />
     </a>
     <nav class="hidden lg:block" aria-label={t('nav.main')}>
-      <ul class="flex items-center min-[1152px]:gap-0.5 xl:gap-1">
+      <ul class="flex items-center gap-2">
+        <li>
+          <VisitMenu site={site} currentPath={currentPath} />
+        </li>
         {
-          site.nav.map((link) => (
-            // Below this width, one more link does not fit.
-            <li class={link.href === site.map?.href ? 'max-[1199px]:hidden' : undefined}>
+          bar.map((link) => (
+            <li>
               <a href={link.href} class="cv-nav-link" aria-current={link.href === currentPath ? 'page' : undefined}>
                 {link.label}
               </a>
@@ -43,7 +47,7 @@ const currentPath = withSlash(Astro.url.pathname)
         }
       </ul>
     </nav>
-    <div class="flex items-center lg:gap-1 min-[1152px]:gap-2">
+    <div class="flex items-center lg:gap-4">
       <button
         type="button"
         data-dialog-open="cv-search"
@@ -53,8 +57,7 @@ const currentPath = withSlash(Astro.url.pathname)
         <Magnifier width="22" height="22" class="lg:hidden" aria-hidden="true" />
         <Icon name="search" size={22} class="hidden lg:block" />
       </button>
-      {/* Set in the nav's text size, so both share a baseline. */}
-      <div class="hidden px-1 text-[0.9375rem] lg:block">
+      <div class="hidden lg:block">
         <LanguagePicker alternates={alternates} />
       </div>
       {

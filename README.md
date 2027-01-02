@@ -99,7 +99,7 @@ Three WordPress behaviors to know about, all handled in `src/lib/wordpress/`:
 ### Languages
 
 `[...path].astro` generates both languages, and `Astro.currentLocale` comes from the URL. To change
-navigation, edit `src/lib/site.ts`. English must only link to pages that exist in English:
+navigation, edit `src/lib/site.ts`: the phone menu and the computers' header share the links in `menu`. English must only link to pages that exist in English:
 `npm run check:build` reports any that do not.
 
 ### Advice boxes

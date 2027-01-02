@@ -39,6 +39,16 @@ const VISITS: Visit[] = [
   { name: 'map with events', path: '/carte/?type=evenements', act: mapReady },
   { name: 'ebook', path: '/ebook-saint-malo/' },
   {
+    name: 'visit panel',
+    path: '/',
+    act: async (page) => {
+      const button = page.locator('[data-visit] button')
+      if (!(await button.isVisible())) return
+      await button.click()
+      await expect(page.locator('#cv-visit')).toBeVisible()
+    }
+  },
+  {
     name: 'search window',
     path: '/',
     act: async (page) => {

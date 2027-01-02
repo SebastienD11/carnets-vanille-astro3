@@ -405,9 +405,9 @@
 
   .cv-nav-link {
     display: block;
-    padding: 8px var(--cv-nav-pad, 12px);
+    padding: 8px 12px;
     border-radius: var(--radius-pill);
-    background: var(--line-yellow) no-repeat var(--cv-nav-pad, 12px) calc(100% - 3px) / 0 6px;
+    background: var(--line-yellow) no-repeat 12px calc(100% - 3px) / 0 6px;
     font-size: 0.9375rem;
     font-weight: 700;
     white-space: nowrap;
@@ -415,10 +415,10 @@
   }
 
   .cv-nav-link:hover {
-    background-size: calc(100% - 2 * var(--cv-nav-pad, 12px)) 6px;
+    background-size: calc(100% - 24px) 6px;
   }
 
-  .cv-nav-link[aria-current='page'] {
+  .cv-nav-link[aria-current] {
     background: var(--color-vanille);
     color: var(--color-ink);
   }
@@ -476,21 +476,148 @@
     }
   }
 
-  /* Small laptops and landscape tablets: the French links, languages and ebook button only fit with
-     tighter spacing. The text keeps its size. The range leaves room for a visible scrollbar. */
-  @media (min-width: 1024px) and (max-width: 1151px) {
-    .cv-header-bar {
-      --cv-nav-pad: 8px;
-      gap: 12px;
-    }
+  /* "Préparer sa visite": the button in the bar and its panel (VisitMenu.astro). */
+  .cv-visit-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
 
-    [data-scrolled] .cv-header-bar {
-      padding-inline: 20px;
-    }
+  .cv-visit-button svg {
+    stroke-width: 2.5;
+    transition: rotate 150ms;
+  }
 
-    .cv-header-logo {
-      width: 190px;
+  .cv-visit-button[aria-expanded='true'] svg {
+    rotate: 180deg;
+  }
+
+  /* On the top layer, so its place is counted from the window: the right side stays near the edge of the page. */
+  .cv-visit {
+    inset: 76px max(32px, 50% - 572px) auto auto;
+    width: 912px;
+    max-height: calc(100dvh - 92px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    border-radius: var(--radius-lg);
+    background: var(--cv-surface);
+    box-shadow: 0 12px 32px rgb(28 25 23 / 0.16);
+    color: var(--cv-body);
+  }
+
+  .cv-visit-narrow {
+    width: 752px;
+  }
+
+  [data-scrolled] .cv-visit {
+    top: 80px;
+    max-height: calc(100dvh - 96px);
+  }
+
+  /* The panel has the colour of a tint in the dark theme: what stands out on it takes the page's. */
+  .dark .cv-visit {
+    --cv-tint: var(--cv-page);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.5);
+  }
+
+  @supports not selector(:popover-open) {
+    .cv-visit {
+      display: none;
     }
+  }
+
+  .cv-visit-columns {
+    display: grid;
+    grid-template-columns: 228px 1fr;
+    gap: 20px;
+    padding: 16px 20px 12px 12px;
+  }
+
+  .cv-visit-title {
+    margin-bottom: 8px;
+    color: var(--cv-muted);
+    font-size: 0.9375rem;
+    line-height: 20px;
+  }
+
+  #cv-visit-town {
+    padding-left: 12px;
+  }
+
+  .cv-visit-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding-inline: 12px;
+    border-radius: var(--radius-md);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .cv-visit-all {
+    gap: 8px;
+    font-size: 0.9375rem;
+  }
+
+  .cv-visit-places {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: 118px;
+    gap: 8px;
+  }
+
+  .cv-visit-narrow .cv-visit-places {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .cv-visit-label {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    color: #fff;
+    font-size: 0.875rem;
+    font-weight: 800;
+    line-height: 1.3;
+  }
+
+  .cv-visit-coast {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    height: 100%;
+    padding: 10px 24px 10px 10px;
+    border-radius: var(--radius-lg);
+    background: var(--cv-tint);
+    color: var(--cv-tint-ink);
+    font-size: 0.8125rem;
+    font-weight: 800;
+    line-height: 1.3;
+  }
+
+  .cv-visit-coast svg {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+  }
+
+  .cv-visit-link:hover {
+    background: var(--cv-tint);
+  }
+
+  .cv-visit-coast:hover,
+  .cv-visit :is(.cv-visit-link, .cv-visit-coast)[aria-current] {
+    background: var(--color-vanille);
+    color: var(--color-ink);
+  }
+
+  .cv-visit [aria-current] .cv-visit-label {
+    bottom: 8px;
+    left: 8px;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    background: var(--color-vanille);
+    color: var(--color-ink);
   }
 
   /* Native <dialog> panels: menu, search, newsletter, purchase confirmation. */
@@ -750,19 +877,35 @@ html:has(dialog[open]) {
 }
 
 @media (min-width: 1024px) {
-  .cv-header[data-overlay]:not([data-scrolled]) button:hover {
+  .cv-header[data-overlay]:not([data-scrolled]) [data-dialog-open]:hover {
     background: rgb(255 255 255 / 0.25);
   }
 }
 
-/* The yellow stroke and the yellow button would vanish on vanilla. */
+/* The yellow stroke, the yellow of the current page and the yellow button would vanish on vanilla. There, the current
+   page keeps the dark stroke of the hover. */
 .cv-header[data-overlay='vanille']:not([data-scrolled]) .cv-nav-link {
   background-image: var(--line-dark);
+}
+
+.cv-header[data-overlay='vanille']:not([data-scrolled]) .cv-nav-link[aria-current] {
+  background: var(--line-dark) no-repeat 12px calc(100% - 3px) / calc(100% - 24px) 6px;
 }
 
 .cv-header[data-overlay='vanille']:not([data-scrolled]) .cv-btn-primary {
   background: var(--color-ink);
   color: #fff;
+}
+
+/* Open, on any header. In the dark theme, a tone that shows on the page and on the floating bar. */
+.cv-header .cv-visit-button[aria-expanded='true']:not([aria-current]) {
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
+
+.dark .cv-header:is([data-scrolled], :not([data-overlay])) .cv-visit-button[aria-expanded='true']:not([aria-current]) {
+  background: var(--cv-line);
+  color: var(--cv-body);
 }
 
 /* The buy button is fixed to the bottom on mobile: keep the footer clear of it. */

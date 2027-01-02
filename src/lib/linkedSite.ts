@@ -14,13 +14,10 @@ function withMapLinks(site: LinkedSite, lang: string): LinkedSite {
   const { town } = site.menu
   const link = { label: t('map.link'), href: MAP_PATHS[lang] }
   const mine = { ...link, label: t('map.link.mine') }
-  // After what fills a day and where to park, before the pages on whole regions.
-  const at = site.nav.findIndex(({ href }) => href === town.all.href)
   return {
     ...site,
-    nav: site.nav.toSpliced(at, 0, link),
     map: mine,
-    menu: { ...site.menu, town: { ...town, links: [...town.links, link] } },
+    menu: { ...site.menu, town: { ...town, links: [...town.links, { ...link, on: 'bar' }] } },
     footer: [{ ...visit, links: [...visit.links, mine] }, ...others]
   }
 }

@@ -55,15 +55,14 @@ export function linkSite(site: Site, library: Library, other?: Library, source =
   }
   const postOf = (to: LinkTo) => (typeof to !== 'string' && to.type === 'post' && library.postsById.get(to.id)) || null
 
-  const link = (place: string, { to, ...item }: NavLink) => ({ ...item, href: hrefOf(`${place} "${item.label}"`, to) })
-  const links = (place: string, items: NavLink[]) => items.map((item) => link(place, item))
+  const link = <T extends NavLink>(place: string, { to, ...item }: T) => ({ ...item, href: hrefOf(`${place} "${item.label}"`, to) })
+  const links = <T extends NavLink>(place: string, items: T[]) => items.map((item) => link(place, item))
   const places = <T extends PlaceLink>(place: string, items: T[]) =>
     items.map((item) => ({ ...item, href: hrefOf(`${place} "${item.label}"`, item.to), post: postOf(item.to) }))
 
   const { town, coast } = site.menu
   const linked: LinkedSite = {
     ...site,
-    nav: links('Navigation', site.nav),
     tiles: site.tiles.map((tile) => {
       const card = `Home tile "${tile.label}"`
       if (!tile.inSource) {

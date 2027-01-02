@@ -25,6 +25,9 @@ const HERO_QUEBEC =
 /** WordPress content by id (see links.ts), or an address outside WordPress. */
 export type LinkTo = WpRef | string
 export type NavLink = { label: string; to: LinkTo }
+/** A link of the menu. Without `on`, it is in both: the list of the phone menu and the panel of the header. `bar`: on a
+ *  computer, in the bar itself instead of the panel. `panel`: only in the panel. */
+export type MenuLink = NavLink & { on?: 'bar' | 'panel' }
 /** `crop` moves the photo inside its card, when the subject is not in the middle. */
 export type PlaceLink = { label: string; to: WpRef; crop?: string }
 
@@ -37,8 +40,6 @@ export type SearchTopic = { label: string; posts?: WpRef[]; tags?: number[]; cat
 
 export type Site = {
   hero: { title: string; bio: string; image: string; imageAlt: string }
-  /** Main navigation, in the desktop header. */
-  nav: NavLink[]
   /** Photo tiles at the top of the home page. Each photo comes from the post it links to. `opens` is another page
    *  of this site to open instead: the photo stays the post's. `inSource`: the post is a French one, with no version
    *  in this language, so its tile needs `opens`. */
@@ -47,10 +48,12 @@ export type Site = {
   coast: { title: string; intro: string; to: WpRef; places: PlaceLink[] }
   /** Last row of the Côte d'Émeraude block: 2 or 4 places, without those already in `coast` or `tiles`. */
   nearby: PlaceLink[]
-  /** Mobile menu, in three groups. The ebook button sits between the coast and the last one. */
+  /** The menu, for phones (Menu.astro) and computers (Header.astro, VisitMenu.astro). On phones it has three groups,
+   *  with the ebook button before the last one. The panel of the computers shows the first two, and calls the whole
+   *  coast `panelLabel`. */
   menu: {
-    town: { title: string; links: NavLink[]; all: NavLink }
-    coast: { title: string; places: PlaceLink[]; all: NavLink }
+    town: { title: string; links: MenuLink[]; all: NavLink }
+    coast: { title: string; places: PlaceLink[]; all: NavLink & { panelLabel: string } }
     more: NavLink[]
   }
   /** Secondary links on the home page. */
@@ -84,16 +87,15 @@ export type Link = { label: string; href: string }
 export type Place = PlaceLink & { href: string; post: Post | null }
 
 /** The site with its links built, from getLinkedSite(). */
-export type LinkedSite = Omit<Site, 'nav' | 'tiles' | 'coast' | 'nearby' | 'menu' | 'more' | 'footer' | 'legal' | 'ebook' | 'search'> & {
-  nav: Link[]
+export type LinkedSite = Omit<Site, 'tiles' | 'coast' | 'nearby' | 'menu' | 'more' | 'footer' | 'legal' | 'ebook' | 'search'> & {
   /** On the Home, under the tiles. Only there when the map has a page. */
   map?: Link
   tiles: (Place & { icon: TileIcon; opens?: string; inSource?: boolean })[]
   coast: Omit<Site['coast'], 'places'> & { href: string; post: Post | null; places: Place[] }
   nearby: Place[]
   menu: {
-    town: { title: string; links: Link[]; all: Link }
-    coast: { title: string; places: Place[]; all: Link }
+    town: { title: string; links: (Link & Pick<MenuLink, 'on'>)[]; all: Link }
+    coast: { title: string; places: Place[]; all: Link & { panelLabel: string } }
     more: Link[]
   }
   more: Link[]
@@ -155,14 +157,6 @@ const fr: Site = {
     image: HERO_SAINT_MALO,
     imageAlt: 'Les remparts de Saint-Malo vus depuis la plage'
   },
-  nav: [
-    { label: 'Que faire', to: FR.queFaire },
-    { label: 'Où manger', to: FR.restaurants },
-    { label: 'Où dormir', to: FR.hebergements },
-    { label: 'Se garer', to: FR.parking },
-    { label: 'Saint-Malo', to: FR.saintMalo },
-    { label: 'Au Québec', to: FR.quebec }
-  ],
   tiles: [
     { label: 'Que faire', to: FR.queFaire, icon: 'compass' },
     { label: 'Où manger', to: FR.restaurants, icon: 'utensils' },
@@ -194,9 +188,11 @@ const fr: Site = {
       title: 'Saint-Malo',
       links: [
         { label: 'Que faire', to: FR.queFaire },
+        { label: 'Agenda', to: AGENDA_PATHS.fr, on: 'bar' },
         { label: 'Où manger', to: FR.restaurants },
         { label: 'Où dormir', to: FR.hebergements },
-        { label: 'Se garer', to: FR.parking }
+        { label: 'Se garer', to: FR.parking },
+        { label: 'Les marées', to: FR.marees, on: 'panel' }
       ],
       all: { label: 'Tout sur Saint-Malo', to: FR.saintMalo }
     },
@@ -211,7 +207,7 @@ const fr: Site = {
         { label: 'Dinan', to: FR.dinan },
         { label: 'Saint-Suliac', to: FR.saintSuliac }
       ],
-      all: { label: "Découvrir la Côte d'Émeraude", to: FR.coteDEmeraude }
+      all: { label: "Découvrir la Côte d'Émeraude", panelLabel: "Toute la Côte\u00a0d'Émeraude", to: FR.coteDEmeraude }
     },
     more: [
       { label: "Quand j'étais à Montréal", to: FR.quebec },
@@ -335,14 +331,6 @@ const en: Site = {
     image: HERO_SAINT_MALO,
     imageAlt: 'The ramparts of Saint-Malo seen from the beach'
   },
-  nav: [
-    { label: 'Things to do', to: EN.thingsToDo },
-    { label: 'Where to stay', to: EN.placesToStay },
-    { label: 'Parking', to: EN.parking },
-    { label: 'Tides', to: EN.tides },
-    { label: 'Saint-Malo', to: EN.saintMalo },
-    { label: 'Québec', to: EN.quebec }
-  ],
   tiles: [
     { label: 'Things to do', to: EN.thingsToDo, icon: 'compass' },
     { label: 'Where to stay', to: EN.placesToStay, icon: 'bed' },
@@ -371,6 +359,7 @@ const en: Site = {
       title: 'Saint-Malo',
       links: [
         { label: 'Things to do', to: EN.thingsToDo },
+        { label: 'Events', to: AGENDA_PATHS.en, on: 'bar' },
         { label: 'Where to stay', to: EN.placesToStay },
         { label: 'Parking', to: EN.parking },
         { label: 'Tides', to: EN.tides }
@@ -386,7 +375,7 @@ const en: Site = {
         { label: 'Mont-Saint-Michel', to: EN.montSaintMichel },
         { label: 'Dinan', to: EN.dinan }
       ],
-      all: { label: 'Discover the Emerald Coast', to: EN.emeraldCoast }
+      all: { label: 'Discover the Emerald Coast', panelLabel: 'The whole Emerald\u00a0Coast', to: EN.emeraldCoast }
     },
     more: [
       { label: 'When I lived in Montreal', to: EN.quebec },

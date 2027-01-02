@@ -30,7 +30,7 @@ test('every link is built from the current slug, in both languages', () => {
   const english = linkSite(en, libraryFor(en, 'en'))
   assert.deepEqual([...french.problems, ...english.problems], [])
   assert.equal(french.site.coast.places[0].href, `/post-${cancale.id}/`)
-  assert.equal(english.site.nav[0].href, `/en/post-${refsIn(en.nav[0])[0].id}/`)
+  assert.equal(english.site.menu.town.links[0].href, `/en/post-${refsIn(en.menu.town.links[0])[0].id}/`)
   assert.equal(french.site.legal[1].href, 'mailto:sarah@carnetsvanille.com')
 })
 

@@ -78,7 +78,8 @@ export async function getSearchSources(lang: string): Promise<SearchSource[]> {
   const snapshot = await getSnapshot(lang)
   const site = getSite(lang)
   const prefix = lang === 'en' ? '/en' : ''
-  const main = [...site.nav, ...site.tiles, ...site.coast.places, ...site.nearby, { to: site.coast.to }].map(({ to }) => to)
+  const { town, more } = site.menu
+  const main = [...town.links, town.all, ...more, ...site.tiles, ...site.coast.places, ...site.nearby, { to: site.coast.to }].map(({ to }) => to)
   const isMain = (type: 'post' | 'page', id: number) => main.some((to) => typeof to !== 'string' && to.type === type && to.id === id)
 
   const posts = snapshot.posts

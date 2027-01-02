@@ -55,7 +55,7 @@ Key journeys, each with its test in `tests/`:
 2. Leave a comment: `journeys`, `comments`
 3. Join the newsletter: `journeys`, `newsletter`
 4. Find an article by searching: `search`
-5. Open the menu and go to a page: `menu`
+5. Open the menu and go to a page: `menu` on a phone, `visit` on a computer
 6. See what is on this weekend, open an event: `agenda`
 7. Find a place on the map, by filter, search or pin: `map`
 8. Go from French to English and back: `english`
