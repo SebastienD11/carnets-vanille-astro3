@@ -6,10 +6,10 @@ import { sayIn } from '../../i18n/say'
 import { getCalendar } from '../../lib/agenda/calendar'
 import { AGENDA_PATHS } from '../../lib/agenda/path'
 import { choosePhotos } from '../../lib/agenda/photos'
+import { getTownPhotos } from '../../lib/agenda/townPhotos'
 import { quietWords, weekendDates, type View } from '../../lib/agenda/view'
 import { datesTogether, dayLabel, hoursOf } from '../../lib/agenda/words'
 import { capital, dayNumber } from '../../lib/agenda/dates'
-import { featuredPhoto } from '../../lib/content'
 import Icon from '../Icon.astro'
 import Photo from '../Photo.astro'
 import PlaceText from '../PlaceText.astro'
@@ -20,15 +20,15 @@ type Props = { id?: string; class?: string }
 const { id, class: className } = Astro.props
 const lang = Astro.currentLocale as string
 const say = sayIn(lang)
-const { stages, original } = await getCalendar(lang)
-const spare = (original && featuredPhoto(original)) || null
+const { stages } = await getCalendar(lang)
+const ofTown = await getTownPhotos()
 const MAX = 3
 
 const rowsOf = ({ thisWeekend, weekend }: View) => {
   const from = weekend.sundayOnly ? weekend.sunday : weekend.saturday
   const open = thisWeekend.filter(({ soldOut }) => !soldOut)
   const events = (open.length > 0 ? open : thisWeekend).slice(0, MAX)
-  const photos = choosePhotos(events, spare ? [spare] : [])
+  const photos = choosePhotos(events, ofTown)
   return events.map((event, index) => {
     const label = dayLabel(event, from, lang)
     const before = events[index - 1]

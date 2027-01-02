@@ -7,9 +7,10 @@ import gull from '../../icons/mascot/gull-perched.svg?url'
 import rainGull from '../../icons/mascot/gull-rain.svg?url'
 import sunGull from '../../icons/mascot/gull-sun.svg?url'
 import portrait from '../../images/sarah.webp'
-import type { getCalendar } from '../../lib/agenda/calendar'
+import { ideaPhotosOn, type getCalendar } from '../../lib/agenda/calendar'
 import { capital, dayAndMonth, dayAndShortMonth, dayNumber, hour, monthName, shortWeekday, weekdayName } from '../../lib/agenda/dates'
 import { articlePhoto, choosePhotos } from '../../lib/agenda/photos'
+import { getTownPhotos } from '../../lib/agenda/townPhotos'
 import { quietWords, skyWords, weekendDates, weekendWhen, when, type View } from '../../lib/agenda/view'
 import { datesTogether, dayLabel } from '../../lib/agenda/words'
 import { featuredPhoto, photosIn } from '../../lib/content'
@@ -36,12 +37,11 @@ const cards = (open.length > 0 ? open : thisWeekend).slice(0, 3)
 const bars = thisWeekend.filter((event) => !cards.includes(event))
 
 const ideas = (quiet ?? []).flatMap((path) => calendar.ideas.get(path) ?? [])
-const spare = [original, ...[...agenda.quiet.dry, ...agenda.quiet.rain].map((path) => calendar.ideas.get(path))].flatMap((post) => (post && featuredPhoto(post)) || [])
 const events = [...cards, ...soon, ...long, ...months.flatMap(({ events }) => events), ...big]
-const ideaPhotos = ideas.flatMap((post) => featuredPhoto(post) ?? [])
+const ideaPhotos = await ideaPhotosOn(today)
 const mainPhoto = original && featuredPhoto(original)
 const cardPhoto = original && articlePhoto([...(mainPhoto ? [mainPhoto] : []), ...photosIn(original.content.rendered)], events, ideaPhotos)
-const photos = choosePhotos(events, spare, [...ideaPhotos, ...(cardPhoto ? [cardPhoto] : [])])
+const photos = choosePhotos(events, await getTownPhotos(), [...ideaPhotos, ...(cardPhoto ? [cardPhoto] : [])])
 const photoOf = ({ slug }: { slug: string }) => photos.get(slug)
 
 const sky = skyWords(view, lang)

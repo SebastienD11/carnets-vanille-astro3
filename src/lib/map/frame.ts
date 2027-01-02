@@ -33,6 +33,24 @@ export const nameWidth = (name: string, size = 13) => name.length * size * 0.6 +
 
 const touch = (a: Box, b: Box, gap: number) => a.left < b.right + gap && b.left < a.right + gap && a.top < b.bottom + gap && b.top < a.bottom + gap
 
+/** "© OpenStreetMap", at the bottom right. It keeps its size, so a number clear of it stays clear on a wider picture. */
+export const CREDIT = { width: 124, height: 28 }
+/** How far the arrow of a place past the edge goes, from the middle of its number. */
+const ARROW = 26
+
+/** A number, and its arrow, moves up or left of the credit, whichever is nearer. */
+function clearOfCredit(spot: { x: number; y: number; away: number | null }, size: { width: number; height: number }) {
+  const angle = ((spot.away ?? 0) * Math.PI) / 180
+  const reach = (toward: number) => Math.max(BADGE / 2, spot.away === null ? 0 : toward * ARROW + 5) + 2
+  const over = {
+    x: spot.x + reach(Math.cos(angle)) - (size.width - CREDIT.width),
+    y: spot.y + reach(Math.sin(angle)) - (size.height - CREDIT.height)
+  }
+  if (over.x <= 0 || over.y <= 0) return
+  if (over.y <= over.x) spot.y -= over.y
+  else spot.x -= over.x
+}
+
 /** A number further than this from its place says little. */
 const FARTHEST = 24
 
@@ -99,6 +117,7 @@ function frameOn(places: Pick<Place, 'id' | 'name' | 'lat' | 'lon'>[], inside: n
     for (const spot of spots) {
       spot.x = Math.min(Math.max(spot.x, BADGE / 2 + 4), least - BADGE / 2 - 4)
       spot.y = Math.min(Math.max(spot.y, BADGE / 2 + 4), height * scale - BADGE / 2 - 4)
+      clearOfCredit(spot, { width: least, height: height * scale })
     }
     if (!moved) break
   }
@@ -135,7 +154,7 @@ function placeNames(names: string[], spots: { x: number; y: number }[], size: { 
   const half = BADGE / 2
   const badges = spots.map(({ x, y }) => ({ left: x - half, right: x + half, top: y - half, bottom: y + half }))
   // The credit, at the bottom right.
-  const credit: Box = { left: size.width - 124, right: size.width, top: size.height - 28, bottom: size.height }
+  const credit: Box = { left: size.width - CREDIT.width, right: size.width, top: size.height - CREDIT.height, bottom: size.height }
 
   type Choice = Name & { box: Box }
   const choices = names.map((name, index): Choice[] => {

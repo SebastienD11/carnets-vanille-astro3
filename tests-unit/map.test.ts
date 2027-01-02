@@ -8,7 +8,7 @@ import agendaSample from './agenda-sample.json' with { type: 'json' }
 import { sayIn } from '../src/i18n/say.ts'
 import { numberPlaces, numbersIn, titleOf, writeNumbers } from '../src/lib/map/article.ts'
 import { findPlaces, searchable } from '../src/lib/map/find.ts'
-import { frameFor, FRAMES } from '../src/lib/map/frame.ts'
+import { CREDIT, frameFor, FRAMES } from '../src/lib/map/frame.ts'
 import { arrange, arrangeEvents, labelOf, datesOf, RADIUS, type Box, type Mark } from '../src/lib/map/layout.ts'
 import { ENOUGH, hasEnough, listToShow, parsePlaces, wayTo, type Place } from '../src/lib/map/places.ts'
 import { readState, writeState } from '../src/lib/map/state.ts'
@@ -138,6 +138,27 @@ test('names find a place in any crowd of numbers', () => {
       lon: -2.025 + (((index * 53 + round * 7) % 31) / 31) * 0.004 * (1 + (round % 3))
     }))
     for (const name of ['wide', 'narrow'] as const) assert.equal(frameFor(places, name).pins.length, places.length)
+  }
+})
+
+test('no number and no arrow covers the credit of a small map, at any width', () => {
+  // One place down in the right corner, near the others or far from them.
+  const near = [[48.65, -2.03], [48.652, -2.02], [48.645, -2.028], [48.64, -2.005], [48.6402, -2.0055], [48.6404, -2.006]]
+  const sets = [near, [...near.slice(0, 4), [48.45, -1.6]], [...near.slice(0, 4), [48.5, -1.5], [48.51, -1.52]], [...near.slice(0, 4), [48.3, -2]]]
+  const samples = sets.map((set, index) => set.map(([lat, lon], at) => ({ id: `${index}-${at}`, name: 'Tour Solidor', lat, lon })))
+  const articles = [...new Set(list.places.flatMap(({ articles }) => articles))].map((path) => list.places.filter(({ articles }) => articles.includes(path)).slice(0, 16)).filter(({ length }) => length >= 3)
+  for (const places of [...samples, ...articles]) {
+    for (const name of ['wide', 'narrow'] as const) {
+      const { width, height, least } = FRAMES[name]
+      for (const shown of [least, least * 1.2, least * 1.9]) {
+        for (const { left, top, dx, dy, away, number } of frameFor(places, name).pins) {
+          const [x, y] = [(left * shown) / 100 + dx, (top * height * shown) / width / 100 + dy]
+          const angle = ((away ?? 0) * Math.PI) / 180
+          const [right, bottom] = away === null ? [x + 14, y + 14] : [Math.max(x + 14, x + Math.cos(angle) * 26), Math.max(y + 14, y + Math.sin(angle) * 26)]
+          assert.ok(right <= shown - CREDIT.width || bottom <= (height * shown) / width - CREDIT.height, `${places[0].id} ${name} ${shown}: ${number}`)
+        }
+      }
+    }
   }
 })
 

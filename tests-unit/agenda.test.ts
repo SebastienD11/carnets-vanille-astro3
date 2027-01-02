@@ -8,7 +8,7 @@ import { calendarFile } from '../src/lib/agenda/calendarFile.ts'
 import { hasEventsToCome, parseAgenda, type Agenda, type AgendaEvent } from '../src/lib/agenda/data.ts'
 import { hour, isDay, parisDay } from '../src/lib/agenda/dates.ts'
 import { ageOf, priceOf, settingOf, venueOf, whenOf } from '../src/lib/agenda/facts.ts'
-import { articlePhoto, choosePhotos } from '../src/lib/agenda/photos.ts'
+import { articlePhoto, choosePhotos, photosOfTown, sameTown } from '../src/lib/agenda/photos.ts'
 import { eventSchema } from '../src/lib/agenda/schema.ts'
 import { quietWords, skyOf, stagesFrom, viewOn, weekendDates, weekendOf, weekendWhen, when } from '../src/lib/agenda/view.ts'
 import { agendaIn, eventIn } from '../src/lib/agenda/translate.ts'
@@ -182,21 +182,33 @@ test('several events on one day, and only one event', () => {
   assert.deepEqual([one.soon, one.months], [[], []])
 })
 
-test('two events next to each other do not show the same photo when another is available', () => {
-  const photo = (src: string) => ({ src, width: 1200, height: 800, alt: '' })
-  const [a, b, c] = ['a', 'b', 'c'].map((slug) => event({ slug, photo: photo('same') }))
-  const chosen = choosePhotos([a, b, c, event({ slug: 'd', photo: null })], [photo('spare')])
-  assert.deepEqual([...chosen.values()].map(({ src }) => src), ['same', 'spare', 'same', 'spare'])
-  assert.equal(choosePhotos([a, b], [])!.get('b')!.src, 'same')
-  assert.equal(choosePhotos([event({ photo: null })], []).size, 0)
+const photoAt = (name: string, alt = '') => ({ src: `https://x.y/${name}`, width: 1200, height: 800, alt })
+const namesOf = (chosen: Map<string, { src: string }>) => [...chosen.values()].map(({ src }) => src.split('/').at(-1))
+
+test('an event never shows a photo of another town', () => {
+  const blog: Record<string, ReturnType<typeof photoAt>[]> = { Dinard: [photoAt('beach-dinard.jpg')], 'Cap Fréhel': [photoAt('cape.jpg')] }
+  const ofTown = (town: string) => blog[town] ?? []
+  const [a, b, c] = ['a', 'b', 'c'].map((slug) => event({ slug, town: 'Dinard', photo: photoAt('villa.jpg') }))
+  // Its own, another one of the town, then its own again.
+  assert.deepEqual(namesOf(choosePhotos([a, b, c], ofTown)), ['villa.jpg', 'beach-dinard.jpg', 'villa.jpg'])
+  // Nothing else of the town: its own again. No photo at all: none, rather than another town's.
+  const [d, e, f] = [event({ slug: 'd', town: 'Cancale', photo: photoAt('port.jpg') }), event({ slug: 'e', town: 'Cancale', photo: photoAt('port.jpg') }), event({ slug: 'f', town: 'Cancale', photo: null })]
+  assert.deepEqual(namesOf(choosePhotos([d, e, f], ofTown)), ['port.jpg', 'port.jpg'])
 })
 
-test('a photo already on the page is not shown again when another is available', () => {
-  const photo = (src: string) => ({ src: `https://x.y/${src}`, width: 1200, height: 800, alt: '' })
-  const [a, b] = [event({ slug: 'a', photo: photo('rain.jpg') }), event({ slug: 'b', photo: photo('port.jpg') })]
-  const chosen = choosePhotos([a, b], [photo('port-1024x683.jpg'), photo('cape.jpg')], [photo('rain-scaled.jpg')])
-  assert.deepEqual([...chosen.values()].map(({ src }) => src), ['https://x.y/cape.jpg', 'https://x.y/port.jpg'])
-  assert.equal(choosePhotos([a], [], [photo('rain.jpg')]).get('a')!.src, 'https://x.y/rain.jpg')
+test('a photo already on the page is not shown again when the town has another', () => {
+  const [a, b] = [event({ slug: 'a', photo: photoAt('rain.jpg') }), event({ slug: 'b', photo: photoAt('port.jpg') })]
+  const ofTown = () => [photoAt('port-1024x683.jpg'), photoAt('walls.jpg')]
+  assert.deepEqual(namesOf(choosePhotos([a, b], ofTown, [photoAt('rain-scaled.jpg')])), ['walls.jpg', 'port.jpg'])
+  assert.deepEqual(namesOf(choosePhotos([a], () => [], [photoAt('rain.jpg')])), ['rain.jpg'])
+})
+
+test('a photo is of a town when its file or its description names it', () => {
+  const photos = [photoAt('rue-dol-de-bretagne3.jpg'), photoAt('x.jpg', 'La cathédrale de Dol-de-Bretagne'), photoAt('port-st-malo.jpg'), photoAt('dolmen.jpg'), { ...photoAt('dol-de-bretagne.jpg'), width: 300 }]
+  assert.deepEqual(photosOfTown(photos, 'Dol-de-Bretagne'), photos.slice(0, 2))
+  assert.deepEqual(photosOfTown(photos, 'Saint-Malo'), [photos[2]])
+  assert.ok(sameTown('Le Mont-Saint-Michel', 'Mont-Saint-Michel') && !sameTown('Dinan', 'Dinard'))
+  assert.deepEqual(photosOfTown([photoAt('plage-dinard.jpg')], 'Dinan'), [])
 })
 
 test('the card of the events article takes a photo that shows nowhere else', () => {
@@ -303,6 +315,16 @@ test('the list in another language leaves out the phrase and the articles it has
   assert.deepEqual(agendaIn(agenda, 'en', (path) => path === agenda.quiet.rain[1]).quiet.rain, [agenda.quiet.rain[1]])
   // The published list is read again when Edito does not answer.
   assert.deepEqual(parseAgenda(JSON.parse(JSON.stringify(given))), given)
+})
+
+test('one approved example: the English calendar says its name, its price words and its sentence in English', () => {
+  // As Edito sends it: every event has `i18n.en`, empty until Sarah approves it.
+  const empty = { name: null, words: null, priceNote: null, priceLabels: null }
+  const waiting = eventIn(open({ ...fair, i18n: { en: empty } }), 'en')
+  assert.deepEqual([waiting.name, waiting.nameLang, waiting.words], ['Marché de Noël', 'fr', null])
+  const approved = eventIn(open({ ...fair, i18n: { en: { ...translated, priceNote: 'Free on Wednesdays' } } }), 'en')
+  assert.deepEqual([approved.name, approved.nameLang, approved.words, approved.priceNote], ['Christmas market', undefined, 'Go at nightfall.', 'Free on Wednesdays'])
+  assert.deepEqual(priceOf(approved, 'en')!.main, ['Adult €7.50', 'Students €6', 'Child €5'])
 })
 
 test('a wrong translation is ignored', () => {

@@ -1,5 +1,5 @@
-// The photo of each event. Edito gives one of the blog's own; when it has none, the events article's is used.
-// No photo appears twice on the page while another is available, or at least not side by side.
+// The photo of each event. Edito gives one of the blog's own. When it has none, or when the page already shows it,
+// another one of the same town is used.
 import type { Photo } from '../content'
 import type { AgendaEvent } from './data.ts'
 
@@ -12,25 +12,29 @@ export function articlePhoto(own: Photo[], events: AgendaEvent[], shown: Photo[]
   return own.find((photo) => !used.has(nameOf(photo))) ?? own[0]
 }
 
-/** `events` are in the order of the page, `spare` the photos to fall back on, the best first, and `shown` those
- *  of the articles on the same page. */
-export function choosePhotos(events: AgendaEvent[], spare: Photo[], shown: Photo[] = []): Map<string, Photo> {
+/** "cathedrale-dol-de-bretagne.jpg" and "Vue de Dol de Bretagne" both name Dol-de-Bretagne. */
+const plain = (text: string) => ` ${text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]+/g, ' ')} `.replaceAll(' st ', ' saint ')
+export const sameTown = (a: string, b: string) => plain(a).replace(/^ le /, ' ') === plain(b).replace(/^ le /, ' ')
+
+/** The photos of an article that are surely of this town: their file or their description names it. */
+export const photosOfTown = (photos: Photo[], town: string) =>
+  photos.filter((photo) => photo.width >= 800 && `${plain(nameOf(photo).split('/').at(-1)!)}${plain(photo.alt)}`.includes(plain(town)))
+
+/** `events` are in the order of the page. `ofTown` gives the blog's photos of a town, the best first, and `shown` the
+ *  photos already on the page. An event never shows another town: without a photo left of its own, its photo shows
+ *  twice, and an event that has none stays without. */
+export function choosePhotos(events: AgendaEvent[], ofTown: (town: string) => Photo[], shown: Photo[] = []): Map<string, Photo> {
   const chosen = new Map<string, Photo>()
   const used = new Set(shown.map(nameOf))
   const own = new Set(events.flatMap(({ photo }) => (photo ? [nameOf(photo)] : [])))
-  let before = ''
+  const isFree = (photo: Photo) => !used.has(nameOf(photo))
   for (const event of events) {
-    const mine = event.photo ? [event.photo] : []
-    const all = [...mine, ...spare]
-    const photo =
-      mine.find((photo) => !used.has(nameOf(photo))) ??
-      spare.find((photo) => !used.has(nameOf(photo)) && !own.has(nameOf(photo))) ??
-      all.find((photo) => nameOf(photo) !== before) ??
-      all[0]
+    const mine = event.photo
+    const spare = ofTown(event.town)
+    const photo = mine && isFree(mine) ? mine : (spare.find((photo) => isFree(photo) && !own.has(nameOf(photo))) ?? mine ?? spare[0])
     if (!photo) continue
     chosen.set(event.slug, photo)
-    before = nameOf(photo)
-    used.add(before)
+    used.add(nameOf(photo))
   }
   return chosen
 }
