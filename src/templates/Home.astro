@@ -47,15 +47,15 @@ const spanOf = (index: number) => {
   if (index === 0) return 'col-span-2 row-span-2 aspect-[16/11] lg:aspect-auto'
   return index < wide ? 'aspect-square lg:aspect-auto' : 'col-span-2 aspect-[16/9] lg:aspect-auto'
 }
-// Beside the photo, "Saint-Malo" never breaks at its hyphen.
-const heroTitle = site.hero.title.replace(/\S+-\S+/g, '<span class="max-lg:whitespace-nowrap">$&</span>')
+// "Saint-Malo" never breaks at its hyphen.
+const heroTitle = site.hero.title.replace(/\S+-\S+/g, '<span class="whitespace-nowrap">$&</span>')
 ---
 
 {/* Positioned for the gull's feather. */}
 <main class="relative">
   <section class="bg-vanille text-ink">
     <div class="cv-hero cv-container pt-[84px] pb-28 lg:flex lg:items-end lg:justify-between lg:gap-14 lg:pt-[148px] lg:pb-40">
-      <h1 class="cv-hero-title cv-h1 lg:text-[88px]" set:html={heroTitle} />
+      <h1 class="cv-hero-title cv-h1" set:html={heroTitle} />
       <div class="contents lg:flex lg:max-w-[540px] lg:shrink-0 lg:items-center lg:gap-6 lg:pb-1">
         <div class="cv-perch flex shrink-0 items-center self-stretch">
           <div class="relative rotate-3 lg:-rotate-3">
@@ -210,6 +210,16 @@ const heroTitle = site.hero.title.replace(/\S+-\S+/g, '<span class="max-lg:white
     --photo: 132px;
     --gull: 82px;
   }
+  .cv-hero-title {
+    /* Full lines, not balanced ones: "De retour à / Saint-Malo". */
+    text-wrap: wrap;
+  }
+  /* Beside Sarah's words: 88px, and smaller on a narrow window, so that the title stays on two lines. */
+  @media (width >= 64rem) {
+    .cv-hero-title {
+      font-size: clamp(4rem, (100vw - 680px) / 5.1, 5.5rem);
+    }
+  }
   /* Up to the desktop layout: title and text on the left, the photo and its gull beside both. */
   @media (width < 64rem) {
     .cv-hero {
@@ -221,8 +231,6 @@ const heroTitle = site.hero.title.replace(/\S+-\S+/g, '<span class="max-lg:white
     }
     .cv-hero-title {
       align-self: end;
-      /* Full lines, not balanced ones: "De retour à / Saint-Malo". */
-      text-wrap: wrap;
     }
     .cv-perch {
       grid-area: 1 / 2 / span 2;
