@@ -2,13 +2,16 @@
 import { useTranslations } from '../i18n/ui'
 import { featuredPhoto } from '../lib/content'
 import { getLinkedSite } from '../lib/linkedSite'
+import { EBOOK_PAGES } from '../lib/downloads/products'
 import { getEbookPrice } from '../lib/wordpress'
 import type { Alternate } from '../lib/content'
+import EbookCover from './EbookCover.astro'
 import GullBadge from './GullBadge.astro'
 import Icon from './Icon.astro'
 import Logo from './Logo.astro'
 import LanguagePicker from './LanguagePicker.astro'
 import Photo from './Photo.astro'
+import PlaceText from './PlaceText.astro'
 import SocialLink from './SocialLink.astro'
 
 type Props = { alternates?: Alternate[] }
@@ -94,9 +97,13 @@ const places = coast.places.map((place) => ({ ...place, photo: place.post && fea
       </section>
       {
         site.ebook && (
-          <a href={site.ebook.href} data-stagger style={`--i:${links.length + 5}`} class="flex items-center justify-between gap-4 rounded-lg bg-vanille p-4 font-extrabold text-ink">
-            <span>{t('nav.ebook')}</span>
-            {price && <span>{price}</span>}
+          <a href={site.ebook.href} data-stagger style={`--i:${links.length + 5}`} class="flex items-center gap-4 rounded-lg bg-vanille p-4 text-ink">
+            <EbookCover class="w-[60px]" />
+            <span class="flex flex-col gap-1 leading-tight font-extrabold">
+              <span><PlaceText text={t('nav.ebook')} /></span>{' '}
+              <span class="text-sm font-normal">{t('nav.ebookPages').replace('{count}', String(EBOOK_PAGES))}</span>{' '}
+              {price && <span>{price}</span>}
+            </span>
           </a>
         )
       }

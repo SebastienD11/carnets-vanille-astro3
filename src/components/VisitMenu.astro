@@ -1,11 +1,14 @@
 ---
 // "Préparer sa visite", in the bar of the computers: a button and the panel it opens. Its links are those of the
-// phone menu (Menu.astro), from src/lib/site.ts.
+// phone menu (Menu.astro), from src/lib/site.ts. Below them, the ebook, in the languages that have it.
 // The panel is a native popover: the browser opens it, also without JavaScript, above everything on the page, and
 // closes it on a click outside, on a second click and on Escape. Its photos load when it opens.
 import { useTranslations } from '../i18n/ui'
 import { featuredPhoto } from '../lib/content'
+import { EBOOK_PAGES } from '../lib/downloads/products'
 import type { LinkedSite } from '../lib/site'
+import { getEbookPrice } from '../lib/wordpress'
+import EbookCover from './EbookCover.astro'
 import Icon from './Icon.astro'
 import Photo from './Photo.astro'
 import PlaceText from './PlaceText.astro'
@@ -15,6 +18,8 @@ type Props = { site: LinkedSite; currentPath: string }
 const { site, currentPath } = Astro.props
 const t = useTranslations(Astro.currentLocale as 'fr')
 const { town, coast } = site.menu
+const { ebook } = site
+const price = ebook ? await getEbookPrice() : null
 const links = town.links.filter(({ on }) => on !== 'bar').map((link) => ({ ...link, icon: site.tiles.find(({ href }) => href === link.href)?.icon }))
 const places = coast.places.map((place) => ({ ...place, photo: place.post && featuredPhoto(place.post) }))
 const current = (href: string) => (href === currentPath ? 'page' : undefined)
@@ -66,6 +71,18 @@ const isHere = [...links, town.all, ...places, coast.all].some(({ href }) => cur
         </ul>
       </div>
     </div>
+    {
+      ebook && (
+        <a href={ebook.href} class="cv-visit-ebook" aria-current={current(ebook.href)}>
+          <EbookCover class="w-[68px] shadow-md" />
+          <span class="flex grow flex-col gap-1">
+            <span class="font-display text-[22px] leading-tight font-extrabold tracking-tight"><PlaceText text={ebook.title} /></span>{' '}
+            <span class="text-[15px] text-muted">{t('nav.ebookPages').replace('{count}', String(EBOOK_PAGES))}</span>
+          </span>{' '}
+          <span class="cv-btn cv-btn-dark cv-btn-pill">{price ? `${ebook.cta} · ${price}` : ebook.cta}</span>
+        </a>
+      )
+    }
   </div>
 </div>
 

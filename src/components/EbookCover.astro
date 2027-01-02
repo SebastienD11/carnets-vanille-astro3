@@ -1,0 +1,27 @@
+---
+// The cover of the ebook in the menus (VisitMenu.astro, Menu.astro), where its title is next to it. In a closed menu,
+// it does not load.
+import { Image } from 'astro:assets'
+import { getEbookCover } from '../lib/wordpress'
+
+type Props = { class?: string }
+
+const { class: className } = Astro.props
+const cover = await getEbookCover()
+---
+
+{
+  cover && (
+    <Image
+      src={cover.url}
+      alt=""
+      width={68}
+      height={96}
+      fit="cover"
+      densities={[1, 2, 3]}
+      quality={72}
+      loading="lazy"
+      class:list={['aspect-[68/96] shrink-0 rounded-sm object-cover', className]}
+    />
+  )
+}

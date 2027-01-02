@@ -237,13 +237,18 @@
     color: #fff;
   }
 
-  .cv-btn-dark:hover {
+  .cv-btn-dark:hover,
+  .cv-visit-ebook:hover .cv-btn-dark {
     background: #3a3531;
   }
 
   .dark .cv-btn-dark {
     background: var(--color-vanille);
     color: var(--color-ink);
+  }
+
+  .dark .cv-visit-ebook:hover .cv-btn-dark {
+    background: var(--color-vanille-deep);
   }
 
   /* Stays ink in both themes, for use on a vanille background. */
@@ -599,6 +604,23 @@
     position: absolute;
     right: 10px;
     bottom: 10px;
+  }
+
+  /* The foot of the panel: one link, from edge to edge. */
+  .cv-visit-ebook {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-top: 12px;
+    padding: 14px 20px 14px 14px;
+    background: var(--cv-tint);
+    color: var(--cv-tint-ink);
+  }
+
+  /* Inside: the panel cuts what goes past its edges. */
+  .cv-visit-ebook:focus-visible {
+    border-radius: var(--radius-lg);
+    outline-offset: -4px;
   }
 
   .cv-visit-link:hover {

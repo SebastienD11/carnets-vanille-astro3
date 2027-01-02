@@ -18,7 +18,7 @@ const pathOf = (url: string) => new URL(url).pathname
 test.use({ viewport: { width: 1440, height: 900 } })
 
 for (const { path, name, bar, all, count } of [
-  { path: '/', name: 'Préparer sa visite', bar: ['/agenda/', '/carte/'], all: '/saint-malo/', count: 14 },
+  { path: '/', name: 'Préparer sa visite', bar: ['/agenda/', '/carte/'], all: '/saint-malo/', count: 15 },
   { path: '/en/', name: 'Plan your visit', bar: ['/en/events/', '/en/map/'], all: '/en/saint-malo/', count: 11 }
 ]) {
   test(`the bar is short, and the panel has the links of the phone menu: ${path}`, async ({ page }) => {
@@ -34,8 +34,8 @@ for (const { path, name, bar, all, count } of [
     expect(mine).toHaveLength(count)
     expect(mine).toContain(all)
     expect(phone.filter((href) => !mine.includes(href))).toEqual(bar)
-    // Only the tides of the French panel are not in the phone menu.
-    expect(mine.filter((href) => !phone.includes(href))).toHaveLength(path === '/' ? 1 : 0)
+    // Only the tides of the French panel are not in these lists, and the ebook, which has a place of its own.
+    expect(mine.filter((href) => !phone.includes(href) && href !== '/ebook-saint-malo/')).toHaveLength(path === '/' ? 1 : 0)
   })
 
   test(`open, nothing moves in the bar and the panel stays in the page: ${path}`, async ({ page }) => {
@@ -64,6 +64,46 @@ for (const { path, name, bar, all, count } of [
     }
   })
 }
+
+test('the ebook is at the foot of the panel, with the price of its own page', async ({ page }) => {
+  await page.goto('/ebook-saint-malo/')
+  const price = (await page.locator('[data-checkout-price]').first().textContent())!.trim()
+  expect(price).toMatch(/^\d+,\d\d$/)
+  await page.goto('/')
+  const band = panel(page).locator('a[href="/ebook-saint-malo/"]')
+  for (const { width, height } of [{ width: 1024, height: 768 }, { width: 1280, height: 720 }, { width: 1440, height: 900 }]) {
+    await page.setViewportSize({ width, height })
+    await open(page)
+    await expect(band).toBeInViewport({ ratio: 1 })
+    expect(await panel(page).evaluate((element) => element.scrollHeight - element.clientHeight), `${width}px`).toBe(0)
+    // From edge to edge, at the very bottom.
+    const box = (await panel(page).boundingBox())!
+    const foot = (await band.boundingBox())!
+    expect([foot.x, foot.width, foot.y + foot.height]).toEqual([box.x, box.width, box.y + box.height])
+    await page.keyboard.press('Escape')
+    await closed(page)
+  }
+  await open(page)
+  await expect(band).toHaveAccessibleName(`Tout mon Saint-Malo dans votre poche 210 pages en PDF Découvrir l'ebook · ${price} €`)
+})
+
+test('the phone menu has the ebook, with its cover and its price', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  const card = page.locator('#cv-menu a[href="/ebook-saint-malo/"]')
+  const cover = card.locator('img')
+  const loaded = () => cover.evaluate((image: HTMLImageElement) => image.naturalWidth > 0)
+  expect(await loaded()).toBe(false)
+  await page.locator('header [data-dialog-open="cv-menu"]').click()
+  await card.scrollIntoViewIfNeeded()
+  await expect(card).toHaveAccessibleName(/^Mon ebook sur Saint-Malo 210 pages en PDF \d+,\d\d\s€$/)
+  await expect.poll(loaded).toBe(true)
+})
+
+test('no ebook in the English menus: it does not exist in English', async ({ page }) => {
+  await page.goto('/en/')
+  await expect(page.locator('#cv-visit, #cv-menu').locator('a[href*="/ebook-"], .cv-visit-ebook')).toHaveCount(0)
+})
 
 test('opens with a click, not on hover, and closes in every way', async ({ page }) => {
   await page.goto('/')
@@ -141,13 +181,13 @@ test('never open after changing page or going back', async ({ page }) => {
   await closed(page)
 })
 
-test('the photos load when the panel opens', async ({ page }) => {
+test('the photos and the cover load when the panel opens', async ({ page }) => {
   await page.goto('/404-for-sure/')
   const loaded = () => panel(page).locator('img').evaluateAll((all) => all.filter((image) => (image as HTMLImageElement).currentSrc && (image as HTMLImageElement).complete).length)
   await page.waitForLoadState('networkidle')
   expect(await loaded()).toBe(0)
   await open(page)
-  await expect.poll(loaded).toBe(7)
+  await expect.poll(loaded).toBe(8)
 })
 
 test('a low window lets the panel scroll', async ({ page }) => {
