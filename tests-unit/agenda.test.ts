@@ -7,7 +7,7 @@ import { bigEventsIn } from '../src/lib/agenda/bigEvents.ts'
 import { calendarFile } from '../src/lib/agenda/calendarFile.ts'
 import { hasEventsToCome, parseAgenda, type Agenda, type AgendaEvent } from '../src/lib/agenda/data.ts'
 import { hour, isDay, parisDay, range } from '../src/lib/agenda/dates.ts'
-import { choosePhotos } from '../src/lib/agenda/photos.ts'
+import { articlePhoto, choosePhotos } from '../src/lib/agenda/photos.ts'
 import { eventSchema } from '../src/lib/agenda/schema.ts'
 import { quietWords, skyOf, stagesFrom, viewOn, weekendDates, weekendOf, weekendWhen, when } from '../src/lib/agenda/view.ts'
 import { dayLabel, datesTogether, extraFacts, whereIs } from '../src/lib/agenda/words.ts'
@@ -194,6 +194,15 @@ test('a photo already on the page is not shown again when another is available',
   const chosen = choosePhotos([a, b], [photo('port-1024x683.jpg'), photo('cape.jpg')], [photo('rain-scaled.jpg')])
   assert.deepEqual([...chosen.values()].map(({ src }) => src), ['https://x.y/cape.jpg', 'https://x.y/port.jpg'])
   assert.equal(choosePhotos([a], [], [photo('rain.jpg')]).get('a')!.src, 'https://x.y/rain.jpg')
+})
+
+test('the card of the events article takes a photo that shows nowhere else', () => {
+  const photo = (src: string) => ({ src: `https://x.y/${src}`, width: 1200, height: 800, alt: '' })
+  const own = [photo('rhum.jpg'), photo('port.jpg'), photo('cape.jpg')]
+  assert.equal(articlePhoto(own, [], [])!.src, 'https://x.y/rhum.jpg')
+  assert.equal(articlePhoto(own, [event({ photo: photo('rhum-1024x683.jpg') })], [photo('port-scaled.jpg')])!.src, 'https://x.y/cape.jpg')
+  assert.equal(articlePhoto(own.slice(0, 1), [], own)!.src, 'https://x.y/rhum.jpg')
+  assert.equal(articlePhoto([], [], []), undefined)
 })
 
 test('the short texts beside a name', () => {

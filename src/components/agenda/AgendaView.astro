@@ -9,10 +9,10 @@ import portrait from '../../images/sarah.webp'
 import type { Agenda } from '../../lib/agenda/data'
 import { capital, dayAndMonth, dayAndShortMonth, dayNumber, hour, monthName, shortWeekday, weekdayName } from '../../lib/agenda/dates'
 import { AGENDA } from '../../lib/agenda/page'
-import { choosePhotos } from '../../lib/agenda/photos'
+import { articlePhoto, choosePhotos } from '../../lib/agenda/photos'
 import { quietWords, skyWords, weekendDates, weekendWhen, when, type View } from '../../lib/agenda/view'
 import { datesTogether, dayLabel } from '../../lib/agenda/words'
-import { featuredPhoto } from '../../lib/content'
+import { featuredPhoto, photosIn } from '../../lib/content'
 import { AUTHOR_PHOTO_ALT, EVENTS_POST_ID } from '../../lib/site'
 import { getSnapshot } from '../../lib/wordpress'
 import Icon from '../Icon.astro'
@@ -37,7 +37,11 @@ const bars = thisWeekend.filter((event) => !cards.includes(event))
 const article = postsById.get(EVENTS_POST_ID)
 const ideas = (quiet ?? []).flatMap((path) => postAt(path) ?? [])
 const spare = [article, ...[...agenda.quiet.dry, ...agenda.quiet.rain].map(postAt)].flatMap((post) => (post && featuredPhoto(post)) || [])
-const photos = choosePhotos([...cards, ...soon, ...long, ...months.flatMap(({ events }) => events), ...big], spare, ideas.flatMap((post) => featuredPhoto(post) ?? []))
+const events = [...cards, ...soon, ...long, ...months.flatMap(({ events }) => events), ...big]
+const ideaPhotos = ideas.flatMap((post) => featuredPhoto(post) ?? [])
+const mainPhoto = article && featuredPhoto(article)
+const cardPhoto = article && articlePhoto([...(mainPhoto ? [mainPhoto] : []), ...photosIn(article.content.rendered)], events, ideaPhotos)
+const photos = choosePhotos(events, spare, [...ideaPhotos, ...(cardPhoto ? [cardPhoto] : [])])
 const photoOf = ({ slug }: { slug: string }) => photos.get(slug)
 
 const sky = skyWords(view)
@@ -144,6 +148,20 @@ const thisYear = today.slice(0, 4)
   }
 
   {
+    article && (
+      <div class="ag-card ag-card-panel ag-article">
+        <a href={`/${article.slug}/`}>
+          {cardPhoto && <Photo photo={{ ...cardPhoto, alt: '' }} budget="card" transition={cardPhoto === mainPhoto ? 'card' : undefined} class="ag-photo" />}
+          <span data-transition-text class="ag-text">
+            <span class="ag-name"><PlaceText text={decode(article.title.rendered)} /></span>
+            <span class="ag-where">Toute l’année, mois par mois, dans mon <span class="whitespace-nowrap">article<Icon name="arrow" size={20} /></span></span>
+          </span>
+        </a>
+      </div>
+    )
+  }
+
+  {
     soon.length > 0 && (
       <section data-with-events>
         <h2 class="ag-title">Et bientôt</h2>
@@ -200,19 +218,13 @@ const thisYear = today.slice(0, 4)
 
   {
     big.length > 0 && (
-      <section id="grands-rendez-vous" class="ag-big" data-with-events>
+      <section id="grands-rendez-vous" data-with-events>
         <h2 class="ag-title">Les grands <span class="whitespace-nowrap">rendez-vous</span>{bigYears.length === 1 && ` de ${bigYears[0]}`}</h2>
         <div class:list={['ag-grid', big.length === 1 ? 'ag-grid-1' : 'ag-grid-2', pairs(big)]}>
           {big.map((event) => (
             <EventCard event={{ ...event, name: withoutYear(event.name) }} photo={photoOf(event)} line={[capital(when(event, today, hour)), ...(event.price === 'free' ? ['gratuit'] : [])]} large />
           ))}
         </div>
-        {article && (
-          <a href={`/${article.slug}/`} class="ag-more">
-            <span class="cv-text-link">Mois par mois, dans mon article</span>
-            <Icon name="arrow" size={20} />
-          </a>
-        )}
       </section>
     )
   }

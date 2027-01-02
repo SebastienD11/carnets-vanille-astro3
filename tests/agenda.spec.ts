@@ -74,6 +74,40 @@ test('what is over does not show, even when the page was made days ago', async (
   }
 })
 
+test('one card leads to the events article, in every state of the page', async ({ page }) => {
+  for (const days of [0, 6, 9, 20, 60]) {
+    await page.clock.setFixedTime(day(new Date(), days))
+    await page.goto(PAGE)
+    const link = page.locator('.ag-page').getByRole('link', { name: 'mois par mois, dans mon article' })
+    await expect(link).toHaveCount(1)
+    await expect(link).toHaveAttribute('href', ARTICLE)
+    const photos = await page.locator('.ag-page .ag-card > :is(summary, a) > img').evaluateAll((all) => all.map((image) => (image as HTMLImageElement).src))
+    const own = await link.locator('img').evaluate((image) => (image as HTMLImageElement).src)
+    expect(photos.filter((src) => src === own)).toHaveLength(1)
+    // Right under this weekend, before every other part.
+    const top = (await link.boundingBox())!.y
+    for (const heading of await page.locator('.ag-page h2').all()) expect((await heading.boundingBox())!.y).toBeGreaterThan(top)
+    if (days < 6) expect(top).toBeGreaterThan((await page.locator('#ce-week-end').boundingBox())!.y)
+  }
+  const title = await page.locator('.ag-article .ag-name').textContent()
+  await page.locator('.ag-article').click({ position: { x: 8, y: 20 } })
+  await expect(page).toHaveURL(new RegExp(`${ARTICLE}$`))
+  await expect(page.locator('h1')).toHaveText(title!.trim(), { useInnerText: true })
+})
+
+test('the events tile of the Home opens the calendar, its article card the article', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator(`main a[href="${ARTICLE}"]`).first()).toContainText('Les événements et festivals')
+  const tile = page.locator(`main a[href="${PAGE}"]`)
+  await expect(tile).toContainText('Les événements')
+  await tile.click()
+  await expect(page).toHaveURL(new RegExp(`${PAGE}$`))
+  await page.goBack()
+  await expect(tile).toBeVisible()
+  await page.goto('/en/')
+  await expect(page.locator(`main a[href="${PAGE}"]`)).toHaveCount(0)
+})
+
 test('the page makes sense without any script', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL })
   const page = await context.newPage()

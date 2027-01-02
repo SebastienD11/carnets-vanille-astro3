@@ -63,7 +63,7 @@ export function linkSite(site: Site, library: Library, other?: Library): { site:
   const linked: LinkedSite = {
     ...site,
     nav: links('Navigation', site.nav),
-    tiles: places('Home tile', site.tiles),
+    tiles: places('Home tile', site.tiles).map((tile) => ({ ...tile, href: tile.opens ?? tile.href })),
     coast: {
       ...site.coast,
       href: hrefOf(`Home block "${site.coast.title}"`, site.coast.to),

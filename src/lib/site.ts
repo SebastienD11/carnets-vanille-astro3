@@ -2,6 +2,7 @@
 // WordPress content is linked by id, never by address, so a new slug in WordPress needs no change
 // here. A card that points to nothing fails the build. To add one, put its id in FR or EN below:
 // WordPress shows it in the address of the edit screen (post=6723).
+import { AGENDA_PATH } from './agenda/path.ts'
 import { page, post, type WpRef } from './links.ts'
 import type { Post } from './wordpress/types.ts'
 
@@ -38,8 +39,9 @@ export type Site = {
   hero: { title: string; bio: string; image: string; imageAlt: string }
   /** Main navigation, in the desktop header. */
   nav: NavLink[]
-  /** Photo tiles at the top of the home page. Each photo comes from the post it links to. */
-  tiles: (PlaceLink & { icon: TileIcon })[]
+  /** Photo tiles at the top of the home page. Each photo comes from the post it links to. `opens` is another page
+   *  of this site to open instead: the photo stays the post's. */
+  tiles: (PlaceLink & { icon: TileIcon; opens?: string })[]
   /** Côte d'Émeraude block on the home page: the article on the whole coast, then 3 or 5 places. */
   coast: { title: string; intro: string; to: WpRef; places: PlaceLink[] }
   /** Last row of the Côte d'Émeraude block: 2 or 4 places, without those already in `coast` or `tiles`. */
@@ -83,7 +85,7 @@ export type Place = PlaceLink & { href: string; post: Post | null }
 /** The site with its links built, from getLinkedSite(). */
 export type LinkedSite = Omit<Site, 'nav' | 'tiles' | 'coast' | 'nearby' | 'menu' | 'more' | 'footer' | 'legal' | 'ebook' | 'search'> & {
   nav: Link[]
-  tiles: (Place & { icon: TileIcon })[]
+  tiles: (Place & { icon: TileIcon; opens?: string })[]
   coast: Omit<Site['coast'], 'places'> & { href: string; post: Post | null; places: Place[] }
   nearby: Place[]
   menu: {
@@ -164,7 +166,7 @@ const fr: Site = {
     { label: 'Où dormir', to: FR.hebergements, icon: 'bed' },
     { label: 'Où se garer', to: FR.parking, icon: 'parking' },
     { label: 'Les marées', to: FR.marees, icon: 'waves' },
-    { label: 'Les événements', to: FR.evenements, icon: 'calendar' }
+    { label: 'Les événements', to: FR.evenements, opens: AGENDA_PATH, icon: 'calendar' }
   ],
   coast: {
     title: "La Côte d'Émeraude",

@@ -118,6 +118,15 @@ export function featuredPhoto(post: Post): Photo | null {
   }
 }
 
+/** The photos inside a post, in their order. Those without a written size are left out. */
+export function photosIn(html: string): Photo[] {
+  return [...html.matchAll(/<img\s[^>]*>/g)].flatMap(([tag]) => {
+    const of = (name: string) => tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1]
+    const [src, width, height] = [of('src'), Number(of('width')), Number(of('height'))]
+    return src && width && height ? [{ src: decode(src), width, height, alt: decode(of('alt') ?? '') }] : []
+  })
+}
+
 // ---- SEO ----
 
 export type Alternate = { hrefLang: string; href: string }

@@ -2,6 +2,7 @@
 
 `/agenda/` (French only) and the yellow block in the article `/evenements-saint-malo/`. Both are made by the
 build. Nothing is added in WordPress: the block recognises the article by its id (`EVENTS_POST_ID`).
+The French Home's tile "Les événements" opens the calendar, with the article's photo (`opens` in `src/lib/site.ts`).
 
 ## Where the events come from
 
@@ -25,6 +26,8 @@ A change in Edito shows after the next build, at night.
 - Sold out this weekend: a bar under the cards. No event this weekend: Sarah's articles for rain or dry
   weather, then the next three events. Rain is 1 mm or more on either day.
 - The small calendars mark every day left of an event of 14 days or less, wherever the page shows it.
+- Under this weekend, always: the card that leads to the events article, with its current title and its main photo,
+  or another of its photos when an event or an idea already shows that one.
 - No photo appears twice on the page while another is available.
 
 The page also holds the next two periods (Sunday, next week). `stages.js` picks the right one before anything

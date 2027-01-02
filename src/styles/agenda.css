@@ -75,10 +75,6 @@
   margin-right: -40px;
 }
 
-.ag-card-panel .ag-photo {
-  transition: none;
-}
-
 .ag-hero-sarah p,
 .ag-perch > :first-child {
   display: none;
@@ -129,7 +125,7 @@
 
 /* The whole closed card can be pressed. */
 .ag-card:not([open]) summary::after,
-.ag-idea a::after {
+:is(.ag-idea, .ag-article) a::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -137,13 +133,13 @@
 
 /* The outline of the focus is drawn inside: the card hides what goes past it. */
 .ag-card summary:focus-visible,
-.ag-idea a:focus-visible {
+:is(.ag-idea, .ag-article) a:focus-visible {
   outline: none;
 }
 
 .ag-card:not([open]) summary:focus-visible::after,
 .ag-card[open] summary:focus-visible .ag-toggle,
-.ag-idea a:focus-visible::after {
+:is(.ag-idea, .ag-article) a:focus-visible::after {
   border-radius: 17px;
   box-shadow:
     inset 0 0 0 3px var(--color-ink),
@@ -267,7 +263,7 @@
     transition: scale 300ms;
   }
 
-  .ag-card:not([open]):hover .ag-photo {
+  .ag-card-photo:not([open]):hover .ag-photo {
     scale: 1.04;
   }
 }
@@ -277,7 +273,7 @@
 }
 
 /* Colour panel and photo. */
-.ag-card-panel:not([open]) summary {
+.ag-card-panel:not([open]) > :is(summary, a) {
   min-height: 138px;
   padding-right: 36%;
 }
@@ -296,11 +292,8 @@
   padding: 16px 12px 16px 16px;
 }
 
-.ag-period {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: 10px;
+.ag-period,
+.ag-article .ag-name {
   font-family: var(--font-display);
   font-size: 1.375rem;
   font-weight: 800;
@@ -308,7 +301,30 @@
   line-height: 1.2;
 }
 
-.ag-card-panel:not([open]) .ag-name {
+.ag-period {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 10px;
+}
+
+/* The way to the events article. */
+.ag-article a {
+  display: flex;
+  align-items: center;
+}
+
+.ag-article .ag-where {
+  margin-top: 6px;
+}
+
+.ag-article svg {
+  display: inline;
+  margin-left: 4px;
+  vertical-align: -4px;
+}
+
+.ag-card-panel:not([open]) h3.ag-name {
   margin-top: 6px;
   font-family: var(--font-sans);
   font-size: 1.0625rem;
@@ -551,7 +567,8 @@
 }
 
 @media (hover: hover) {
-  .ag-row summary:hover .ag-name {
+  .ag-row summary:hover .ag-name,
+  .ag-card-panel:not([open]):hover .ag-name {
     text-decoration: underline;
     text-decoration-thickness: 2px;
     text-underline-offset: 3px;
@@ -608,25 +625,8 @@
   color: var(--cv-page);
 }
 
-.ag-big {
-  display: grid;
-  gap: 16px;
-}
-
 .ag-page section > .ag-title + .ag-grid {
   margin-top: 16px;
-}
-
-.ag-page .ag-big > .ag-title + .ag-grid {
-  margin-top: 0;
-}
-
-.ag-more {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  justify-self: start;
-  min-height: 44px;
 }
 
 .ag-credit {
@@ -829,7 +829,7 @@
     font-size: 2.25rem;
   }
 
-  .ag-card-panel:not([open]) summary {
+  .ag-card-panel:not([open]) > :is(summary, a) {
     min-height: 171px;
   }
 
@@ -846,11 +846,12 @@
     width: 25%;
   }
 
-  .ag-period {
+  .ag-period,
+  .ag-article .ag-name {
     font-size: 1.6875rem;
   }
 
-  .ag-card-panel:not([open]) .ag-name {
+  .ag-card-panel:not([open]) h3.ag-name {
     font-size: 1.125rem;
   }
 
@@ -964,19 +965,6 @@
   .ag-articles .ag-thumb {
     width: 84px;
     height: 60px;
-  }
-
-  .ag-big {
-    grid-template-columns: 1fr auto;
-    align-items: center;
-  }
-
-  .ag-big > .ag-grid {
-    grid-column: 1 / -1;
-  }
-
-  .ag-big > .ag-more {
-    grid-area: 1 / 2;
   }
 
   .ag-credit {

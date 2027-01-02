@@ -66,3 +66,10 @@ test('a post and a category can share an id', () => {
   library.categoriesById.set(cancale.id, { id: cancale.id, slug: 'une-categorie' } as any)
   assert.equal(linkSite(fr, library).site.coast.places[0].href, `/post-${cancale.id}/`)
 })
+
+test('the events tile opens the calendar in French only, and keeps the photo of its article', () => {
+  const french = linkSite(fr, libraryFor(fr, 'fr')).site.tiles.find((tile) => tile.label === 'Les événements')!
+  assert.equal(french.href, '/agenda/')
+  assert.equal(french.post?.id, 10600)
+  assert.ok(linkSite(en, libraryFor(en, 'en')).site.tiles.every(({ href }) => href.startsWith('/en/')))
+})

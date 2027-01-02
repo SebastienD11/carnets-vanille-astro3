@@ -100,6 +100,7 @@ const fullRow = (index: number) => !site.ebook && index === tiles.length - 1
                 photo={tile.photo}
                 icon={tile.icon}
                 crop={tile.crop}
+                plain={Boolean(tile.opens)}
                 large={index === 0}
                 priority={index === 0}
                 budget={fullRow(index) ? 'hero' : undefined}

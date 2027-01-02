@@ -13,6 +13,8 @@ type Props = {
   icon?: ComponentProps<typeof Icon>['name']
   large?: boolean
   priority?: boolean
+  /** The page it opens does not start with this photo: a plain change of page. */
+  plain?: boolean
   /** Photo size to load, when the tile is wider than a card. */
   budget?: ComponentProps<typeof Photo>['budget']
   /** Object position class. */
@@ -20,7 +22,7 @@ type Props = {
   class?: string
 }
 
-const { href, label, photo, icon, large, priority, crop, budget = large ? 'feature' : 'card', class: className } = Astro.props
+const { href, label, photo, icon, large, priority, plain, crop, budget = large ? 'feature' : 'card', class: className } = Astro.props
 ---
 
 <a href={href} class:list={['group relative block overflow-hidden rounded-lg bg-ink', className]}>
@@ -29,7 +31,7 @@ const { href, label, photo, icon, large, priority, crop, budget = large ? 'featu
       photo={photo}
       budget={budget}
       priority={priority}
-      transition="card"
+      transition={plain ? undefined : 'card'}
       class={`absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 ${crop ?? ''}`}
     />
   )}
