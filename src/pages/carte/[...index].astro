@@ -16,7 +16,7 @@ const events = (await getAgenda()).events.filter(({ end }) => end >= today)
 const { updatedAt } = await getPlaceList()
 ---
 
-<Layout seo={{ yoast: mapSeo(places, updatedAt, places.find(({ photo }) => photo)?.photo ?? null), alternates: [] }} headerOverlay="vanille">
+<Layout seo={{ yoast: mapSeo(places, updatedAt, places.find(({ photo }) => photo)?.photo ?? null), alternates: [] }}>
   <MapView places={places} events={events} today={today} />
 </Layout>
 

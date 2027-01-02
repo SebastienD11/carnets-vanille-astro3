@@ -2,11 +2,12 @@
 // The small map in an article: a picture, with the numbers on it as links. No script, and nothing that an article
 // without a map would load: its styles are written here, in the page itself.
 import { anchorOf, titleOf } from '../../lib/map/article'
-import { frameFor, FRAMES, type FrameName } from '../../lib/map/frame'
+import { frameFor, FRAMES, type FrameName, type Name } from '../../lib/map/frame'
 import type { ArticleMap } from '../../lib/map/inArticle'
 import { MAP_PATH } from '../../lib/map/path'
 import Icon from '../Icon.astro'
 import styles from './mapBlock.css?raw'
+import nameStyles from './mapNames.css?raw'
 
 type Props = { map: ArticleMap; class?: string }
 
@@ -16,6 +17,10 @@ const title = `${titleOf(places)} de l’article`
 const names = Object.keys(FRAMES) as FrameName[]
 const frames = { wide: frameFor(places, 'wide'), narrow: frameFor(places, 'narrow') }
 const round = (value: number) => Math.round(value * 100) / 100
+const namesOf = (index: number): [string, Name | null][] => {
+  const [wide, narrow] = [frames.wide.pins[index], frames.narrow.pins[index]]
+  return [['xs', narrow.name], ['sm', narrow.roomyName], ['md', wide.name], ['lg', wide.roomyName]]
+}
 const styleOf = (index: number) =>
   names
     .flatMap((name) => {
@@ -23,12 +28,17 @@ const styleOf = (index: number) =>
       const key = name[0]
       return [`--${key}x:calc(${round(left)}% + ${dx}px)`, `--${key}y:calc(${round(top)}% + ${dy}px)`, away !== null && `--${key}a:${away}deg`]
     })
+    .concat(namesOf(index).map(([key, name]) => !!name?.breakAt && `--${key}:${name.breakAt}px`))
     .filter(Boolean)
     .join(';')
+// Where the names go changes with the room the page has, in four steps.
+const STEPS = { xs: [0, FRAMES.narrow.roomy], sm: [FRAMES.narrow.roomy, FRAMES.wide.least], md: [FRAMES.wide.least, FRAMES.wide.roomy], lg: [FRAMES.wide.roomy, 9999] }
+const nameRules = Object.entries(STEPS).map(([key, [from, to]]) => `@container (min-width:${from}px) and (max-width:${to - 0.1}px){${nameStyles.replaceAll('data-at', `data-${key}`).replaceAll('--at', `--${key}`)}}`)
+const sidesOf = (index: number) => Object.fromEntries(namesOf(index).map(([key, name]) => [`data-${key}`, name ? `${name.side}${name.breakAt ? ' two' : ''}` : 'none']))
 ---
 
 <figure class:list={['cv-embed cv-map', className]} aria-label={`Carte : ${title.toLowerCase()}`}>
-  <style is:inline set:html={styles}></style>
+  <style is:inline set:html={`${styles}${nameRules.join('')}`}></style>
   <div class="cv-map-picture">
     {
       names.map((name) => (
@@ -40,8 +50,7 @@ const styleOf = (index: number) =>
         places.map(({ id, name, type }, index) => (
           <li
             style={styleOf(index)}
-            data-wide={frames.wide.pins[index].name ?? 'none'}
-            data-narrow={frames.narrow.pins[index].name ?? 'none'}
+            {...sidesOf(index)}
             data-wide-away={frames.wide.pins[index].away !== null}
             data-narrow-away={frames.narrow.pins[index].away !== null}
           >

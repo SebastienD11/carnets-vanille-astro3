@@ -30,6 +30,11 @@ export type PlaceList = { version: 1; updatedAt: string; places: Place[] }
 export const ENOUGH = 12
 export const hasEnough = ({ places }: PlaceList) => places.length >= ENOUGH
 
+/** What the map shows. An example stands in for a list that is still too short, on a review site only: in production
+ *  there is no map until the real list is long enough. */
+export const listToShow = (real: PlaceList, example: PlaceList | null, isProduction: boolean) =>
+  !isProduction && example && !hasEnough(real) ? example : real
+
 type Fields = Record<string, unknown>
 const record = (value: unknown): Fields | null => (typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Fields) : null)
 const text = (value: unknown) => (typeof value === 'string' && value.trim() ? value.trim() : null)

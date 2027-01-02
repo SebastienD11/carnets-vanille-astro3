@@ -8,8 +8,8 @@ import agendaSample from './agenda-sample.json' with { type: 'json' }
 import { numberPlaces, titleOf, writeNumbers } from '../src/lib/map/article.ts'
 import { findPlaces, searchable } from '../src/lib/map/find.ts'
 import { frameFor, FRAMES } from '../src/lib/map/frame.ts'
-import { arrange, arrangeEvents, datesOf, RADIUS, type Mark } from '../src/lib/map/layout.ts'
-import { ENOUGH, hasEnough, parsePlaces, wayTo, type Place } from '../src/lib/map/places.ts'
+import { arrange, arrangeEvents, datesOf, RADIUS, type Box, type Mark } from '../src/lib/map/layout.ts'
+import { ENOUGH, hasEnough, listToShow, parsePlaces, wayTo, type Place } from '../src/lib/map/places.ts'
 import { readState, writeState } from '../src/lib/map/state.ts'
 import { decodeTile, encodeTile, hasTile, tileFor } from '../src/lib/map/tile.ts'
 
@@ -116,6 +116,53 @@ test('pins never overlap, and a small choice of places is shown whole', () => {
   }
   const close = [0, 30, 60].map((x, index): Mark => ({ id: String(index), x, y: 0, hasPhoto: true, nameWidth: 60 }))
   assert.ok([...arrange(close, null, false).values()].every(({ level }) => level !== 'hidden' && level !== 'photo'))
+})
+
+test('the date of an event moves out from under the panel', () => {
+  const event = { id: 'a', start: '2027-01-17', end: '2027-01-17', x: 220, y: 200, lat: 48.65, lon: -2.02 }
+  const [label] = arrangeEvents([event], '2027-01-02', () => 100, [{ left: 0, right: 200, top: 0, bottom: 400 }])
+  assert.ok(label.x + label.dx - label.width / 2 > 200)
+  assert.equal(arrangeEvents([event], '2027-01-02', () => 100)[0].dx, 0)
+})
+
+test('names find a place in any crowd of numbers', () => {
+  const names = ['La Bergamote', 'Ti Nevez', 'Crêperie Les Lutins', 'Le Cap Horn', 'La Buvette des Bains', 'Doma']
+  for (let round = 0; round < 2000; round++) {
+    const places = Array.from({ length: 5 + (round % 11) }, (_, index) => ({
+      id: String(index),
+      name: names[(index * 5 + round) % names.length],
+      lat: 48.65 + (((index * 37 + round * 13) % 29) / 29) * 0.003 * (1 + (round % 5)),
+      lon: -2.025 + (((index * 53 + round * 7) % 31) / 31) * 0.004 * (1 + (round % 3))
+    }))
+    for (const name of ['wide', 'narrow'] as const) assert.equal(frameFor(places, name).pins.length, places.length)
+  }
+})
+
+test('an example list never shows in production, nor once the real one is long enough', () => {
+  const real = (count: number) => ({ ...list, places: list.places.slice(0, count) })
+  const [few, enough] = [real(ENOUGH - 1), real(ENOUGH)]
+  assert.equal(listToShow(few, list, true), few)
+  assert.equal(listToShow(few, list, false), list)
+  assert.equal(listToShow(enough, list, false), enough)
+  assert.equal(listToShow(few, null, false), few)
+})
+
+test('a name is never cut by what stands over the map', () => {
+  const mark = (x: number): Mark => ({ id: 'a', x, y: 100, hasPhoto: true, nameWidth: 90 })
+  const panel = { left: 0, right: 200, top: 0, bottom: 400 }
+  const above = { left: 200, right: 400, top: 0, bottom: 75 }
+  const below = { left: 200, right: 400, top: 130, bottom: 400 }
+  const nameAt = (x: number, covers: Box[]) => arrange([mark(x)], null, true, 'right', covers).get('a')!.name
+  assert.equal(nameAt(240, [panel]), 'right')
+  assert.equal(nameAt(300, [panel]), 'below')
+  assert.equal(nameAt(300, [panel, below]), 'above')
+  assert.equal(nameAt(240, [panel, above, below, { left: 300, right: 400, top: 0, bottom: 400 }]), null)
+})
+
+test('on a small map, a name takes any free side before it is left out', () => {
+  // Two numbers side by side, near the left edge: there is room under and over them.
+  const places = ['La Bergamote', 'Crêperie Les Lutins', 'Le Tournesol', 'Ti Nevez'].map((name, index) => ({ id: String(index), name, lat: 48.65 + (index % 2) * 0.0002, lon: -2.025 + index * 0.0004 }))
+  for (const name of ['wide', 'narrow'] as const) assert.ok(frameFor(places, name).pins.every((pin) => pin.name && pin.roomyName), name)
 })
 
 test('the dates on the map: one label for a place, and labels never touch', () => {

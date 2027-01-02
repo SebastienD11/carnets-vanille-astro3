@@ -85,6 +85,8 @@ export type Place = PlaceLink & { href: string; post: Post | null }
 /** The site with its links built, from getLinkedSite(). */
 export type LinkedSite = Omit<Site, 'nav' | 'tiles' | 'coast' | 'nearby' | 'menu' | 'more' | 'footer' | 'legal' | 'ebook' | 'search'> & {
   nav: Link[]
+  /** On the Home, under the tiles. Only there when the map has a page. */
+  map?: Link
   tiles: (Place & { icon: TileIcon; opens?: string })[]
   coast: Omit<Site['coast'], 'places'> & { href: string; post: Post | null; places: Place[] }
   nearby: Place[]

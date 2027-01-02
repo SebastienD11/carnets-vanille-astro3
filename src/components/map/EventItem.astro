@@ -30,8 +30,8 @@ const when = event.start === event.end ? hoursOf(event)?.from : `Jusqu’au ${da
       <h3 class="mp-name"><PlaceText text={event.name} /></h3>
       <span class="mp-line"><span class="cv-dots">
         {when && <span>{capital(when)}</span>}
-        <span><PlaceText text={whereIs(event)} /></span>
         {event.soldOut && <span>complet</span>}
+        <span><PlaceText text={whereIs(event)} /></span>
       </span></span>
     </span>
   </a>

@@ -3,7 +3,7 @@ import { DivIcon, LatLngBounds, Map as LeafletMap, Marker, Point } from 'leaflet
 import { parisDay } from '../agenda/dates.ts'
 import type { ListedEvent, ListedPlace } from './app.ts'
 import { CanvasTiles } from './canvas.ts'
-import { arrange, arrangeEvents, type EventMark, type Spot } from './layout.ts'
+import { arrange, arrangeEvents, isCut, type Box, type EventMark, type Spot } from './layout.ts'
 import { distance } from './places.ts'
 import { TOWNS } from './towns.ts'
 
@@ -126,12 +126,13 @@ export function makeScreen(root: HTMLElement, places: ListedPlace[], calls: Call
     const open = current.open && pins.get(current.open.id)
     const openX = open ? map.latLngToContainerPoint(open.marker.getLatLng()).x : 0
     const openSide = open && openX + 75 + open.width * 1.16 > stage.clientWidth ? 'left' : 'right'
-    const spots = arrange(marks, current.open?.id ?? null, zoom >= NAMES_FROM, openSide)
+    const covers = covered()
+    const spots = arrange(marks, current.open?.id ?? null, zoom >= NAMES_FROM, openSide, covers)
     for (const { place, marker } of pins.values()) setPin(place, marker, spots.get(place.id) ?? { level: 'hidden', name: null }, zoom)
 
     for (const label of labels) label.remove()
     const dated: EventMark[] = current.events.flatMap(({ id, start, end, position }) => (position ? [{ id, start, end, ...position, ...pointAt(at(position)) }] : []))
-    const arranged = arrangeEvents(dated, today, (text) => widthOf(text, 15) + 36)
+    const arranged = arrangeEvents(dated, today, (text) => widthOf(text, 15) + 36, covers)
     labels = arranged.map(({ events, text, dx, dy, x, y }) => {
       const moved = dx !== 0 || dy !== 0
       const label = mark(events[0], `${moved ? '<span class="mp-spot"></span>' : ''}<span class="mp-date" style="translate:calc(-50% + ${dx}px) calc(-50% + ${dy}px)"></span>`, 'mp-pin-date')
@@ -165,6 +166,7 @@ export function makeScreen(root: HTMLElement, places: ListedPlace[], calls: Call
         const half = (width || widthOf(town.name, town.sea ? 19 : 16)) / 2 + 4
         shift = [0, 26, -26, 44, -44].find((dy) => {
           const box = { left: x - half, right: x + half, top: y + dy - 12, bottom: y + dy + 12 }
+          if (isCut(box, { x, y: y + dy }, covers)) return false
           if (taken.some((other) => box.left < other.right && other.left < box.right && box.top < other.bottom && other.top < box.bottom)) return false
           taken.push(box)
           return true
@@ -211,6 +213,23 @@ export function makeScreen(root: HTMLElement, places: ListedPlace[], calls: Call
   }
 
   // ---- Moving it ----
+
+  /** What stands over the map, and what is past its edges, in the same points as the marks. */
+  function covered(): Box[] {
+    const [stageBox, corner] = [stage.getBoundingClientRect(), map.getPixelBounds().min!]
+    const [x, y] = [corner.x - stageBox.left, corner.y - stageBox.top]
+    const over = [...(isSheet() ? [] : [panel]), ...stage.querySelectorAll('.mp-chip, .mp-tool, .mp-credit')].map((element) => element.getBoundingClientRect())
+    const { clientWidth: width, clientHeight: height } = stage
+    const far = 1e5
+    const bottom = corner.y + (isSheet() ? height + parseFloat(getComputedStyle(panel).marginTop) : height)
+    return [
+      ...over.map((box) => ({ left: x + box.left, right: x + box.right, top: y + box.top, bottom: y + box.bottom })),
+      { left: corner.x - far, right: corner.x + far, top: bottom, bottom: bottom + far },
+      { left: corner.x - far, right: corner.x + far, top: corner.y - far, bottom: corner.y },
+      { left: corner.x - far, right: corner.x, top: corner.y - far, bottom: corner.y + far },
+      { left: corner.x + width, right: corner.x + width + far, top: corner.y - far, bottom: corner.y + far }
+    ]
+  }
 
   /** The part of the map that nothing covers, in points from its top left corner. */
   function free() {
@@ -285,9 +304,8 @@ export function makeScreen(root: HTMLElement, places: ListedPlace[], calls: Call
     if (shown.length < Math.min(current.places.length, 3)) fit(near.length >= 3 ? near : current.places, CLOSE, !first)
   }
 
-  map.on('zoomend', draw)
-  // The name of the open place goes to the side that has room.
-  map.on('moveend', () => current.open && draw())
+  // Names go to the side that has room.
+  map.on('moveend', draw)
   map.on('resize', () => {
     setLimits()
     if (ready) draw()

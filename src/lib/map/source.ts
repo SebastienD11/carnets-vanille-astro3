@@ -4,7 +4,7 @@ import { inferRemoteSize } from 'astro:assets'
 import stored from '../../data/places.json'
 import type { Photo } from '../content'
 import { fromEdito, fromFile, fromSite, SITE_ONLINE } from '../edito'
-import { hasEnough, inOrder, parsePlaces, type Place, type PlaceList } from './places'
+import { hasEnough, inOrder, listToShow, parsePlaces, type Place, type PlaceList } from './places'
 
 async function load(): Promise<PlaceList> {
   const given = await fromFile('PLACES_FILE', parsePlaces)
@@ -25,6 +25,16 @@ let list: Promise<PlaceList> | undefined
 /** As Edito gives it. The next builds use it when Edito does not answer. */
 export const getPlaceList = () => (list ??= load())
 
+let shown: Promise<PlaceList> | undefined
+/** PLACES_EXAMPLE names a list for a review site, see docs/CARTE.md. Never published as the last good one. */
+const getShownList = () =>
+  (shown ??= (async () => {
+    const real = await getPlaceList()
+    const list = listToShow(real, await fromFile('PLACES_EXAMPLE', parsePlaces), import.meta.env.CUSTOM_ENV === 'production')
+    if (list !== real) console.warn(`[places] the map shows ${list.places.length} EXAMPLE places`)
+    return list
+  })())
+
 export type PlaceWithPhoto = Omit<Place, 'photo'> & { photo: Photo | null }
 
 /** The build stops on a photo it cannot fetch. One that is gone is dropped here instead. */
@@ -39,6 +49,6 @@ async function withSize(place: Place): Promise<PlaceWithPhoto> {
 let places: Promise<PlaceWithPhoto[]> | undefined
 /** The places of the map, the best first. Empty when there are too few: then there is no map at all. */
 export const getPlaces = () =>
-  (places ??= getPlaceList().then((list) => (hasEnough(list) ? Promise.all(inOrder(list.places).map(withSize)) : [])))
+  (places ??= getShownList().then((list) => (hasEnough(list) ? Promise.all(inOrder(list.places).map(withSize)) : [])))
 
-export const hasMap = async () => hasEnough(await getPlaceList())
+export const hasMap = async () => hasEnough(await getShownList())

@@ -7,6 +7,7 @@
   --mp-chosen: var(--color-ink);
   --mp-chosen-text: #fff;
   --mp-halo: #fbf4e2;
+  /* The site's header. */
   --mp-bar: 57px;
   /* How much of the map the sheet covers on phones. */
   --mp-sheet: clamp(250px, 46svh, 430px);
@@ -24,13 +25,6 @@
 
 .mp [hidden] {
   display: none !important;
-}
-
-/* The yellow behind the site's header. */
-.mp-top {
-  height: var(--mp-bar);
-  border-bottom: 2.5px solid var(--color-ink);
-  background: var(--color-vanille);
 }
 
 /* ---- The map and what is on it ---- */
@@ -821,11 +815,26 @@ summary:hover .mp-name,
   min-height: 74px;
 }
 
-/* The event the address names, in the list. */
+/* The event the address names, in the list. Its box covers the lines above and below, which keep their room. */
 .mp-event[data-chosen] {
+  position: relative;
+}
+
+.mp-event[data-chosen]::before {
+  content: '';
+  position: absolute;
+  inset: -1px -8px;
   border-radius: 12px;
   background: var(--cv-tint);
-  box-shadow: 0 0 0 8px var(--cv-tint);
+}
+
+.mp-event[data-chosen] a {
+  position: relative;
+}
+
+.mp-event.mp-event[data-chosen],
+.mp-event[data-chosen] + .mp-event.mp-event {
+  border-color: transparent;
 }
 
 .mp-day {

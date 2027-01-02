@@ -127,6 +127,17 @@ const fullRow = (index: number) => !site.ebook && index === tiles.length - 1
             </li>
           )
         }
+        {
+          site.map && (
+            <li class="col-span-full">
+              <a href={site.map.href} class="flex items-center gap-3 rounded-lg bg-sunken px-4 py-3.5 font-bold leading-snug transition-colors hover:bg-vanille hover:text-ink">
+                <Icon name="pin" size={20} class="shrink-0" />
+                {site.map.label}
+                <Icon name="arrow" size={20} class="ml-auto shrink-0" />
+              </a>
+            </li>
+          )
+        }
       </ul>
     </section>
   </div>

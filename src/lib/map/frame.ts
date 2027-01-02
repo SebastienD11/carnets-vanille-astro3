@@ -5,10 +5,10 @@ import { project, unproject } from './project.ts'
 import type { Place } from './places.ts'
 
 /** `width` and `height` are the picture's shape. `least` is the narrowest the page ever shows it: numbers and
- *  names keep their size, so this is where they have the least room. */
+ *  names keep their size, so this is where they have the least room. Names are placed again from `roomy` on. */
 export const FRAMES = {
-  wide: { width: 760, height: 440, least: 560 },
-  narrow: { width: 380, height: 352, least: 284 }
+  wide: { width: 760, height: 440, least: 560, roomy: 720 },
+  narrow: { width: 380, height: 352, least: 284, roomy: 322 }
 } as const
 export type FrameName = keyof typeof FRAMES
 
@@ -17,10 +17,15 @@ const MARGIN = { side: 30, top: 24, bottom: 40 }
 /** Close enough to read the streets, far enough to see where they are. */
 const CLOSEST = 15.2
 const NAME_HEIGHT = 18
+/** On two lines. */
+const TWO_LINES = 32
+
+/** Where a name is written, beside its number. `breakAt` is its width when it is on two lines. */
+export type Name = { side: Side; breakAt: number | null }
 
 /** In percent of the picture. `dx` and `dy` are in points: how far a number was moved to leave room for another.
  *  `away` is the direction, in degrees, of a place too far to be on the picture: its number stands at the edge. */
-export type Pin = { id: string; number: number; left: number; top: number; dx: number; dy: number; name: Side | null; away: number | null }
+export type Pin = { id: string; number: number; left: number; top: number; dx: number; dy: number; name: Name | null; /** From the `roomy` width on. */ roomyName: Name | null; away: number | null }
 export type Frame = { lat: number; lon: number; zoom: number; pins: Pin[] }
 
 /** Mulish 800 at 13px, a little wide on purpose: a name must never touch its neighbour. */
@@ -52,7 +57,7 @@ export function frameFor(places: Pick<Place, 'id' | 'name' | 'lat' | 'lon'>[], n
 
 /** `inside` are the places the view is made for, by their index. */
 function frameOn(places: Pick<Place, 'id' | 'name' | 'lat' | 'lon'>[], inside: number[], name: FrameName): Frame {
-  const { width, height, least } = FRAMES[name]
+  const { width, height, least, roomy } = FRAMES[name]
   const scale = least / width
   const flat = places.map(({ lat, lon }) => project(lat, lon, 0))
   const [xs, ys] = [inside.map((index) => flat[index].x), inside.map((index) => flat[index].y)]
@@ -98,31 +103,77 @@ function frameOn(places: Pick<Place, 'id' | 'name' | 'lat' | 'lon'>[], inside: n
     if (!moved) break
   }
 
-  const badges = spots.map(({ x, y }) => ({ left: x - BADGE / 2, right: x + BADGE / 2, top: y - BADGE / 2, bottom: y + BADGE / 2 }))
-  // The credit, at the bottom right.
-  const written: Box[] = [{ left: least - 124, right: least, top: height * scale - 28, bottom: height * scale }]
-  const pins = places.map((place, index): Pin => {
-    const spot = spots[index]
-    const long = nameWidth(place.name)
-    const side = (['right', 'left'] as const).find((side) => {
-      const from = side === 'right' ? spot.x + BADGE / 2 + 5 : spot.x - BADGE / 2 - 5 - long
-      const box = { left: from, right: from + long, top: spot.y - NAME_HEIGHT / 2, bottom: spot.y + NAME_HEIGHT / 2 }
-      if (box.left < 4 || box.right > least - 4) return false
-      if (badges.some((badge, other) => other !== index && touch(box, badge, 2)) || written.some((other) => touch(box, other, 3))) return false
-      written.push(box)
-      return true
-    })
-    return {
-      id: place.id,
-      number: index + 1,
-      left: (at[index].x / least) * 100,
-      top: (at[index].y / (height * scale)) * 100,
-      dx: Math.round(spot.x - at[index].x),
-      dy: Math.round(spot.y - at[index].y),
-      name: side ?? null,
-      away: at[index].away
-    }
-  })
+  const names = places.map(({ name }) => name)
+  const named = placeNames(names, spots, { width: least, height: height * scale })
+  const wider = roomy / least
+  const roomySpots = spots.map(({ x, y }, index) => ({ x: at[index].x * wider + x - at[index].x, y: at[index].y * wider + y - at[index].y }))
+  const roomyNamed = placeNames(names, roomySpots, { width: roomy, height: height * scale * wider })
+  const pins = places.map((place, index): Pin => ({
+    id: place.id,
+    number: index + 1,
+    left: (at[index].x / least) * 100,
+    top: (at[index].y / (height * scale)) * 100,
+    dx: Math.round(spots[index].x - at[index].x),
+    dy: Math.round(spots[index].y - at[index].y),
+    name: named[index],
+    roomyName: roomyNamed[index],
+    away: at[index].away
+  }))
   const drawn = zoom - Math.log2(scale)
   return { ...unproject(center.x / scale, center.y / scale, drawn), zoom: drawn, pins }
+}
+
+/** The narrowest a name can be on two lines. Null for a single word. */
+function twoLines(name: string) {
+  const words = name.split(' ')
+  const cuts = words.slice(1).map((_, index) => Math.max(nameWidth(words.slice(0, index + 1).join(' ')), nameWidth(words.slice(index + 1).join(' '))))
+  return cuts.length > 0 ? Math.ceil(Math.min(...cuts)) : null
+}
+
+/** A name goes on any side of its number, on two lines if it must. A name with no room makes another one move. */
+function placeNames(names: string[], spots: { x: number; y: number }[], size: { width: number; height: number }): (Name | null)[] {
+  const half = BADGE / 2
+  const badges = spots.map(({ x, y }) => ({ left: x - half, right: x + half, top: y - half, bottom: y + half }))
+  // The credit, at the bottom right.
+  const credit: Box = { left: size.width - 124, right: size.width, top: size.height - 28, bottom: size.height }
+
+  type Choice = Name & { box: Box }
+  const choices = names.map((name, index): Choice[] => {
+    const { x, y } = spots[index]
+    const broken = twoLines(name)
+    const shapes = [{ breakAt: null, width: nameWidth(name), height: NAME_HEIGHT }, ...(broken ? [{ breakAt: broken, width: broken, height: TWO_LINES }] : [])]
+    return shapes.flatMap(({ breakAt, width, height }) =>
+      (['right', 'left', 'below', 'above'] as const).flatMap((side) => {
+        const beside = side === 'right' || side === 'left'
+        const left = side === 'right' ? x + half + 5 : side === 'left' ? x - half - 5 - width : x - width / 2
+        const top = beside ? y - height / 2 : side === 'below' ? y + half + 2 : y - half - 2 - height
+        const box = { left, right: left + width, top, bottom: top + height }
+        const inside = box.left >= 4 && box.right <= size.width - 4 && box.top >= 4 && box.bottom <= size.height - 4
+        const free = !touch(box, credit, 3) && !badges.some((badge, other) => other !== index && touch(box, badge, 2))
+        return inside && free ? [{ side, breakAt, box }] : []
+      })
+    )
+  })
+
+  const chosen: (Choice | null)[] = names.map(() => null)
+  const against = (box: Box, but: number[]) => chosen.flatMap((other, index) => (other && !but.includes(index) && touch(box, other.box, 3) ? [index] : []))
+  names.forEach((_, index) => (chosen[index] = choices[index].find(({ box }) => against(box, [index]).length === 0) ?? null))
+  names.forEach((_, index) => {
+    if (chosen[index]) return
+    for (const choice of choices[index]) {
+      const [other, ...more] = against(choice.box, [index])
+      if (more.length > 0) continue
+      // A name that moved for another one left this room.
+      if (other === undefined) {
+        chosen[index] = choice
+        return
+      }
+      const instead = choices[other].find(({ box }) => !touch(box, choice.box, 3) && against(box, [index, other]).length === 0)
+      if (!instead) continue
+      chosen[index] = choice
+      chosen[other] = instead
+      return
+    }
+  })
+  return chosen.map((choice) => choice && { side: choice.side, breakAt: choice.breakAt })
 }

@@ -35,8 +35,13 @@ const openName = ({ x, y, nameWidth }: Mark, side: 'left' | 'right'): Box => {
   return { left, right: left + width, top: y - OPEN_LIFT - 17, bottom: y - OPEN_LIFT + 17 }
 }
 
-/** `marks` are in the order of the list, the best first. `names` also names the places that only have an icon. */
-export function arrange(marks: Mark[], open: string | null, names: boolean, openSide: 'left' | 'right' = 'right'): Map<string, Spot> {
+/** True when a part of `box` is under what stands over the map. Nobody sees what is under it with its own mark. */
+export const isCut = (box: Box, { x, y }: { x: number; y: number }, covers: Box[]) =>
+  covers.some((cover) => overlap(box, cover, 4) && !(x > cover.left && x < cover.right && y > cover.top && y < cover.bottom && box.left >= cover.left && box.right <= cover.right && box.top >= cover.top && box.bottom <= cover.bottom))
+
+/** `marks` are in the order of the list, the best first. `names` also names the places that only have an icon.
+ *  `covers` is what stands over the map: the panel, the buttons. */
+export function arrange(marks: Mark[], open: string | null, names: boolean, openSide: 'left' | 'right' = 'right', covers: Box[] = []): Map<string, Spot> {
   const opened = marks.find(({ id }) => id === open)
   const pill = opened && openName(opened, openSide)
   const placed: { mark: Mark; level: Exclude<Level, 'hidden'>; x: number; y: number; radius: number }[] = []
@@ -69,7 +74,7 @@ export function arrange(marks: Mark[], open: string | null, names: boolean, open
     const sides: Side[] = level === 'photo' ? ['below', 'above', 'right', 'left'] : level === 'icon' && names ? ['right', 'left', 'below', 'above'] : []
     for (const side of sides) {
       const box = nameBox(mark, radius, side)
-      if (circles.some((circle, other) => other !== index && overlap(box, circle, 1)) || written.some((other) => overlap(box, other, 3))) continue
+      if (circles.some((circle, other) => other !== index && overlap(box, circle, 1)) || written.some((other) => overlap(box, other, 3)) || isCut(box, mark, covers)) continue
       spot.name = side
       written.push(box)
       break
@@ -101,8 +106,9 @@ export function datesOf(events: DatedEvent[], today: string): string {
 }
 
 const LABEL_HEIGHT = 34
-/** Each label stands on its place when it can, or beside it. Those that still touch share one label. */
-export function arrangeEvents(events: EventMark[], today: string, widthOf: (text: string) => number): EventLabel[] {
+/** Each label stands on its place when it can, or beside it, also when the panel would cut it. Those that still
+ *  touch share one label. */
+export function arrangeEvents(events: EventMark[], today: string, widthOf: (text: string) => number, covers: Box[] = []): EventLabel[] {
   const groups: EventMark[][] = []
   for (const event of [...events].sort((a, b) => a.start.localeCompare(b.start))) {
     const same = groups.find(([first]) => Math.hypot(first.x - event.x, first.y - event.y) < 4)
@@ -118,16 +124,14 @@ export function arrangeEvents(events: EventMark[], today: string, widthOf: (text
       const text = datesOf(group, today)
       const width = widthOf(text)
       const [side, up] = [width / 2 + 10, LABEL_HEIGHT / 2 + 10]
-      const spot = [[0, 0], [0, -up], [0, up], [side, 0], [-side, 0], [side, -up], [-side, -up], [side, up], [-side, up]].find(([dx, dy]) => {
-        const box = { left: x + dx - width / 2, right: x + dx + width / 2, top: y + dy - LABEL_HEIGHT / 2, bottom: y + dy + LABEL_HEIGHT / 2 }
-        if (boxes.some((other) => overlap(box, other, 4))) return false
-        boxes.push(box)
-        return true
-      })
+      const boxAt = ([dx, dy]: number[]) => ({ left: x + dx - width / 2, right: x + dx + width / 2, top: y + dy - LABEL_HEIGHT / 2, bottom: y + dy + LABEL_HEIGHT / 2 })
+      const free = [[0, 0], [0, -up], [0, up], [side, 0], [-side, 0], [side, -up], [-side, -up], [side, up], [-side, up]].filter((spot) => !boxes.some((other) => overlap(boxAt(spot), other, 4)))
+      const spot = free.find((spot) => !isCut(boxAt(spot), group[0], covers)) ?? free[0]
       if (!spot) {
         crowded = group
         break
       }
+      boxes.push(boxAt(spot))
       labels.push({ events: group, text, x, y, dx: spot[0], dy: spot[1], width })
     }
     if (!crowded) return labels

@@ -14,7 +14,7 @@ out, a wrong field is emptied. `src/lib/map/places.ts` describes the list. Event
 see [AGENDA.md](AGENDA.md).
 
 **With fewer than 12 places (`ENOUGH`) there is no map**: no page, no small map, and no link to it anywhere. The
-links are added in `src/lib/linkedSite.ts` (footer, mobile menu) and `src/lib/search/sources.ts` (search).
+links are added in `src/lib/linkedSite.ts` (header, mobile menu, Home, footer) and `src/lib/search/sources.ts` (search).
 
 ## The page
 
@@ -61,6 +61,9 @@ Outside production builds only:
 ```sh
 PLACES_FILE=tests-unit/places-sample.json AGENDA_FILE=tests-unit/agenda-sample.json npm run dev
 ```
+
+To show the map on a review site before Sarah has kept 12 places, `PLACES_EXAMPLE=<file>` stands in for the real list
+until Edito gives 12 places or more. `/data/places.json` keeps the real one. In production it does nothing.
 
 The sample list is made up from old articles, for tests only. `npm run test:unit` covers the rules,
 `tests/map.spec.ts` the page.

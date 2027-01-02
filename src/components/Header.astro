@@ -33,7 +33,8 @@ const currentPath = withSlash(Astro.url.pathname)
       <ul class="flex items-center min-[1152px]:gap-0.5 xl:gap-1">
         {
           site.nav.map((link) => (
-            <li>
+            // Below this width, one more link does not fit.
+            <li class={link.href === site.map?.href ? 'max-[1199px]:hidden' : undefined}>
               <a href={link.href} class="cv-nav-link" aria-current={link.href === currentPath ? 'page' : undefined}>
                 {link.label}
               </a>

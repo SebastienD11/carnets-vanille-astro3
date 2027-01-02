@@ -98,16 +98,6 @@
   transform: translateX(19px);
 }
 @container (max-width: 559.9px) {
-  .cv-map li[data-narrow='right'] span {
-    left: 18px;
-  }
-  .cv-map li[data-narrow='left'] span {
-    right: 18px;
-  }
-  .cv-map li[data-narrow='none'] span {
-    opacity: 0;
-    pointer-events: none;
-  }
   .cv-map li[data-narrow-away='true'] .cv-number::after {
     content: '';
   }
@@ -123,16 +113,6 @@
     top: var(--wy);
     left: var(--wx);
     --away: var(--wa, 0deg);
-  }
-  .cv-map li[data-wide='right'] span {
-    left: 18px;
-  }
-  .cv-map li[data-wide='left'] span {
-    right: 18px;
-  }
-  .cv-map li[data-wide='none'] span {
-    opacity: 0;
-    pointer-events: none;
   }
   .cv-map li[data-wide-away='true'] .cv-number::after {
     content: '';
