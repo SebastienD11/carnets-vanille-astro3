@@ -1,5 +1,5 @@
 /* The calendar of events (/agenda/). Loaded by that page only.
-   Boxes are those of Sarah's advice blocks: the same colours, outline and corner in both themes. */
+   Boxes are those of Sarah's advice blocks: the same colours and corner in both themes. */
 .ag-page {
   display: flex;
   flex-direction: column;
@@ -95,9 +95,8 @@
   position: relative;
   min-width: 0;
   overflow: hidden;
-  border: 2.5px solid var(--color-ink);
-  border-radius: 20px;
-  background: var(--box, var(--color-box-cream));
+  border-radius: var(--radius-lg);
+  background: var(--box, var(--color-vanille-soft));
   color: var(--color-ink);
 }
 
@@ -140,14 +139,14 @@
 .ag-card:not([open]) summary:focus-visible::after,
 .ag-card[open] summary:focus-visible .ag-toggle,
 :is(.ag-idea, .ag-article) a:focus-visible::after {
-  border-radius: 17px;
+  border-radius: inherit;
   box-shadow:
     inset 0 0 0 3px var(--color-ink),
     inset 0 0 0 6px #fff;
 }
 
 .ag-card[open] summary:focus-visible .ag-toggle {
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   box-shadow: 0 0 0 3px var(--color-myrtille);
 }
 
@@ -191,9 +190,8 @@
 .ag-tag,
 .ag-sold-out {
   display: inline-block;
-  padding: 3px 11px;
-  border: 1.5px solid var(--color-ink);
-  border-radius: 999px;
+  padding: 4.5px 12.5px;
+  border-radius: var(--radius-pill);
   background: var(--color-vanille);
   color: var(--color-ink);
   font-size: 0.8125rem;
@@ -205,9 +203,10 @@
   background: #fff;
 }
 
-/* On phones a list says it in the line under the name. */
+/* On phones a list says it in the line under the name. On the page itself, white would not show. */
 .ag-list .ag-sold-out {
   display: none;
+  background: var(--color-vanille-soft);
 }
 
 .ag-where .ag-sold-out {
@@ -222,8 +221,18 @@
    enough for white letters on a white photo (4.5 to 1). */
 .ag-card-photo:not([open]) {
   min-height: 210px;
-  background: var(--color-ink);
+  background: none;
   color: #fff;
+}
+
+/* Waiting behind the photo. One pixel smaller, or it shows as a dark hair line at the corners. */
+.ag-card-photo:not([open])::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  background: var(--color-ink);
+  pointer-events: none;
 }
 
 .ag-card-photo.ag-card-large:not([open]) {
@@ -287,7 +296,6 @@
   inset: 0 0 0 auto;
   width: 36%;
   height: 100%;
-  border-left: 2.5px solid var(--color-ink);
   object-fit: cover;
 }
 
@@ -389,8 +397,7 @@
   z-index: 1;
   width: 36px;
   height: 36px;
-  border: 2px solid var(--color-ink);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: #fff;
   color: var(--color-ink);
 }
@@ -399,8 +406,7 @@
   width: 100%;
   aspect-ratio: 400 / 220;
   margin-top: 16px;
-  border: 2px solid var(--color-ink);
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   object-fit: cover;
 }
 
@@ -419,8 +425,7 @@
   flex-shrink: 0;
   width: 44px;
   height: 44px;
-  border: 2px solid var(--color-ink);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   object-fit: cover;
 }
 
@@ -529,20 +534,6 @@
   gap: 8px;
 }
 
-.ag-btn {
-  border: 2px solid var(--color-ink);
-  border-radius: 999px;
-}
-
-.ag-btn-light {
-  background: #fff;
-  color: var(--color-ink);
-}
-
-.ag-btn-light:hover {
-  background: var(--color-vanille-soft);
-}
-
 .ag-articles h4 {
   font-size: 1.25rem;
 }
@@ -574,9 +565,7 @@
   flex-shrink: 0;
   width: 76px;
   height: 52px;
-  border: 2px solid var(--color-ink);
-  border-radius: 10px;
-  background: var(--color-ink);
+  border-radius: var(--radius-lg);
   object-fit: cover;
 }
 
@@ -670,10 +659,6 @@
   }
 }
 
-.dark .ag-list .ag-btn {
-  border-color: transparent;
-}
-
 /* The cream bar of a weekend event. */
 .ag-row-boxed {
   padding-inline: 14px;
@@ -709,8 +694,9 @@
   align-items: center;
   min-height: 44px;
   padding-inline: 18px;
-  border: 2px solid var(--cv-body);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
+  background: var(--cv-tint);
+  color: var(--cv-tint-ink);
   font-size: 0.9375rem;
   font-weight: 800;
 }
@@ -844,7 +830,7 @@
     width: 110px;
     height: 110px;
     border: 4px solid #fff;
-    border-radius: 16px;
+    border-radius: var(--radius-lg);
     object-fit: cover;
   }
 
@@ -1203,7 +1189,7 @@
     width: 32px;
     height: 32px;
     margin-inline: auto;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
   }
 
   .ag-calendar a {
@@ -1213,7 +1199,7 @@
   }
 
   .ag-calendar a:hover {
-    box-shadow: 0 0 0 2px var(--cv-body);
+    background: #f5d52f;
   }
 
   .ag-calendar span[data-past] {
@@ -1222,7 +1208,17 @@
   }
 
   .ag-calendar [aria-current] {
-    box-shadow: 0 0 0 1.5px var(--cv-body);
     font-weight: 800;
+  }
+
+  .ag-calendar span[aria-current] {
+    background: var(--cv-tint);
+  }
+
+  /* Today, with an event. */
+  .ag-calendar a[aria-current] {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
   }
 }

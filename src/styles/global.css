@@ -25,12 +25,12 @@
   --color-myrtille: #5b6cd6;
   --color-myrtille-soft: #eef0fb;
   --color-myrtille-ink: #36439a;
-  /* Outlined boxes: Sarah's advice and the calendar of events. The same in both themes. */
+  /* Boxes of Sarah's advice, the calendar and the map. The same in both themes. Their cream is vanille-soft. */
   --color-box-pink: #ffb8c4;
   --color-box-blue: #b9c4ff;
   --color-box-green: #c6ea96;
-  --color-box-cream: #fff2d3;
 
+  /* sm: book covers. md: form fields. lg: cards, photos and blocks. pill: buttons and labels. */
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 16px;
@@ -44,7 +44,6 @@
 @theme inline {
   --color-page: var(--cv-page);
   --color-surface: var(--cv-surface);
-  --color-sunken: var(--cv-sunken);
   --color-line: var(--cv-line);
   --color-line-strong: var(--cv-line-strong);
   --color-body: var(--cv-body);
@@ -61,8 +60,8 @@
 :root {
   --cv-page: #ffffff;
   --cv-surface: #ffffff;
-  --cv-sunken: #f5f5f4;
   --cv-line: #e7e5e4;
+  /* Around form fields only. */
   --cv-line-strong: #8c857f;
   --cv-body: #1c1917;
   --cv-muted: #57534e;
@@ -84,7 +83,6 @@
 .dark {
   --cv-page: #1c1917;
   --cv-surface: #2b2724;
-  --cv-sunken: #2b2724;
   --cv-line: #3a3531;
   --cv-line-strong: #78716c;
   --cv-body: #fafaf9;
@@ -209,7 +207,7 @@
     gap: 8px;
     min-height: 44px;
     padding: 10px 20px;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-pill);
     font-weight: 800;
     font-size: 0.9375rem;
     line-height: 1.2;
@@ -264,25 +262,36 @@
   .cv-btn-pill {
     min-height: 40px;
     padding: 8px 16px;
-    border-radius: var(--radius-pill);
   }
 
+  /* The second action: cream on the page, white on a coloured card. */
   .cv-btn-soft {
-    background: var(--cv-sunken);
-    color: var(--cv-body);
+    background: var(--cv-tint);
+    color: var(--cv-tint-ink);
+  }
+
+  .cv-btn-white {
+    background: #fff;
+    color: var(--color-ink);
   }
 
   .cv-btn-soft:hover {
-    background: var(--cv-line);
+    background: var(--color-vanille);
+    color: var(--color-ink);
+  }
+
+  .cv-btn-white:hover {
+    background: var(--color-vanille-soft);
   }
 
   .cv-chip {
     display: inline-flex;
     align-items: center;
     min-height: 40px;
-    padding: 6px 14px;
-    border: 1.5px solid var(--cv-line-strong);
+    padding: 6px 15.5px;
     border-radius: var(--radius-pill);
+    background: var(--cv-tint);
+    color: var(--cv-tint-ink);
     font-weight: 700;
     font-size: 0.875rem;
     line-height: 1.2;
@@ -290,7 +299,17 @@
   }
 
   .cv-chip:hover {
-    background: var(--cv-sunken);
+    background: var(--color-vanille);
+    color: var(--color-ink);
+  }
+
+  /* Every form field. `cv-field` alone is for a box that holds more than the input. */
+  .cv-input,
+  .cv-field {
+    border: 1.5px solid var(--cv-line-strong);
+    border-radius: var(--radius-md);
+    background: var(--cv-surface);
+    color: var(--cv-body);
   }
 
   .cv-input {
@@ -298,11 +317,35 @@
     width: 100%;
     min-height: 44px;
     padding: 10px 12px;
-    border: 1.5px solid var(--cv-line-strong);
-    border-radius: var(--radius-md);
-    background: var(--cv-surface);
-    color: var(--cv-body);
     font-size: 1rem;
+  }
+
+  .cv-field:has(:focus-visible) {
+    outline: 2px solid var(--color-myrtille);
+    outline-offset: 2px;
+  }
+
+  /* These panels already have the colour of a field. */
+  .dark .cv-dialog-sheet .cv-field {
+    background: var(--cv-page);
+  }
+
+  /* A photo that fills its card, with words on it. The ink behind is for the time the photo loads. It is a hair
+     smaller than the photo, or it would show as a dark line along the round corners. */
+  .cv-photo-card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+  }
+
+  .cv-photo-card::before {
+    content: '';
+    position: absolute;
+    inset: 1px;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--color-ink);
   }
 
   .cv-input::placeholder {
@@ -417,12 +460,14 @@
       margin-top: 10px;
       padding-inline: 24px;
       background: color-mix(in srgb, var(--cv-page) 84%, transparent);
-      box-shadow:
-        0 0 0 1px var(--cv-line),
-        0 10px 30px rgb(28 25 23 / 0.12);
+      box-shadow: 0 10px 30px rgb(28 25 23 / 0.16);
       -webkit-backdrop-filter: blur(14px) saturate(1.4);
       backdrop-filter: blur(14px) saturate(1.4);
       pointer-events: auto;
+    }
+
+    .dark [data-scrolled] .cv-header-bar {
+      background: color-mix(in srgb, var(--cv-surface) 92%, transparent);
     }
 
     .cv-header-logo {
@@ -468,12 +513,6 @@
     background: var(--cv-surface);
     overflow-y: auto;
     overscroll-behavior: contain;
-  }
-
-  /* In the dark theme these panels have the colour of recessed fields, which would vanish on them. */
-  .dark .cv-dialog-sheet,
-  .dark .cv-dialog-modal {
-    --cv-sunken: var(--cv-page);
   }
 
   /* The menu opens as a circle growing from the button that was tapped. Base.astro sets the
@@ -770,7 +809,6 @@ html:has(dialog[open]) {
 
 .cv-prose .cv-embed img {
   border-radius: 0;
-  background: none;
 }
 
 .cv-prose {
@@ -883,7 +921,6 @@ html:has(dialog[open]) {
   width: 100%;
   height: auto;
   border-radius: var(--radius-lg);
-  background: var(--cv-sunken);
 }
 
 /* Images keep their intended size when WordPress resized them on purpose. */
@@ -1027,9 +1064,8 @@ html:has(dialog[open]) {
   position: relative;
   align-content: center;
   min-height: 104px;
-  padding: 18px 112px 18px 18px;
-  border: 2.5px solid var(--color-ink);
-  border-radius: 20px;
+  padding: 20px 112px 20px 20px;
+  border-radius: var(--radius-lg);
   background-color: var(--box);
   color: var(--color-ink);
   font-family: var(--font-sans);
@@ -1040,11 +1076,11 @@ html:has(dialog[open]) {
   break-inside: avoid;
 }
 
-/* A standing gull has one foot drawn 4px higher than the other. It is lowered until both reach the
-   outline, and what would go past the outline is cut off. The note rests on its notepad and the
-   seated gull on two level feet: they need less. */
+/* A standing gull has one foot drawn 4px higher than the other. It is lowered until both reach the bottom of
+   the box, and what would go past it is cut off. The note rests on its notepad and the seated gull on two level
+   feet: nothing to lower. */
 .cv-advice pre::after {
-  --sink: calc(5.5px * var(--scale));
+  --sink: calc(4.5px * var(--scale));
   content: '';
   position: absolute;
   right: var(--middle);
@@ -1053,19 +1089,19 @@ html:has(dialog[open]) {
   height: calc(var(--h) * var(--scale));
   transform: translateX(50%);
   background: var(--drawing) bottom / contain no-repeat;
-  clip-path: inset(0 0 calc(var(--sink) - 0.5px));
+  clip-path: inset(0 0 var(--sink));
   pointer-events: none;
 }
 
 .cv-advice[data-advice='note'] pre::after,
 .cv-advice[data-advice='other'] pre::after {
-  --sink: 2px;
+  --sink: 0px;
 }
 
 /* Very narrow box, or very large text: the drawing goes under the text instead of beside it. */
 @container (max-width: 18.5em) {
   .cv-advice pre {
-    padding-right: 18px;
+    padding-right: 20px;
     padding-bottom: calc(var(--h) * var(--scale) + 12px);
   }
 
@@ -1079,7 +1115,7 @@ html:has(dialog[open]) {
     --scale: 1;
     --middle: 88px;
     min-height: 118px;
-    padding: 24px 176px 24px 28px;
+    padding: 26px 176px 26px 30px;
   }
 }
 

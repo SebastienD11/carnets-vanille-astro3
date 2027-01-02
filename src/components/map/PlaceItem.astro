@@ -53,8 +53,8 @@ const line = [capital(place.sub ?? say(`map.kind.${place.type}`)), place.town]
           )
         }
         <div class="mp-actions">
-          {article && <a href={article.href} hreflang={article.lang === lang ? undefined : article.lang} class="cv-btn mp-btn mp-btn-main">{say(article.lang === lang ? 'map.card.article' : 'map.card.article.inSource')}<Icon name="arrow" size={18} /></a>}
-          <a href={directionsTo(place)} target="_blank" rel="noopener" class="cv-btn mp-btn"><Icon name="go" size={18} />{say('map.card.go')}</a>
+          {article && <a href={article.href} hreflang={article.lang === lang ? undefined : article.lang} class="cv-btn cv-btn-dark">{say(article.lang === lang ? 'map.card.article' : 'map.card.article.inSource')}<Icon name="arrow" size={18} /></a>}
+          <a href={directionsTo(place)} target="_blank" rel="noopener" class="cv-btn cv-btn-soft"><Icon name="go" size={18} />{say('map.card.go')}</a>
         </div>
         <div data-near></div>
       </div>

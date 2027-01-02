@@ -49,10 +49,10 @@ const places = coast.places.map((place) => ({ ...place, photo: place.post && fea
       data-dialog-open="cv-search"
       data-stagger
       style="--i:1"
-      class="flex min-h-11 w-full items-center gap-3 rounded-md bg-sunken px-4 py-3 text-left text-muted"
+      class="cv-field flex min-h-11 w-full items-center gap-3 px-4 py-2.5 text-left"
     >
-      <Icon name="search" size={20} class="text-body" />
-      {t('search.placeholder')}
+      <Icon name="search" size={20} />
+      <span class="text-muted">{t('search.placeholder')}</span>
     </button>
     <nav class="flex flex-col gap-8">
       <section>
@@ -79,7 +79,7 @@ const places = coast.places.map((place) => ({ ...place, photo: place.post && fea
             // A share of the width, so a card is always cut at the edge and shows that the row scrolls.
             places.map((place) => (
               <li class="w-[36%] shrink-0 snap-start">
-                <a href={place.href} class="relative block overflow-hidden rounded-md bg-sunken">
+                <a href={place.href} class="cv-photo-card block">
                   {place.photo && <Photo photo={place.photo} budget="thumb" transition="card" class={`aspect-[4/5] w-full object-cover ${place.crop ?? ''}`} />}
                   <span data-transition-shade class="absolute inset-0 bg-linear-to-t from-black/70 to-transparent to-60%"></span>
                   <span data-transition-label class="absolute inset-x-2 bottom-2 text-sm leading-tight font-extrabold text-white">{place.label}</span>
@@ -92,7 +92,7 @@ const places = coast.places.map((place) => ({ ...place, photo: place.post && fea
       </section>
       {
         site.ebook && (
-          <a href={site.ebook.href} data-stagger style={`--i:${town.links.length + 5}`} class="flex items-center justify-between gap-4 rounded-md bg-vanille p-4 font-extrabold text-ink">
+          <a href={site.ebook.href} data-stagger style={`--i:${town.links.length + 5}`} class="flex items-center justify-between gap-4 rounded-lg bg-vanille p-4 font-extrabold text-ink">
             <span>{t('nav.ebook')}</span>
             {price && <span>{price}</span>}
           </a>

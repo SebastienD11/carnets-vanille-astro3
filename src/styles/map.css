@@ -3,7 +3,13 @@
    map, and scrolls with the page. See docs/CARTE.md. */
 
 .mp {
-  --mp-edge: var(--color-ink);
+  /* What floats on the map has no outline: a soft shadow keeps it apart. The filters scroll in a box that cuts what
+     goes further than 12px. */
+  --mp-float: 0 1px 2px rgb(28 25 23 / 0.12), 0 2px 9px rgb(28 25 23 / 0.16);
+  /* Around the pins. */
+  --mp-ring: #fff;
+  /* Parking, hotels and shops, when too small for an icon. */
+  --mp-plain-dot: #8c857f;
   --mp-chosen: var(--color-ink);
   --mp-chosen-text: #fff;
   --mp-halo: #fbf4e2;
@@ -17,7 +23,8 @@
 
 .dark .mp {
   --mp-water: #1f2747 !important;
-  --mp-edge: var(--cv-line-strong);
+  --mp-float: 0 1px 2px rgb(0 0 0 / 0.3), 0 2px 9px rgb(0 0 0 / 0.35);
+  --mp-ring: var(--cv-page);
   --mp-chosen: var(--color-vanille);
   --mp-chosen-text: var(--color-ink);
   --mp-halo: #1c1917;
@@ -97,10 +104,10 @@
   justify-content: center;
   gap: 7px;
   height: 44px;
-  padding-inline: 15px;
-  border: 2.5px solid var(--mp-edge);
+  padding-inline: 17px;
   border-radius: var(--radius-pill);
   background: var(--cv-page);
+  box-shadow: var(--mp-float);
   color: var(--cv-body);
   font-size: 0.9375rem;
   font-weight: 800;
@@ -114,15 +121,8 @@
 }
 
 .mp-chip[aria-pressed='true'] {
-  border-color: var(--mp-chosen);
   background: var(--mp-chosen);
   color: var(--mp-chosen-text);
-}
-
-.mp-chip:focus-visible,
-.mp-tool:focus-visible,
-.mp-back:focus-visible {
-  border-radius: var(--radius-pill);
 }
 
 .mp-note {
@@ -134,7 +134,7 @@
   width: max-content;
   max-width: calc(100% - 32px);
   padding: 9px 16px;
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   background: var(--color-ink);
   color: #fff;
   font-size: 0.875rem;
@@ -164,9 +164,9 @@
   place-items: center;
   width: 48px;
   height: 48px;
-  border: 2.5px solid var(--mp-edge);
-  border-radius: 14px;
+  border-radius: var(--radius-pill);
   background: var(--cv-page);
+  box-shadow: var(--mp-float);
   color: var(--cv-body);
 }
 
@@ -223,8 +223,9 @@
   width: var(--size);
   height: var(--size);
   translate: -50% -50%;
-  border: 2.5px solid var(--color-ink);
+  border: 2.5px solid var(--mp-ring);
   border-radius: 50%;
+  box-shadow: 0 1px 4px rgb(28 25 23 / 0.45);
   color: var(--color-ink);
   transition: scale 150ms;
 }
@@ -254,6 +255,11 @@
   border-width: 2px;
 }
 
+/* Too small for an icon, a white one would be lost on a road or a beach. */
+.mp-pin[data-level='dot'] :is(.mp-boutique, .mp-dormir, .mp-garer) {
+  background: var(--mp-plain-dot);
+}
+
 .mp-pin[data-level='dot'] svg,
 .mp-pin[data-level='photo'] svg {
   display: none;
@@ -264,7 +270,7 @@
 }
 
 .mp-pin[data-level='photo'] .mp-dot {
-  background: #fff;
+  background: var(--mp-ring);
 }
 
 .mp-pin[data-level='photo'] img {
@@ -281,6 +287,7 @@
 
 .mp-pin[data-level='open'] .mp-dot {
   top: -31px;
+  border: 0;
   background: var(--mp-chosen);
   color: var(--mp-chosen-text);
 }
@@ -293,16 +300,12 @@
 .mp-pin[data-level='open'] .mp-dot::after {
   content: '';
   position: absolute;
-  top: calc(100% - 3px);
+  top: calc(100% - 1px);
   left: 50%;
   translate: -50% 0;
   border: 9px solid transparent;
   border-top: 10px solid var(--mp-chosen);
   border-bottom: 0;
-}
-
-.mp-pin[data-level='open'] .mp-dot {
-  border-color: var(--mp-chosen);
 }
 
 .mp-pin[data-pointed] .mp-dot,
@@ -362,10 +365,10 @@
   top: -47px;
   max-width: 220px;
   overflow: hidden;
-  padding: 4px 13px;
-  border: 2.5px solid var(--mp-edge);
+  padding: 6px 15px;
   border-radius: var(--radius-pill);
   background: var(--cv-page);
+  box-shadow: var(--mp-float);
   font-size: 15px;
   line-height: 20px;
   text-overflow: ellipsis;
@@ -393,14 +396,14 @@
 
 .mp-date {
   height: 34px;
-  padding-inline: 14px;
-  border: 2.5px solid var(--color-ink);
-  border-radius: 11px;
+  padding-inline: 16.5px;
+  border-radius: var(--radius-pill);
   background: var(--color-vanille);
+  box-shadow: var(--mp-float);
   color: var(--color-ink);
   font-size: 15px;
   font-weight: 800;
-  line-height: 29px;
+  line-height: 34px;
   white-space: nowrap;
   transition: scale 150ms;
 }
@@ -415,18 +418,23 @@
 }
 
 .mp-pin-date[data-chosen] .mp-date {
-  border-color: var(--mp-chosen);
   background: var(--mp-chosen);
   color: var(--mp-chosen-text);
+}
+
+/* The dates are as yellow as what is chosen in the dark theme. */
+.dark .mp-pin-date[data-chosen] .mp-date {
+  background: #fff;
 }
 
 .mp-spot {
   width: 12px;
   height: 12px;
   translate: -50% -50%;
-  border: 2.5px solid var(--color-ink);
+  border: 2.5px solid var(--mp-ring);
   border-radius: 50%;
   background: var(--color-vanille);
+  box-shadow: 0 1px 4px rgb(28 25 23 / 0.45);
 }
 
 .mp-me {
@@ -436,7 +444,7 @@
   border: 3.5px solid #fff;
   border-radius: 50%;
   background: var(--color-myrtille);
-  box-shadow: 0 0 0 2px var(--color-ink);
+  box-shadow: 0 1px 5px rgb(28 25 23 / 0.5);
 }
 
 .mp-pin-me {
@@ -455,13 +463,15 @@
   background: var(--color-box-green);
 }
 
-.mp-plage {
-  background: var(--color-box-cream);
-}
-
+/* The cream is for the list: on the map, these are white. */
+.mp-plage,
 .mp-boutique,
 .mp-dormir,
 .mp-garer {
+  background: var(--color-vanille-soft);
+}
+
+.mp-dot:is(.mp-boutique, .mp-dormir, .mp-garer) {
   background: #fff;
 }
 
@@ -473,9 +483,9 @@
   min-height: calc(100svh - var(--mp-bar));
   margin-top: calc(-1 * var(--mp-sheet));
   padding-bottom: 40px;
-  border-top: 2.5px solid var(--mp-edge);
-  border-radius: 22px 22px 0 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   background: var(--cv-page);
+  box-shadow: var(--mp-float);
 }
 
 .mp-handle {
@@ -510,26 +520,13 @@
 .mp-search svg {
   position: absolute;
   top: 13px;
-  left: 15px;
+  left: 14px;
   pointer-events: none;
 }
 
 .mp-search input {
-  width: 100%;
   height: 46px;
-  padding: 0 14px 0 44px;
-  border-radius: var(--radius-pill);
-  background: var(--cv-sunken);
-  font-size: 1rem;
-}
-
-.mp-search input::placeholder {
-  color: var(--cv-muted);
-  opacity: 1;
-}
-
-.mp-search input:focus-visible {
-  border-radius: var(--radius-pill);
+  padding-left: 42px;
 }
 
 .mp-article {
@@ -574,8 +571,7 @@
   flex: none;
   width: 84px;
   height: 62px;
-  border: 2.5px solid var(--mp-edge);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   object-fit: cover;
 }
 
@@ -628,24 +624,6 @@ summary:hover .mp-name,
   padding-block: 20px;
 }
 
-.mp-btn {
-  border: 2.5px solid var(--mp-edge);
-  border-radius: var(--radius-pill);
-  background: var(--cv-page);
-  color: var(--cv-body);
-}
-
-.mp-btn:hover {
-  background: var(--cv-sunken);
-}
-
-.mp-btn-main,
-.mp-btn-main:hover {
-  border-color: var(--mp-chosen);
-  background: var(--mp-chosen);
-  color: var(--mp-chosen-text);
-}
-
 /* ---- A place ---- */
 
 .mp-card {
@@ -655,8 +633,7 @@ summary:hover .mp-name,
 .mp-photo {
   width: 100%;
   height: 170px;
-  border: 2.5px solid var(--mp-edge);
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   object-fit: cover;
 }
 
@@ -687,7 +664,6 @@ summary:hover .mp-name,
   flex: none;
   width: 44px;
   height: 44px;
-  border: 2px solid var(--mp-edge);
   border-radius: 50%;
   object-fit: cover;
 }
@@ -724,7 +700,6 @@ summary:hover .mp-name,
 .mp-near .mp-thumb {
   width: 64px;
   height: 48px;
-  border-radius: 10px;
 }
 
 .mp-near .mp-name {
@@ -742,10 +717,9 @@ summary:hover .mp-name,
   gap: 6px;
   width: 44px;
   height: 44px;
-  border: 2.5px solid var(--mp-edge);
   border-radius: var(--radius-pill);
-  background: var(--cv-page);
-  color: var(--cv-body);
+  background: var(--cv-tint);
+  color: var(--cv-tint-ink);
   font-size: 0.9375rem;
   font-weight: 800;
 }
@@ -808,6 +782,11 @@ summary:hover .mp-name,
 .mp-chip-small {
   height: 40px;
   padding-inline: 14px;
+  box-shadow: none;
+}
+
+.mp-chip-small:not([aria-pressed='true']) {
+  background: var(--cv-tint);
 }
 
 .mp-event a {
@@ -824,7 +803,7 @@ summary:hover .mp-name,
   content: '';
   position: absolute;
   inset: -1px -8px;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--cv-tint);
 }
 
@@ -885,7 +864,6 @@ summary:hover .mp-name,
     position: relative;
     height: calc(100dvh - var(--mp-bar));
     min-height: 560px;
-    border-bottom: 2.5px solid var(--color-ink);
   }
 
   .mp-stage {
@@ -914,14 +892,19 @@ summary:hover .mp-name,
   .mp-filters .mp-chip {
     gap: 6px;
     height: 42px;
-    padding-inline: 11px;
+    padding-inline: 13px;
     pointer-events: auto;
   }
 
   .mp-chip:hover:not([aria-pressed='true']),
-  .mp-tool:hover,
-  .mp-back:hover {
-    background: var(--cv-sunken);
+  .mp-tool:hover {
+    background: var(--cv-tint);
+  }
+
+  .mp-back:hover,
+  .mp-chip-small:hover:not([aria-pressed='true']) {
+    background: var(--color-vanille);
+    color: var(--color-ink);
   }
 
   .mp-note {
@@ -940,15 +923,21 @@ summary:hover .mp-name,
 
   .mp-zoom {
     display: grid;
+    border-radius: var(--radius-pill);
+    box-shadow: var(--mp-float);
+  }
+
+  .mp-zoom .mp-tool {
+    box-shadow: none;
   }
 
   .mp-zoom .mp-tool:first-child {
-    border-radius: 14px 14px 0 0;
+    border-radius: 24px 24px 0 0;
   }
 
   .mp-zoom .mp-tool:last-child {
-    margin-top: -2.5px;
-    border-radius: 0 0 14px 14px;
+    border-top: 1px solid var(--cv-line);
+    border-radius: 0 0 24px 24px;
   }
 
   .mp-credit {
@@ -966,8 +955,7 @@ summary:hover .mp-name,
     margin: 0;
     overflow: hidden;
     padding: 0;
-    border: 2.5px solid var(--mp-edge);
-    border-radius: 20px;
+    border-radius: var(--radius-lg);
   }
 
   .mp-handle {
@@ -1007,7 +995,6 @@ summary:hover .mp-name,
     max-width: none;
     height: 250px;
     margin: -24px -22px 0;
-    border-width: 0 0 2.5px;
     border-radius: 0;
   }
 
@@ -1025,7 +1012,7 @@ summary:hover .mp-name,
     right: auto;
     width: auto;
     height: 40px;
-    padding: 0 14px 0 9px;
+    padding: 0 16px 0 11px;
   }
 
   .mp-back span,

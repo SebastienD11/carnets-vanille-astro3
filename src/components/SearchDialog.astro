@@ -39,7 +39,7 @@ const title = 'text-[30px] leading-[1.08]'
   {/* As tall as the panel: a tap on the empty space under the content must not close it. */}
   <div class="flex min-h-full flex-col px-4 pb-8">
     <form role="search" class="sticky top-0 z-10 -mx-4 flex items-center gap-1 bg-surface py-4 pr-2 pl-4">
-      <label class="cv-search-field flex min-h-12 min-w-0 flex-1 items-center gap-2.5 rounded-lg border-2 border-body pl-3.5 dark:border-vanille dark:bg-page">
+      <label class="cv-search-field cv-field flex min-h-[51px] min-w-0 flex-1 items-center gap-2.5 pl-3.5">
         <Icon name="search" size={20} class="shrink-0" />
         <span class="sr-only">{t('search.ariaLabel')}</span>
         <input
@@ -122,7 +122,7 @@ const title = 'text-[30px] leading-[1.08]'
 
   <template data-search-best>
     <li>
-      <a data-search-item class="group relative block overflow-hidden rounded-lg bg-ink">
+      <a data-search-item class="cv-photo-card group block">
         <img alt="" decoding="async" data-transition-card class="aspect-[2/1] min-h-44 w-full object-cover" />
         {/* The label is part of the shade, so both leave together when the photo grows into the article. */}
         <span data-transition-shade class="absolute inset-0 bg-linear-to-t from-black/80 to-transparent to-70%">

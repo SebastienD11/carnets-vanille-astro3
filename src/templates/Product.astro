@@ -136,7 +136,7 @@ const updatedIn = variant === 'ebook' ? 'Avril 2025' : 'Mai 2025'
                         width={img.sizes['medium-2x-width']}
                         height={img.sizes['medium-2x-height']}
                         quality={78}
-                        class="h-auto w-full rounded-md border border-line"
+                        class="h-auto w-full rounded-lg border border-line"
                       />
                     </li>
                   ))}
@@ -157,7 +157,7 @@ const updatedIn = variant === 'ebook' ? 'Avril 2025' : 'Mai 2025'
           <section class="flex flex-col gap-3">
             <h2 class="cv-h2">{t('product.common.section.title.testimonials')}</h2>
             {comments.map((comment) => (
-              <figure class="flex flex-col gap-2 rounded-lg bg-sunken p-5">
+              <figure class="flex flex-col gap-2 rounded-lg bg-tint p-5 text-tint-ink">
                 {comment.meta.product_rating > 0 && <Stars count={comment.meta.product_rating} />}
                 <blockquote class="text-[15px] leading-relaxed" set:html={comment.content.rendered} />
                 <figcaption class="text-sm font-extrabold">{decode(comment.author_name)}</figcaption>

@@ -21,9 +21,9 @@ const title = decode(post.title.rendered)
   layout === 'row' ? (
     <a href={href} class="group flex items-center gap-3">
       {photo ? (
-        <Photo photo={photo} budget="thumb" transition="card" class="h-20 w-20 shrink-0 rounded-md object-cover" />
+        <Photo photo={photo} budget="thumb" transition="card" class="h-20 w-20 shrink-0 rounded-lg object-cover" />
       ) : (
-        <div class="h-20 w-20 shrink-0 rounded-md bg-vanille" />
+        <div class="h-20 w-20 shrink-0 rounded-lg bg-vanille" />
       )}
       <Heading data-transition-text class="text-[17px] leading-tight group-hover:underline"><PlaceText text={title} /></Heading>
     </a>

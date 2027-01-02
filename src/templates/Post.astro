@@ -162,11 +162,11 @@ const TOC_PREVIEW = 3
           <div class="flex flex-wrap gap-2">
             {
               shares.map((share) => (
-                <a href={share.href} target="_blank" rel="noopener" class="cv-btn cv-btn-dark !min-h-10 rounded-full !px-4 !py-2 text-sm">{share.label}</a>
+                <a href={share.href} target="_blank" rel="noopener" class="cv-btn cv-btn-dark !min-h-10 !px-4 !py-2 text-sm">{share.label}</a>
               ))
             }
-            <button type="button" data-copy-link={shareUrl} data-copied={t('article.copied')} class="cv-btn cv-btn-soft !min-h-10 rounded-full !px-4 !py-2 text-sm">{t('article.copy')}</button>
-            {commentsOpen && <a href="#comments" class="cv-btn cv-btn-soft !min-h-10 rounded-full !px-4 !py-2 text-sm">{t('post.footer.comment')}</a>}
+            <button type="button" data-copy-link={shareUrl} data-copied={t('article.copied')} class="cv-btn cv-btn-soft !min-h-10 !px-4 !py-2 text-sm">{t('article.copy')}</button>
+            {commentsOpen && <a href="#comments" class="cv-btn cv-btn-soft !min-h-10 !px-4 !py-2 text-sm">{t('post.footer.comment')}</a>}
           </div>
           <p class="text-sm text-muted">
             {t('article.published')} {formatDate(post.date, lang)}
@@ -240,7 +240,7 @@ const TOC_PREVIEW = 3
             {
               commentsRest.length > 0 && (
                 <details class="group">
-                  <summary class="cv-btn w-full list-none border-2 border-body group-open:hidden [&::-webkit-details-marker]:hidden">
+                  <summary class="cv-btn cv-btn-soft w-full list-none group-open:hidden [&::-webkit-details-marker]:hidden">
                     {t('article.commentsAll')} ({comments.length})
                   </summary>
                   <div class="flex flex-col gap-5">
@@ -252,7 +252,7 @@ const TOC_PREVIEW = 3
           </div>
           {
             commentsOpen && (
-              <div class="flex flex-col gap-4 lg:sticky lg:top-[96px] lg:rounded-lg lg:bg-sunken lg:p-6">
+              <div class="flex flex-col gap-4 lg:sticky lg:top-[96px] rounded-lg bg-tint p-5 text-tint-ink lg:p-6">
                 <h2 class="text-2xl">{t('post.comments.form.title')}</h2>
                 <CommentForm postId={post.id} newsletterGroupId={post.acf?.mailerlite} />
               </div>
@@ -263,7 +263,7 @@ const TOC_PREVIEW = 3
     }
     {
       comments.length === 0 && commentsOpen && (
-        <section id="comments" class="grid gap-6 lg:grid-cols-[1fr_1.6fr] lg:gap-12 lg:rounded-lg lg:bg-sunken lg:p-10">
+        <section id="comments" class="grid gap-6 lg:grid-cols-[1fr_1.6fr] lg:gap-12 rounded-lg bg-tint p-5 text-tint-ink lg:p-10">
           <div class="flex flex-col gap-2 lg:gap-3">
             <h2 class="cv-h2">{t('post.comments.title')}</h2>
             <p class="text-muted">{t('post.comments.subtitle')}</p>

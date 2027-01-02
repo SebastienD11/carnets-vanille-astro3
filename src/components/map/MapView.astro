@@ -32,7 +32,7 @@ const filters = FILTERS.filter(({ type }) => (type === 'evenements' ? events.len
       <p class="mp-wait" data-wait>{say('map.wait')}</p>
       <div class="mp-failed" data-failed hidden>
         <p set:html={say('map.failed')} />
-        <button type="button" class="cv-btn mp-btn" data-retry>{say('map.failed.retry')}</button>
+        <button type="button" class="cv-btn cv-btn-soft" data-retry>{say('map.failed.retry')}</button>
       </div>
       <div class="mp-filters" role="group" aria-label={say('map.filters')}>
         <button type="button" class="mp-chip" data-filter="" aria-pressed="true">{say('map.all')}</button>
@@ -62,7 +62,7 @@ const filters = FILTERS.filter(({ type }) => (type === 'evenements' ? events.len
             <label class="mp-search">
               <Icon name="search" size={20} />
               <span class="sr-only">{say('map.search')}</span>
-              <input type="search" data-search placeholder={say('map.search.placeholder')} autocomplete="off" enterkeyhint="search" />
+              <input type="search" data-search class="cv-input" placeholder={say('map.search.placeholder')} autocomplete="off" enterkeyhint="search" />
             </label>
             <p class="mp-article" data-article hidden><span></span> <button type="button" data-all class="cv-text-link">{say('map.articles.all')}</button></p>
           </div>
@@ -72,7 +72,7 @@ const filters = FILTERS.filter(({ type }) => (type === 'evenements' ? events.len
           </ul>
           <div class="mp-empty" data-empty hidden>
             <p></p>
-            <button type="button" class="cv-btn mp-btn" data-clear></button>
+            <button type="button" class="cv-btn cv-btn-soft" data-clear></button>
           </div>
         </section>
 

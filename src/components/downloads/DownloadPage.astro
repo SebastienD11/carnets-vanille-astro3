@@ -38,14 +38,14 @@ const seo = {
   alternates: []
 } as any
 
-const card = 'rounded-lg border border-line bg-surface'
+const card = 'rounded-lg bg-tint text-tint-ink'
 ---
 
 <Base seo={seo} affiliate={false}>
   <div class="flex-1">
   {
     purchases.state !== 'ok' && (
-      <main class="flex min-h-[70dvh] flex-col items-center justify-center gap-8 bg-sunken px-4 py-12">
+      <main class="flex min-h-[70dvh] flex-col items-center justify-center gap-8 px-4 py-12">
         <a href={blogUrl} class="w-[220px]">
           <Logo />
         </a>
@@ -163,7 +163,7 @@ const card = 'rounded-lg border border-line bg-surface'
                   <fieldset class="flex flex-wrap gap-2">
                     <legend class="sr-only">{t('download.review.title')}</legend>
                     {products.map((product, i) => (
-                      <label class="cv-chip cursor-pointer has-checked:border-ink has-checked:bg-ink has-checked:text-white dark:has-checked:border-vanille dark:has-checked:bg-vanille dark:has-checked:text-ink">
+                      <label class="cv-chip cursor-pointer bg-page has-checked:bg-ink has-checked:text-white dark:has-checked:bg-vanille dark:has-checked:text-ink">
                         <input type="radio" name="product" value={product.key} checked={i === 0} class="sr-only" />
                         {product.title[lang]}
                       </label>
@@ -208,7 +208,7 @@ const card = 'rounded-lg border border-line bg-surface'
                 <p
                   data-review-error
                   hidden
-                  class="rounded-md bg-framboise-soft p-3 text-sm text-framboise-ink [&_a]:underline"
+                  class="rounded-lg bg-framboise-soft p-3 text-sm text-framboise-ink [&_a]:underline"
                   set:html={t('download.review.error')}
                 />
                 <button type="submit" class="cv-btn cv-btn-dark w-full" data-sending={t('download.review.sending')}>

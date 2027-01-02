@@ -27,7 +27,7 @@ const sections = page.acf.sections || []
       if (section.type === 'ebook') {
         return (
           site.ebook && (
-            <a href={site.ebook.href} class="flex min-h-14 items-center rounded-md bg-vanille px-4 py-3 font-extrabold text-ink">
+            <a href={site.ebook.href} class="flex min-h-14 items-center rounded-lg bg-vanille px-4 py-3 font-extrabold text-ink">
               {t('nav.ebook')}{price && ` · ${price}`}
             </a>
           )
@@ -40,7 +40,7 @@ const sections = page.acf.sections || []
             <a
               href={replaceUrls(link.link_url.url)}
               target={link.link_url.target || undefined}
-              class="flex min-h-14 items-center gap-3 rounded-md bg-sunken px-4 py-3 font-extrabold hover:bg-line"
+              class="flex min-h-14 items-center gap-3 rounded-lg bg-tint px-4 py-3 font-extrabold text-tint-ink transition-colors hover:bg-vanille hover:text-ink"
             >
               {link.link_icon && <i class={`icon-${link.link_icon} font-normal`} aria-hidden="true" />}
               {link.link_label}

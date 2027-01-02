@@ -25,7 +25,7 @@ type Props = {
 const { href, label, photo, icon, large, priority, plain, crop, budget = large ? 'feature' : 'card', class: className } = Astro.props
 ---
 
-<a href={href} class:list={['group relative block overflow-hidden rounded-lg bg-ink', className]}>
+<a href={href} class:list={['cv-photo-card group block', className]}>
   {photo && (
     <Photo
       photo={photo}

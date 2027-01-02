@@ -41,13 +41,13 @@ const articles = [...(await articlesAt(event.articles, lang)).values()]
     }
     <EventFacts event={event} />
     <div class="ag-actions">
-      <a href={`${AGENDA_PATHS[lang]}${event.slug}.ics`} class:list={['cv-btn ag-btn', plain ? 'cv-btn-dark' : 'cv-btn-ink']}>
+      <a href={`${AGENDA_PATHS[lang]}${event.slug}.ics`} class:list={['cv-btn', plain ? 'cv-btn-dark' : 'cv-btn-ink']}>
         <Icon name="calendarPlus" size={20} />
         {say('event.calendar')}
       </a>
       {
         event.url && (
-          <a href={event.url} target="_blank" rel="noopener" class="cv-btn ag-btn ag-btn-light">
+          <a href={event.url} target="_blank" rel="noopener" class:list={['cv-btn', plain ? 'cv-btn-soft' : 'cv-btn-white']}>
             {say('event.site')}
             <Icon name="external" size={18} />
           </a>

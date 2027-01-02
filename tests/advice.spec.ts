@@ -43,10 +43,10 @@ for (const { type, path, color } of LOOKS) {
           const style = getComputedStyle(pre)
           const scale = Number(style.getPropertyValue('--scale'))
           const middle = parseFloat(style.getPropertyValue('--middle'))
-          const left = edge.right - 2.5 - middle - (parseFloat(style.getPropertyValue('--w')) * scale) / 2
+          const left = edge.right - middle - (parseFloat(style.getPropertyValue('--w')) * scale) / 2
           const top = edge.bottom - parseFloat(style.paddingBottom)
           const gull = getComputedStyle(pre, '::after')
-          const head = edge.bottom - 2.5 - parseFloat(gull.bottom) - parseFloat(gull.height)
+          const head = edge.bottom - parseFloat(gull.bottom) - parseFloat(gull.height)
           const before = pre.parentElement!.previousElementSibling
           const texts = document.createTreeWalker(pre, NodeFilter.SHOW_TEXT)
           const found: string[] = []
@@ -95,7 +95,7 @@ for (const deviceScaleFactor of [1, 1.5, 2, 3]) {
     test.use({ deviceScaleFactor })
 
     for (const { type, path, feet } of FEET) {
-      test(`${type}: both feet stand on the outline of the box`, async ({ page }) => {
+      test(`${type}: both feet stand on the bottom edge of the box`, async ({ page }) => {
         await page.goto(path)
         await page.evaluate(() => document.fonts.ready)
         await page.waitForLoadState('load')
@@ -104,18 +104,17 @@ for (const deviceScaleFactor of [1, 1.5, 2, 3]) {
           await page.setViewportSize({ width, height: 900 })
           for (const foot of feet) {
             // A column of pixels through the foot, from 10px above the bottom of the box to 6px under it.
-            const { clip, color, line } = await box.evaluate(async (pre, foot) => {
+            const { clip, color } = await box.evaluate(async (pre, foot) => {
               pre.scrollIntoView({ block: 'center', behavior: 'instant' })
               await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
               const edge = pre.getBoundingClientRect()
               const style = getComputedStyle(pre)
               const gull = parseFloat(getComputedStyle(pre, '::after').width)
               const middle = parseFloat(style.getPropertyValue('--middle'))
-              const x = edge.right - 2.5 - middle + gull * (foot - 0.5)
+              const x = edge.right - middle + gull * (foot - 0.5)
               return {
                 clip: { x: Math.round(x) - 1, y: Math.floor(edge.bottom) - 10, width: 2, height: 16 },
-                color: style.backgroundColor.match(/\d+/g)!.map(Number),
-                line: parseFloat(style.borderBottomWidth)
+                color: style.backgroundColor.match(/\d+/g)!.map(Number)
               }
             }, foot)
             const shot = (await page.screenshot({ clip })).toString('base64')
@@ -140,13 +139,9 @@ for (const deviceScaleFactor of [1, 1.5, 2, 3]) {
               { shot, color }
             )
             const where = `${width}px, foot at ${foot}: ${column}`
-            // Outline, then page, and no drawing under the outline.
-            expect(column, where).toMatch(/i[f]?p+$/)
-            const above = column.replace(/i+f?p+$/, '')
-            const ink = column.match(/(i+)f?p+$/)![1].length / deviceScaleFactor
-            // Right above the outline: the foot, or its own black edge which makes the outline thicker.
-            if (type === 'advice') expect(above, where).not.toMatch(/ib+$/)
-            else expect(ink > line + 0.6 || !above.endsWith('b'), where).toBe(true)
+            // The foot comes down to the edge, and nothing of it is under the box. One point of the screen may mix both.
+            expect(column, where).toMatch(/p{5,}$/)
+            expect(column, where).toMatch(new RegExp(`[if][bf]{0,${Math.ceil(deviceScaleFactor)}}p+$`))
           }
         }
       })

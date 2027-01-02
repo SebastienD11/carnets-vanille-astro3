@@ -6,7 +6,7 @@ import type { Kind } from './tile.ts'
 /** The folder in public/tuiles. See scripts/generate-map-tiles.mjs. */
 export const TILES_VERSION = '20270101'
 
-export type Palette = Record<'land' | 'town' | 'grass' | 'wood' | 'sand' | 'rock' | 'water' | 'building' | 'wall' | 'road' | 'edge' | 'coast', string>
+export type Palette = Record<'land' | 'town' | 'grass' | 'wood' | 'sand' | 'rock' | 'water' | 'building' | 'wall' | 'road' | 'edge', string>
 
 export const LIGHT: Palette = {
   land: '#fbf4e2',
@@ -19,8 +19,7 @@ export const LIGHT: Palette = {
   building: '#efdfb8',
   wall: '#dcc894',
   road: '#ffffff',
-  edge: '#e9dab4',
-  coast: '#1c1917'
+  edge: '#e9dab4'
 }
 
 export const DARK: Palette = {
@@ -34,8 +33,7 @@ export const DARK: Palette = {
   building: '#453d34',
   wall: '#574d41',
   road: '#5d544a',
-  edge: '#25211e',
-  coast: '#a8a29e'
+  edge: '#25211e'
 }
 
 type Color = keyof Palette
@@ -60,7 +58,7 @@ export function layersAt(zoom: number): Layer[] {
     { kind: 'wood', fill: 'wood', width: 0 },
     { kind: 'sand', fill: 'sand', width: 0 },
     { kind: 'rock', fill: 'rock', width: 0 },
-    { kind: 'ocean', fill: 'water', stroke: 'coast', width: zoom < 12.6 ? 1 : 1.5 },
+    { kind: 'ocean', fill: 'water', width: 0 },
     { kind: 'water', fill: 'water', width: 0 },
     { kind: 'stream', stroke: 'water', width: zoom < 12.6 ? 1 : 2 },
     { kind: 'pier', stroke: 'edge', width: grow(zoom, 12, 1, 17, 10) },

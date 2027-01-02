@@ -48,7 +48,7 @@ const title = 'text-2xl sm:text-3xl'
         <Messages requiredError={t('newsletter.form.error.fields')} callbackError={t('form.error.generic') + ADMIN_EMAIL} />
         <Submit label={t('newsletter.form.submit')} variant="ink" />
       </form>
-      <div class="flex items-center gap-3.5 rounded-md bg-white/40 px-3.5 py-2.5">
+      <div class="flex items-center gap-3.5 rounded-lg bg-white/40 px-3.5 py-2.5">
         {
           cover && (
             <Image
@@ -172,7 +172,7 @@ const title = 'text-2xl sm:text-3xl'
   .cv-newsletter-box {
     --cv-surface: #fff;
     --cv-body: var(--color-ink);
-    --cv-line-strong: var(--color-ink);
+    --cv-line-strong: #8c857f;
     --cv-danger: var(--color-framboise-ink);
     position: relative;
     grid-row: 3;
