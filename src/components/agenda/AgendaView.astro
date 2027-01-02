@@ -58,7 +58,7 @@ const shortWhen = (event: (typeof cards)[number]) =>
       ? capital(say('agenda.until', { day: `${weekdayName(event.end, lang)} ${dayNumber(event.end, lang)}` }))
       : undefined
 // Without a yellow panel: yellow is for the top of the page.
-const panels = ['turquoise', 'sand']
+const panels = ['turquoise', 'cream']
 /** With one of them open, an even number is left. */
 const pairs = ({ length }: unknown[]) => length % 2 === 1 && length > 1 && 'ag-pairs'
 const bigYears = [...new Set(big.map(({ start }) => start.slice(0, 4)))]

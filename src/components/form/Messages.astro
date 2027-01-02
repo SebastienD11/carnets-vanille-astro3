@@ -5,7 +5,7 @@ const { requiredError, callbackError, success } = Astro.props
 ---
 
 <div aria-live="polite" class="contents">
-  <p data-form-required-error class="hidden rounded-lg bg-sand p-3 text-sm font-bold text-red">{requiredError}</p>
-  <p data-form-callback-error class="hidden rounded-lg bg-sand p-3 text-sm font-bold text-red">{callbackError}</p>
-  {success && <p data-form-success class="hidden rounded-lg bg-sand p-3 text-sm font-bold text-green">{success}</p>}
+  <p data-form-required-error class="hidden rounded-lg bg-white p-3 text-sm font-bold text-red">{requiredError}</p>
+  <p data-form-callback-error class="hidden rounded-lg bg-white p-3 text-sm font-bold text-red">{callbackError}</p>
+  {success && <p data-form-success class="hidden rounded-lg bg-white p-3 text-sm font-bold text-green">{success}</p>}
 </div>

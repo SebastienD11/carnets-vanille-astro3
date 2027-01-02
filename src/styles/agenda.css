@@ -105,8 +105,8 @@
   --box: var(--color-turquoise);
 }
 
-.ag-sand {
-  --box: var(--color-sand);
+.ag-cream {
+  --box: var(--color-cream);
 }
 
 .ag-card summary,

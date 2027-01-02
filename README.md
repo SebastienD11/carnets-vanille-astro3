@@ -104,7 +104,7 @@ navigation, edit `src/lib/site.ts`. English must only link to pages that exist i
 
 ### Advice boxes
 
-The "verse" blocks of an article become coloured boxes: advice (yellow), practical info (sand), note (turquoise)
+The "verse" blocks of an article become coloured boxes: advice (yellow), practical info (soft turquoise), note (turquoise)
 or everything else (cream). `src/lib/adviceBlocks.ts` chooses from the block's first words. To choose by
 hand, write `conseil`, `infos`, `note` or `autre` (or `advice`, `info`, `note`, `other`) in the block's
 "Additional CSS class" field in WordPress. To change a drawing, replace its file in `src/icons/advice/` and

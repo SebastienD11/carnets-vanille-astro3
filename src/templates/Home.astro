@@ -111,7 +111,7 @@ const heroTitle = site.hero.title.replace(/\S+-\S+/g, '<span class="max-lg:white
         {
           site.ebook && (
             <li class="col-span-2">
-              <a href={site.ebook.href} class="group flex h-full min-h-[140px] overflow-hidden rounded-lg bg-dark-green text-white">
+              <a href={site.ebook.href} class="group flex h-full min-h-[140px] overflow-hidden rounded-lg bg-ink text-white dark:bg-surface">
                 <span class="flex min-w-0 flex-1 flex-col justify-center gap-2 py-4 pl-4 lg:gap-3 lg:py-5 lg:pl-5">
                   <span class="font-display text-xl leading-tight font-extrabold tracking-tight lg:text-2xl">{site.ebook.title}</span>
                   <span class="cv-btn cv-btn-primary cv-btn-pill self-start max-sm:px-3">{price ? `${site.ebook.cta} · ${price}` : site.ebook.cta}</span>

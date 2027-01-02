@@ -480,12 +480,9 @@
   background: var(--color-turquoise);
 }
 
-.mp-enfants {
-  background: var(--color-sand);
-}
-
-/* The cream is for the list: on the map, all but the beaches are white. */
+/* The cream is for the list: on the map, hotels, parking and shops are white. */
 .mp-plage,
+.mp-enfants,
 .mp-boutique,
 .mp-dormir,
 .mp-garer {

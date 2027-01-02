@@ -18,9 +18,11 @@
   /* The palette of Sarah, the same in both themes. Every other colour of the site points at these. */
   --color-deep-blue: #075267;
   --color-turquoise: #63c2ba;
+  /* Also the sea of the maps, lib/map/style.ts. */
+  --color-turquoise-soft: #c2e6e3;
   --color-green: #00674f;
-  --color-dark-green: #0a3c30;
   --color-cream: #f6f1e6;
+  /* Thin lines only. */
   --color-sand: #e1dbc9;
   /* The deep blue made lighter, for what must show on white, yellow and black alike. */
   --color-blue: #0a7d9c;
@@ -84,17 +86,13 @@
   --cv-muted: #a8a29e;
   --cv-subtle: #a8a29e;
   --cv-link: var(--color-turquoise);
-  /* The dark green, a little softer on the black page. */
-  --cv-tint: #12352c;
+  --cv-tint: var(--cv-surface);
   --cv-tint-ink: #fafaf9;
   --cv-foot: #0f0d0c;
   --cv-danger: #ff8b99;
   color-scheme: dark;
 }
 
-.dark .bg-tint {
-  --cv-focus: var(--color-turquoise);
-}
 
 @layer base {
   html {
@@ -325,7 +323,7 @@
   }
 
   /* These panels already have the colour of a field. */
-  .dark .cv-dialog-sheet .cv-field {
+  .dark :is(.cv-dialog-sheet .cv-field, .bg-tint .cv-input, .bg-tint .cv-field) {
     background: var(--cv-page);
   }
 
@@ -1037,7 +1035,7 @@ html:has(dialog[open]) {
 }
 
 .cv-advice[data-advice='info'] {
-  --box: var(--color-sand);
+  --box: var(--color-turquoise-soft);
   --drawing: url('../icons/advice/info.svg?no-inline');
   --w: 122px;
   --h: 146px;

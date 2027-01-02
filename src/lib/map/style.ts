@@ -12,7 +12,7 @@ export const LIGHT: Palette = {
   land: '#fbf4e2',
   town: '#f7ecd2',
   grass: '#ebe6d3',
-  wood: '#e1dbc9',
+  wood: '#e6dfc9',
   sand: '#ffe9a3',
   rock: '#f3e6c6',
   water: '#c2e6e3',
