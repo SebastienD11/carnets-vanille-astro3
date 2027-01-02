@@ -1,0 +1,61 @@
+---
+// The small map in an article: a picture, with the numbers on it as links. No script, and nothing that an article
+// without a map would load: its styles are written here, in the page itself.
+import { anchorOf, titleOf } from '../../lib/map/article'
+import { frameFor, FRAMES, type FrameName } from '../../lib/map/frame'
+import type { ArticleMap } from '../../lib/map/inArticle'
+import { MAP_PATH } from '../../lib/map/path'
+import Icon from '../Icon.astro'
+import styles from './mapBlock.css?raw'
+
+type Props = { map: ArticleMap; class?: string }
+
+const { map, class: className } = Astro.props
+const { slug, places, inHeadings } = map
+const title = `${titleOf(places)} de l’article`
+const names = Object.keys(FRAMES) as FrameName[]
+const frames = { wide: frameFor(places, 'wide'), narrow: frameFor(places, 'narrow') }
+const round = (value: number) => Math.round(value * 100) / 100
+const styleOf = (index: number) =>
+  names
+    .flatMap((name) => {
+      const { left, top, dx, dy, away } = frames[name].pins[index]
+      const key = name[0]
+      return [`--${key}x:calc(${round(left)}% + ${dx}px)`, `--${key}y:calc(${round(top)}% + ${dy}px)`, away !== null && `--${key}a:${away}deg`]
+    })
+    .filter(Boolean)
+    .join(';')
+---
+
+<figure class:list={['cv-embed cv-map', className]} aria-label={`Carte : ${title.toLowerCase()}`}>
+  <style is:inline set:html={styles}></style>
+  <div class="cv-map-picture">
+    {
+      names.map((name) => (
+        <img src={`${MAP_PATH}articles/${slug}-${name}.webp`} alt="" width={FRAMES[name].width} height={FRAMES[name].height} loading="lazy" decoding="async" class={`cv-map-${name}`} />
+      ))
+    }
+    <ol>
+      {
+        places.map(({ id, name, type }, index) => (
+          <li
+            style={styleOf(index)}
+            data-wide={frames.wide.pins[index].name ?? 'none'}
+            data-narrow={frames.narrow.pins[index].name ?? 'none'}
+            data-wide-away={frames.wide.pins[index].away !== null}
+            data-narrow-away={frames.narrow.pins[index].away !== null}
+          >
+            <a href={inHeadings.has(id) ? `#${anchorOf(id)}` : `${MAP_PATH}?lieu=${id}`} title={name}>
+              <b class={`cv-number cv-number-${type}`}>{index + 1}</b><span>{name}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+    <a class="cv-map-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
+  </div>
+  <figcaption>
+    <strong>{title}</strong>
+    <a href={`${MAP_PATH}?article=${slug}`} class="cv-btn cv-btn-ink">Ouvrir la carte<Icon name="arrow" size={18} /></a>
+  </figcaption>
+</figure>

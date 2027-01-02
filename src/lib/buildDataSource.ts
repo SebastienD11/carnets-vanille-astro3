@@ -6,9 +6,11 @@ import { getAgenda } from './agenda/source'
 import { productsForSale, type ProductForSale } from './checkout'
 import { getLinkedSite } from './linkedSite'
 import type { FooterLinks } from './site'
+import type { PlaceList } from './map/places'
+import { getPlaceList } from './map/source'
 import { getSnapshot } from './wordpress'
 
-export type BuildData = { 'footer-fr': FooterLinks; 'footer-en': FooterLinks; products: ProductForSale[]; agenda: Agenda }
+export type BuildData = { 'footer-fr': FooterLinks; 'footer-en': FooterLinks; products: ProductForSale[]; agenda: Agenda; places: PlaceList }
 
 async function footerLinks(lang: string): Promise<FooterLinks> {
   const { footer, legal, socials } = await getLinkedSite(lang)
@@ -29,5 +31,6 @@ export const buildDataSource: { [Name in keyof BuildData]: () => Promise<BuildDa
   'footer-en': () => footerLinks('en'),
   products,
   // Not for the Worker: the next builds use it when Edito does not answer.
-  agenda: getAgenda
+  agenda: getAgenda,
+  places: getPlaceList
 }

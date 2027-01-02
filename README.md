@@ -84,7 +84,7 @@ Search runs in the browser. The build writes the words of every published post a
 ranking and the related words (galette and crêperie) are in `src/lib/search/engine.ts`, the suggestions and the
 topic shown under each result in `src/lib/site.ts`. New articles are found after the next build.
 
-The calendar of events comes from Edito, not WordPress: see `docs/AGENDA.md`.
+The calendar of events comes from Edito, not WordPress: see `docs/AGENDA.md`. So does the map of places: see `docs/CARTE.md`.
 
 In `astro dev` the data is cached in `.astro/wp-*.json` for an hour. Delete those files to force a refresh.
 

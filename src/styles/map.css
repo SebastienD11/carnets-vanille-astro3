@@ -1,0 +1,1133 @@
+/* The map of places (/carte/). `mp-` is only used there.
+   Desktop: the map fills the window, the list is a panel on it. Phones: the list is a sheet over the bottom of the
+   map, and scrolls with the page. See docs/CARTE.md. */
+
+.mp {
+  --mp-edge: var(--color-ink);
+  --mp-chosen: var(--color-ink);
+  --mp-chosen-text: #fff;
+  --mp-halo: #fbf4e2;
+  --mp-bar: 57px;
+  /* How much of the map the sheet covers on phones. */
+  --mp-sheet: clamp(250px, 46svh, 430px);
+  position: relative;
+  background: var(--cv-page);
+}
+
+.dark .mp {
+  --mp-water: #1f2747 !important;
+  --mp-edge: var(--cv-line-strong);
+  --mp-chosen: var(--color-vanille);
+  --mp-chosen-text: var(--color-ink);
+  --mp-halo: #1c1917;
+}
+
+.mp [hidden] {
+  display: none !important;
+}
+
+/* The yellow behind the site's header. */
+.mp-top {
+  height: var(--mp-bar);
+  border-bottom: 2.5px solid var(--color-ink);
+  background: var(--color-vanille);
+}
+
+/* ---- The map and what is on it ---- */
+
+.mp-stage {
+  position: sticky;
+  top: var(--mp-bar);
+  height: calc(100svh - var(--mp-bar));
+  min-height: 420px;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--mp-water);
+}
+
+.mp-map {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  font-family: var(--font-sans);
+  line-height: 20px;
+}
+
+.mp-map:focus-visible {
+  outline-offset: -4px;
+}
+
+.mp-wait,
+.mp-failed {
+  position: absolute;
+  z-index: 1;
+  top: calc((100% - var(--mp-sheet)) / 2 + 24px);
+  left: 50%;
+  translate: -50% -50%;
+}
+
+.mp-wait {
+  color: var(--cv-body);
+  font-weight: 700;
+}
+
+.mp-failed {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  width: min(340px, calc(100% - 48px));
+  color: var(--cv-body);
+  line-height: 1.45;
+  text-align: center;
+}
+
+.mp-filters {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  gap: 8px;
+  padding: 12px 16px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: 16px;
+  scrollbar-width: none;
+}
+
+.mp-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 44px;
+  padding-inline: 15px;
+  border: 2.5px solid var(--mp-edge);
+  border-radius: var(--radius-pill);
+  background: var(--cv-page);
+  color: var(--cv-body);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background-color 150ms;
+}
+
+.mp-chip:active {
+  transform: translateY(1px);
+}
+
+.mp-chip[aria-pressed='true'] {
+  border-color: var(--mp-chosen);
+  background: var(--mp-chosen);
+  color: var(--mp-chosen-text);
+}
+
+.mp-chip:focus-visible,
+.mp-tool:focus-visible,
+.mp-back:focus-visible {
+  border-radius: var(--radius-pill);
+}
+
+.mp-note {
+  position: absolute;
+  z-index: 3;
+  top: 76px;
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 9px 16px;
+  border-radius: 14px;
+  background: var(--color-ink);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  pointer-events: none;
+}
+
+.mp-note:empty {
+  visibility: hidden;
+}
+
+.mp-tools {
+  position: absolute;
+  z-index: 2;
+  right: 12px;
+  bottom: calc(var(--mp-sheet) + 12px);
+}
+
+.mp-zoom {
+  display: none;
+}
+
+.mp-tool {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 2.5px solid var(--mp-edge);
+  border-radius: 14px;
+  background: var(--cv-page);
+  color: var(--cv-body);
+}
+
+.mp-tool[aria-pressed='true'] {
+  color: var(--cv-link);
+}
+
+.mp-tool[aria-busy] {
+  cursor: progress;
+}
+
+.mp-tool[aria-busy] svg {
+  animation: mp-turn 1.4s linear infinite;
+}
+
+@keyframes mp-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.mp-credit {
+  position: absolute;
+  z-index: 2;
+  right: 68px;
+  bottom: calc(var(--mp-sheet) + 12px);
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--cv-page) 82%, transparent);
+  color: var(--cv-muted);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.mp-credit:hover {
+  text-decoration: underline;
+}
+
+/* ---- Pins. Their sizes are those of lib/map/layout.ts, which keeps them apart. ---- */
+
+.mp-pin {
+  --size: 34px;
+}
+
+.mp-pin > * {
+  position: absolute;
+  left: var(--aside, 0px);
+  top: 0;
+}
+
+.mp-dot {
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  translate: -50% -50%;
+  border: 2.5px solid var(--color-ink);
+  border-radius: 50%;
+  color: var(--color-ink);
+  transition: scale 150ms;
+}
+
+.mp-dot svg {
+  width: 19px;
+  height: 19px;
+}
+
+.mp-dot img {
+  display: none;
+}
+
+/* A finger needs more than what is drawn. */
+.mp-dot::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+}
+
+.mp-pin[data-level='dot'] {
+  --size: 14px;
+}
+
+.mp-pin[data-level='dot'] .mp-dot {
+  border-width: 2px;
+}
+
+.mp-pin[data-level='dot'] svg,
+.mp-pin[data-level='photo'] svg {
+  display: none;
+}
+
+.mp-pin[data-level='photo'] {
+  --size: 58px;
+}
+
+.mp-pin[data-level='photo'] .mp-dot {
+  background: #fff;
+}
+
+.mp-pin[data-level='photo'] img {
+  display: block;
+  width: 47px;
+  height: 47px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.mp-pin[data-level='open'] {
+  --size: 50px;
+}
+
+.mp-pin[data-level='open'] .mp-dot {
+  top: -31px;
+  background: var(--mp-chosen);
+  color: var(--mp-chosen-text);
+}
+
+.mp-pin[data-level='open'] .mp-dot svg {
+  width: 26px;
+  height: 26px;
+}
+
+.mp-pin[data-level='open'] .mp-dot::after {
+  content: '';
+  position: absolute;
+  top: calc(100% - 3px);
+  left: 50%;
+  translate: -50% 0;
+  border: 9px solid transparent;
+  border-top: 10px solid var(--mp-chosen);
+  border-bottom: 0;
+}
+
+.mp-pin[data-level='open'] .mp-dot {
+  border-color: var(--mp-chosen);
+}
+
+.mp-pin[data-pointed] .mp-dot,
+.mp-pin-place:hover .mp-dot {
+  scale: 1.14;
+}
+
+.mp-pin[data-level='dot'][data-pointed] .mp-dot {
+  scale: 1.7;
+}
+
+.mp-pin[data-pointed] {
+  z-index: 30000 !important;
+}
+
+.mp-pin-name,
+.mp-town {
+  color: var(--cv-body);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 20px;
+  white-space: nowrap;
+  text-shadow:
+    0 0 3px var(--mp-halo),
+    1.5px 0 1px var(--mp-halo),
+    -1.5px 0 1px var(--mp-halo),
+    0 1.5px 1px var(--mp-halo),
+    0 -1.5px 1px var(--mp-halo);
+}
+
+.mp-pin[data-name=''] .mp-pin-name {
+  display: none;
+}
+
+.mp-pin[data-name='below'] .mp-pin-name {
+  top: calc(var(--size) / 2 + 2px);
+  translate: -50% 0;
+}
+
+.mp-pin[data-name='above'] .mp-pin-name {
+  top: calc(var(--size) / -2 - 22px);
+  translate: -50% 0;
+}
+
+.mp-pin[data-name='right'] .mp-pin-name {
+  top: -10px;
+  margin-left: calc(var(--size) / 2 + 4px);
+}
+
+.mp-pin[data-name='left'] .mp-pin-name {
+  top: -10px;
+  margin-left: calc(var(--size) / -2 - 4px);
+  translate: -100% 0;
+}
+
+.mp-pin[data-level='open'] .mp-pin-name {
+  top: -47px;
+  max-width: 220px;
+  overflow: hidden;
+  padding: 4px 13px;
+  border: 2.5px solid var(--mp-edge);
+  border-radius: var(--radius-pill);
+  background: var(--cv-page);
+  font-size: 15px;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  text-shadow: none;
+}
+
+.mp-pin-town {
+  pointer-events: none !important;
+}
+
+.mp-town {
+  translate: -50% calc(-50% + var(--dy, 0px));
+  font-family: var(--font-display);
+  font-size: 16px;
+}
+
+.mp-sea {
+  color: var(--cv-link);
+  font-family: var(--font-voice);
+  font-size: 21px;
+  font-style: italic;
+  font-weight: 400;
+  text-shadow: none;
+}
+
+.mp-date {
+  height: 34px;
+  padding-inline: 14px;
+  border: 2.5px solid var(--color-ink);
+  border-radius: 11px;
+  background: var(--color-vanille);
+  color: var(--color-ink);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 29px;
+  white-space: nowrap;
+  transition: scale 150ms;
+}
+
+.mp-pin[data-pointed] .mp-date,
+.mp-pin-date:hover .mp-date {
+  scale: 1.07;
+}
+
+.mp-pin-date[data-chosen] {
+  z-index: 29000 !important;
+}
+
+.mp-pin-date[data-chosen] .mp-date {
+  border-color: var(--mp-chosen);
+  background: var(--mp-chosen);
+  color: var(--mp-chosen-text);
+}
+
+.mp-spot {
+  width: 12px;
+  height: 12px;
+  translate: -50% -50%;
+  border: 2.5px solid var(--color-ink);
+  border-radius: 50%;
+  background: var(--color-vanille);
+}
+
+.mp-me {
+  width: 20px;
+  height: 20px;
+  translate: -50% -50%;
+  border: 3.5px solid #fff;
+  border-radius: 50%;
+  background: var(--color-myrtille);
+  box-shadow: 0 0 0 2px var(--color-ink);
+}
+
+.mp-pin-me {
+  pointer-events: none !important;
+}
+
+.mp-manger {
+  background: var(--color-box-pink);
+}
+
+.mp-voir {
+  background: var(--color-box-blue);
+}
+
+.mp-enfants {
+  background: var(--color-box-green);
+}
+
+.mp-plage {
+  background: var(--color-box-cream);
+}
+
+.mp-boutique,
+.mp-dormir,
+.mp-garer {
+  background: #fff;
+}
+
+/* ---- The list ---- */
+
+.mp-panel {
+  position: relative;
+  z-index: 1;
+  min-height: calc(100svh - var(--mp-bar));
+  margin-top: calc(-1 * var(--mp-sheet));
+  padding-bottom: 40px;
+  border-top: 2.5px solid var(--mp-edge);
+  border-radius: 22px 22px 0 0;
+  background: var(--cv-page);
+}
+
+.mp-handle {
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  width: 40px;
+  height: 5px;
+  translate: -50% 0;
+  border-radius: var(--radius-pill);
+  background: var(--cv-line);
+}
+
+.mp-scroll {
+  width: 100%;
+  max-width: 640px;
+  margin-inline: auto;
+  padding: 26px 18px 0;
+}
+
+.mp-h {
+  font-size: 1.5rem;
+  line-height: 1.12;
+}
+
+.mp-search {
+  position: relative;
+  display: block;
+  margin-top: 14px;
+}
+
+.mp-search svg {
+  position: absolute;
+  top: 13px;
+  left: 15px;
+  pointer-events: none;
+}
+
+.mp-search input {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px 0 44px;
+  border-radius: var(--radius-pill);
+  background: var(--cv-sunken);
+  font-size: 1rem;
+}
+
+.mp-search input::placeholder {
+  color: var(--cv-muted);
+  opacity: 1;
+}
+
+.mp-search input:focus-visible {
+  border-radius: var(--radius-pill);
+}
+
+.mp-article {
+  margin-top: 14px;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.mp-near-me {
+  margin-top: 20px;
+  font-size: 1.1875rem;
+}
+
+.mp-places > ul {
+  margin-top: 8px;
+}
+
+/* Between the rows that show: those before the first one are filtered out. */
+.mp-place:not([hidden]) ~ .mp-place,
+.mp-event:not([hidden]) ~ .mp-event {
+  border-top: 1px solid var(--cv-line);
+}
+
+.mp-place summary,
+.mp-event a,
+.mp-near {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 86px;
+  padding-block: 11px;
+  list-style: none;
+  text-align: left;
+}
+
+.mp-place summary::-webkit-details-marker {
+  display: none;
+}
+
+.mp-thumb {
+  flex: none;
+  width: 84px;
+  height: 62px;
+  border: 2.5px solid var(--mp-edge);
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.mp-thumb-icon {
+  display: grid;
+  place-items: center;
+  color: var(--color-ink);
+}
+
+.mp-text {
+  display: block;
+  flex: 1;
+  min-width: 0;
+}
+
+.mp-name {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.mp-line {
+  display: block;
+  color: var(--cv-muted);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.mp-text .mp-line {
+  margin-top: 3px;
+}
+
+summary:hover .mp-name,
+.mp-event a:hover .mp-name,
+.mp-near:hover .mp-name {
+  text-decoration: underline;
+  text-decoration-color: var(--color-vanille);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}
+
+.mp-empty {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  padding-block: 20px;
+}
+
+.mp-btn {
+  border: 2.5px solid var(--mp-edge);
+  border-radius: var(--radius-pill);
+  background: var(--cv-page);
+  color: var(--cv-body);
+}
+
+.mp-btn:hover {
+  background: var(--cv-sunken);
+}
+
+.mp-btn-main,
+.mp-btn-main:hover {
+  border-color: var(--mp-chosen);
+  background: var(--mp-chosen);
+  color: var(--mp-chosen-text);
+}
+
+/* ---- A place ---- */
+
+.mp-card {
+  padding-bottom: 12px;
+}
+
+.mp-photo {
+  width: 100%;
+  height: 170px;
+  border: 2.5px solid var(--mp-edge);
+  border-radius: 16px;
+  object-fit: cover;
+}
+
+.mp-card-body {
+  padding-top: 16px;
+}
+
+.mp-title {
+  font-size: 1.625rem;
+  overflow-wrap: anywhere;
+}
+
+.mp-title:focus {
+  outline: none;
+}
+
+.mp-title-line {
+  margin-top: 5px;
+}
+
+.mp-words {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.mp-words img {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--mp-edge);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.mp-words p {
+  align-self: center;
+  font-family: var(--font-voice);
+  font-size: 1.3125rem;
+  font-style: italic;
+  line-height: 1.3;
+}
+
+.mp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.mp-near-title {
+  margin-top: 28px;
+  margin-bottom: 2px;
+  font-size: 1.1875rem;
+}
+
+.mp-near {
+  min-height: 70px;
+}
+
+.mp-card li + li .mp-near {
+  border-top: 1px solid var(--cv-line);
+}
+
+.mp-near .mp-thumb {
+  width: 64px;
+  height: 48px;
+  border-radius: 10px;
+}
+
+.mp-near .mp-name {
+  font-size: 1.0625rem;
+}
+
+.mp-back {
+  position: absolute;
+  z-index: 2;
+  top: 34px;
+  right: 26px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 44px;
+  height: 44px;
+  border: 2.5px solid var(--mp-edge);
+  border-radius: var(--radius-pill);
+  background: var(--cv-page);
+  color: var(--cv-body);
+  font-size: 0.9375rem;
+  font-weight: 800;
+}
+
+.mp-back span,
+.mp-back svg:first-child {
+  display: none;
+}
+
+/* With the script, the open place takes the whole panel. */
+.mp[data-open] :is(.mp-head, .mp-near-me, .mp-empty, .mp-events, .mp-place:not([data-current])) {
+  display: none !important;
+}
+
+.mp[data-open] .mp-places {
+  display: block;
+}
+
+.mp[data-open] .mp-places > ul {
+  margin-top: 0;
+}
+
+.mp[data-open] .mp-place {
+  border-top: 0;
+}
+
+.mp[data-open] .mp-place summary {
+  display: none;
+}
+
+.mp[data-open] .mp-back {
+  display: inline-flex;
+}
+
+.mp[data-open] .mp-card-plain .mp-title {
+  padding-right: 56px;
+}
+
+/* ---- The events ---- */
+
+.mp-events {
+  display: none;
+}
+
+.mp[data-type='evenements'] .mp-events {
+  display: block;
+}
+
+.mp[data-type='evenements']:not([data-open]) .mp-places {
+  display: none;
+}
+
+.mp-months {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 6px;
+}
+
+.mp-chip-small {
+  height: 40px;
+  padding-inline: 14px;
+}
+
+.mp-event a {
+  align-items: flex-start;
+  min-height: 74px;
+}
+
+/* The event the address names, in the list. */
+.mp-event[data-chosen] {
+  border-radius: 12px;
+  background: var(--cv-tint);
+  box-shadow: 0 0 0 8px var(--cv-tint);
+}
+
+.mp-day {
+  flex: none;
+  width: 58px;
+}
+
+.mp-day strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.mp-day span {
+  display: block;
+  margin-top: 1px;
+  color: var(--cv-muted);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.mp-same-day {
+  opacity: 0;
+}
+
+.mp-foot {
+  margin-top: 16px;
+}
+
+.mp-foot a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+/* ---- Desktop ---- */
+
+@media (min-width: 1024px) {
+  .mp {
+    --mp-bar: 92px;
+    --mp-sheet: 0px;
+  }
+
+  .mp-body {
+    position: relative;
+    height: calc(100dvh - var(--mp-bar));
+    min-height: 560px;
+    border-bottom: 2.5px solid var(--color-ink);
+  }
+
+  .mp-stage {
+    position: absolute;
+    inset: 0;
+    height: auto;
+    min-height: 0;
+  }
+
+  .mp-wait,
+  .mp-failed {
+    top: 50%;
+    left: calc(50% + 208px);
+  }
+
+  .mp-filters {
+    right: 24px;
+    left: 440px;
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 24px 0 0;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .mp-filters .mp-chip {
+    gap: 6px;
+    height: 42px;
+    padding-inline: 11px;
+    pointer-events: auto;
+  }
+
+  .mp-chip:hover:not([aria-pressed='true']),
+  .mp-tool:hover,
+  .mp-back:hover {
+    background: var(--cv-sunken);
+  }
+
+  .mp-note {
+    top: auto;
+    bottom: 28px;
+    left: calc(50% + 190px);
+    max-width: calc(100% - 680px);
+  }
+
+  .mp-tools {
+    right: 24px;
+    bottom: 44px;
+    display: grid;
+    gap: 12px;
+  }
+
+  .mp-zoom {
+    display: grid;
+  }
+
+  .mp-zoom .mp-tool:first-child {
+    border-radius: 14px 14px 0 0;
+  }
+
+  .mp-zoom .mp-tool:last-child {
+    margin-top: -2.5px;
+    border-radius: 0 0 14px 14px;
+  }
+
+  .mp-credit {
+    right: 16px;
+    bottom: 10px;
+  }
+
+  .mp-panel {
+    position: absolute;
+    top: 24px;
+    bottom: 24px;
+    left: 24px;
+    width: 392px;
+    min-height: 0;
+    margin: 0;
+    overflow: hidden;
+    padding: 0;
+    border: 2.5px solid var(--mp-edge);
+    border-radius: 20px;
+  }
+
+  .mp-handle {
+    display: none;
+  }
+
+  .mp-scroll {
+    height: 100%;
+    max-width: none;
+    padding: 24px 22px 12px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--cv-line-strong) transparent;
+  }
+
+  .mp-h {
+    font-size: 1.75rem;
+  }
+
+  /* The way to the calendar stays in view under the events. */
+  .mp-foot {
+    position: sticky;
+    bottom: -12px;
+    margin: 0 -22px -12px;
+    padding: 8px 22px 10px;
+    border-top: 1px solid var(--cv-line);
+    background: var(--cv-page);
+  }
+
+  .mp-article {
+    margin-bottom: -4px;
+  }
+
+  .mp-photo {
+    display: block;
+    width: calc(100% + 44px);
+    max-width: none;
+    height: 250px;
+    margin: -24px -22px 0;
+    border-width: 0 0 2.5px;
+    border-radius: 0;
+  }
+
+  .mp-card-body {
+    padding-top: 20px;
+  }
+
+  .mp-title {
+    font-size: 2rem;
+  }
+
+  .mp-back {
+    top: 14px;
+    left: 14px;
+    right: auto;
+    width: auto;
+    height: 40px;
+    padding: 0 14px 0 9px;
+  }
+
+  .mp-back span,
+  .mp-back svg:first-child {
+    display: block;
+  }
+
+  .mp-back svg:last-child {
+    display: none;
+  }
+
+  .mp[data-open] .mp-card-plain .mp-title {
+    padding-right: 0;
+  }
+
+  .mp[data-open] .mp-card-plain {
+    padding-top: 30px;
+  }
+}
+
+@media (min-width: 1360px) and (max-width: 1480px) {
+  .mp-filters .mp-chip {
+    font-size: 0.9063rem;
+  }
+}
+
+/* ---- What Leaflet needs, from its own style sheet. The rest of it is for parts the map does not use. ---- */
+
+.leaflet-pane,
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-tile-container,
+.leaflet-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.leaflet-container {
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.leaflet-tile,
+.leaflet-marker-icon {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.leaflet-tile {
+  visibility: hidden;
+}
+
+.leaflet-tile-loaded {
+  visibility: inherit;
+}
+
+.leaflet-tile-pane {
+  z-index: 200;
+}
+
+.leaflet-marker-pane {
+  z-index: 600;
+}
+
+.leaflet-touch-zoom {
+  touch-action: pan-x pan-y;
+}
+
+.leaflet-touch-drag {
+  touch-action: pinch-zoom;
+}
+
+.leaflet-touch-drag.leaflet-touch-zoom {
+  touch-action: none;
+}
+
+.leaflet-fade-anim .leaflet-tile {
+  will-change: opacity;
+}
+
+.leaflet-zoom-animated {
+  transform-origin: 0 0;
+}
+
+.leaflet-zoom-anim .leaflet-zoom-animated {
+  will-change: transform;
+  transition: transform 0.25s cubic-bezier(0, 0, 0.25, 1);
+}
+
+.leaflet-zoom-anim .leaflet-tile,
+.leaflet-pan-anim .leaflet-tile {
+  transition: none;
+}
+
+.leaflet-tile-container,
+.leaflet-marker-icon {
+  pointer-events: none;
+}
+
+.leaflet-marker-icon.leaflet-interactive {
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.leaflet-grab {
+  cursor: grab;
+}
+
+.leaflet-dragging .leaflet-grab,
+.leaflet-dragging .leaflet-interactive {
+  cursor: grabbing;
+}

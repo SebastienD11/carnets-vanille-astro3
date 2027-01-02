@@ -29,6 +29,8 @@
     "astro": "^7.4.14",
     "glightbox": "^3.3.1",
     "html-entities": "^2.6.0",
+    "leaflet": "^1.9.4",
+    "sharp": "^0.35.6",
     "stripe": "~18.5.0",
     "tailwindcss": "^4.3.5",
     "wrangler": "^4.157.0"
@@ -36,6 +38,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@playwright/test": "^1.61.1",
+    "@types/leaflet": "^1.9.23",
     "@types/node": "^25.5.0",
     "prettier": "^3.8.1",
     "prettier-plugin-astro": "^1.1.2",

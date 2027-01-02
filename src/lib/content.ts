@@ -34,7 +34,7 @@ const slugify = (text: string) =>
     .replace(/^-|-$/g, '')
 
 export type TocEntry = { id: string; text: string }
-export type Segment = { type: 'html'; html: string } | { type: 'ebook-buy' } | { type: 'ebook-sample' } | { type: 'agenda' }
+export type Segment = { type: 'html'; html: string } | { type: 'ebook-buy' } | { type: 'ebook-sample' } | { type: 'agenda' } | { type: 'map' }
 
 const SHORTCODE =
   /(?:<p[^>]*>\s*)?<(\w+)\s+(shortcode_ebook_banner|shortcode_free_ebook_banner)[^>]*>\s*<\/\1>(?:\s*<\/p>)?/g
@@ -75,16 +75,16 @@ export const headingsOf = (html: string) => [...html.matchAll(/<h[2-6][^>]*>([\s
 const lazyImages = (html: string) =>
   html.replace(/<img(?![^>]*\sloading=)/g, '<img loading="lazy" decoding="async"')
 
-/** Puts the small calendar after the first paragraph of text, or at the top of an article that has none before its
- *  first h2. */
-export function withAgenda(segments: Segment[]): Segment[] {
+/** Puts a block (the small calendar, the small map) after the first paragraph of text, or at the top of an article
+ *  that has none before its first h2. */
+export function afterIntroduction(segments: Segment[], block: Segment): Segment[] {
   const index = segments.findIndex((segment) => segment.type === 'html' && segment.html.trim() !== '')
   const segment = segments[index]
-  if (segment?.type !== 'html') return [{ type: 'agenda' }, ...segments]
+  if (segment?.type !== 'html') return [block, ...segments]
   const introduction = segment.html.split(/<h2[\s>]/)[0]
   const paragraph = [...introduction.matchAll(/<p[\s>].*?<\/p>/gs)].find(([html]) => html.replace(/<[^>]*>|&nbsp;/g, '').trim() !== '')
   const at = paragraph ? paragraph.index + paragraph[0].length : 0
-  const parts: Segment[] = [{ type: 'html', html: segment.html.slice(0, at) }, { type: 'agenda' }, { type: 'html', html: segment.html.slice(at) }]
+  const parts: Segment[] = [{ type: 'html', html: segment.html.slice(0, at) }, block, { type: 'html', html: segment.html.slice(at) }]
   return [...segments.slice(0, index), ...parts, ...segments.slice(index + 1)]
 }
 

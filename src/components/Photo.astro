@@ -7,6 +7,8 @@ import type { Photo } from '../lib/content'
 // Budgets share widths on purpose: one file can serve the card, the feature and the hero.
 const budgets = {
   thumb: { widths: [420], sizes: '80px' },
+  // For a page with dozens of them (the map): a file of its own, a third of the weight.
+  row: { widths: [240], sizes: '84px' },
   card: { widths: [420, 840], sizes: '(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw' },
   feature: { widths: [840, 1200], sizes: '(min-width: 1024px) 600px, 100vw' },
   hero: { widths: [840, 1200, 1600], sizes: '(min-width: 1248px) 1200px, 100vw' }

@@ -1,6 +1,7 @@
 // The list of events as Edito gives it (https://edito.carnetsvanille.com/agenda.json), checked field by field.
 // What Edito sends never reaches a page unchecked: a wrong event is left out, a wrong list is refused.
 // No runtime imports besides relative .ts files, so Node can run the unit tests without a build.
+import { positionOf } from '../map/places.ts'
 import { isDay } from './dates.ts'
 
 export const KINDS = ['cinema', 'concert', 'theatre', 'exhibition', 'fair', 'race', 'sea', 'games', 'book', 'visit', 'other'] as const
@@ -20,6 +21,10 @@ export type AgendaEvent = {
   endTime: string | null
   town: string
   place: string | null
+  address: string | null
+  /** Where the map shows it (see docs/CARTE.md). Both are null when Edito does not know. */
+  lat: number | null
+  lon: number | null
   price: 'free' | 'paid' | null
   setting: 'inside' | 'outside' | null
   soldOut: boolean
@@ -80,6 +85,7 @@ function event(value: unknown): AgendaEvent | null {
   const end = given.end ?? given.start
   if (!isDay(end) || end < given.start) return null
   const startTime = time(given.startTime)
+  const position = positionOf(given)
   return {
     slug,
     name,
@@ -90,6 +96,9 @@ function event(value: unknown): AgendaEvent | null {
     endTime: startTime && time(given.endTime),
     town,
     place: text(given.place),
+    address: text(given.address),
+    lat: position?.lat ?? null,
+    lon: position?.lon ?? null,
     price: oneOf(given.price, ['free', 'paid']),
     setting: oneOf(given.setting, ['inside', 'outside']),
     soldOut: given.soldOut === true,

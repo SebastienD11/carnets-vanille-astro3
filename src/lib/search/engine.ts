@@ -138,6 +138,13 @@ export function mistakes(a: string, b: string, max: number): number {
   return previous[b.length]
 }
 
+/** What readers may also mean by a word: "galette" for "crêperie". */
+export const related = (word: string, lang: string): string[] =>
+  RELATED[lang].map((group) => group.split(' ').map((entry) => stem(entry, lang))).find((group) => group.includes(word)) ?? []
+
+/** All the words above, to forgive a typing mistake in one that no page holds. */
+export const relatedWords = (lang: string): string[] => RELATED[lang].flatMap((group) => group.split(' ').map((entry) => stem(entry, lang)))
+
 /** The words of the index a searched word stands for, with what each is worth. */
 function matching(word: string, index: SearchIndex, unfinished: boolean): Map<string, number> {
   const found = new Map<string, number>()
@@ -151,13 +158,8 @@ function matching(word: string, index: SearchIndex, unfinished: boolean): Map<st
       if (candidate !== word && candidate.startsWith(word)) add(candidate, found.has(word) ? 0.5 * (word.length / candidate.length) : 0.9)
     }
   }
-  const related = (from: string, share: number) => {
-    for (const group of RELATED[index.lang]) {
-      const words = group.split(' ').map((entry) => stem(entry, index.lang))
-      if (words.includes(from)) words.forEach((entry) => add(entry, share * RELATED_SHARE))
-    }
-  }
-  related(word, 1)
+  const addRelated = (from: string, share: number) => related(from, index.lang).forEach((entry) => add(entry, share * RELATED_SHARE))
+  addRelated(word, 1)
   if (found.size === 0 && word.length > 3 && !/\d/.test(word)) {
     const allowed = word.length > 7 ? 2 : 1
     let best = allowed
@@ -172,7 +174,7 @@ function matching(word: string, index: SearchIndex, unfinished: boolean): Map<st
     }
     for (const candidate of closest) {
       add(candidate, FUZZY_SHARE)
-      related(candidate, FUZZY_SHARE)
+      addRelated(candidate, FUZZY_SHARE)
     }
   }
   return found

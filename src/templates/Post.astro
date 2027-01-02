@@ -4,7 +4,8 @@ import { getRelativeLocaleUrl } from 'astro:i18n'
 import { decode } from 'html-entities'
 import portrait from '../images/sarah.webp'
 import { useTranslations } from '../i18n/ui'
-import { featuredPhoto, formatDate, formatMonth, processContent, withAgenda } from '../lib/content'
+import { afterIntroduction, featuredPhoto, formatDate, formatMonth, processContent } from '../lib/content'
+import { withMap } from '../lib/map/inArticle'
 import { AUTHOR_PHOTO_ALT, EVENTS_POST_ID, getSite } from '../lib/site'
 import { getCommentsFor, getRelatedPosts, getTermsOf, type Post } from '../lib/wordpress'
 import AgendaBlock from '../components/agenda/AgendaBlock.astro'
@@ -32,7 +33,11 @@ const content = processContent(post.content.rendered)
 // The article on the year's events shows this weekend's: before its first section on desktop, right under the
 // title on phones and tablets. Only one of the two is ever displayed.
 const hasAgenda = post.id === EVENTS_POST_ID
-const segments = hasAgenda ? withAgenda(content.segments) : content.segments
+const { segments, map } = hasAgenda
+  ? { segments: afterIntroduction(content.segments, { type: 'agenda' }), map: null }
+  : lang === 'fr'
+    ? await withMap(post, content.segments)
+    : { segments: content.segments, map: null }
 const { toc } = content
 const { categories, tags } = await getTermsOf(post, lang)
 const related = await getRelatedPosts(post, lang)
@@ -150,7 +155,7 @@ const TOC_PREVIEW = 3
             </nav>
           )
         }
-        <ArticleBody segments={segments} />
+        <ArticleBody segments={segments} map={map} />
         {post.acf?.display_banner && <EbookCard class="mt-8" />}
         <footer data-article-end class="mt-10 flex flex-col gap-3 lg:mt-12 lg:gap-4 lg:border-t lg:border-line lg:pt-8">
           <h2 class="text-2xl">{t('article.helpful')}</h2>

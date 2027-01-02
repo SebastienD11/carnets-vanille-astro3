@@ -15,3 +15,7 @@ https://:worker.:subdomain.workers.dev/*
 
 https://2027.carnetsvanille.com/*
   X-Robots-Tag: noindex
+
+# The map's tiles. Their folder has a new name when they change.
+/tuiles/*
+  Cache-Control: public, max-age=31536000, immutable

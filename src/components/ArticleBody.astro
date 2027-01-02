@@ -3,10 +3,12 @@ import type { Segment } from '../lib/content'
 import AgendaBlock from './agenda/AgendaBlock.astro'
 import EbookCard from './EbookCard.astro'
 import EbookSample from './EbookSample.astro'
+import MapBlock from './map/MapBlock.astro'
+import type { ArticleMap } from '../lib/map/inArticle'
 
-type Props = { segments: Segment[]; class?: string }
+type Props = { segments: Segment[]; /** For the segment 'map'. */ map?: ArticleMap | null; class?: string }
 
-const { segments, class: className } = Astro.props
+const { segments, map, class: className } = Astro.props
 ---
 
 <div class:list={['cv-prose', className]}>
@@ -14,6 +16,7 @@ const { segments, class: className } = Astro.props
     segments.map((segment, index) => {
       if (segment.type === 'html') return <Fragment set:html={segment.html} />
       if (segment.type === 'agenda') return <AgendaBlock id="ce-week-end" class="cv-embed cv-agenda-embed max-lg:hidden" />
+      if (segment.type === 'map') return map && <MapBlock map={map} />
       if (segment.type === 'ebook-buy') return <EbookCard />
       return <EbookSample uid={index} />
     })

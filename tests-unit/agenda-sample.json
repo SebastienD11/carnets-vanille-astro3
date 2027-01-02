@@ -63,7 +63,10 @@
         "width": 1872,
         "height": 1053,
         "alt": "Statue d’Alfred Hitchcock à Dinard"
-      }
+      },
+      "address": null,
+      "lat": 48.6335,
+      "lon": -2.0598
     },
     {
       "slug": "course-du-petit-gue",
@@ -86,7 +89,10 @@
         "width": 1872,
         "height": 1053,
         "alt": "La cathédrale de Dol-de-Bretagne"
-      }
+      },
+      "address": null,
+      "lat": 48.5505,
+      "lon": -1.7512
     },
     {
       "slug": "les-petites-oreilles",
@@ -109,7 +115,10 @@
         "width": 1872,
         "height": 1053,
         "alt": "Une rue de Saint-Malo"
-      }
+      },
+      "address": null,
+      "lat": 48.64689,
+      "lon": -2.0072
     },
     {
       "slug": "concert-de-noel-aux-bougies",
@@ -132,7 +141,10 @@
         "width": 1872,
         "height": 1054,
         "alt": "Saint-Malo à Noël"
-      }
+      },
+      "address": null,
+      "lat": 48.6367,
+      "lon": -1.957
     },
     {
       "slug": "mercredi-mystere",
@@ -155,7 +167,10 @@
         "width": 1872,
         "height": 1053,
         "alt": "Une rue de Saint-Malo"
-      }
+      },
+      "address": null,
+      "lat": 48.64689,
+      "lon": -2.0072
     },
     {
       "slug": "villes-imaginaires-de-bretagne",
@@ -178,7 +193,10 @@
         "width": 1872,
         "height": 1053,
         "alt": "La plage de Bon-Secours vue des remparts"
-      }
+      },
+      "address": null,
+      "lat": null,
+      "lon": null
     },
     {
       "slug": "theatre-d-improvisation",
@@ -201,7 +219,10 @@
         "width": 1872,
         "height": 1053,
         "alt": "Saint-Malo vue des remparts"
-      }
+      },
+      "address": null,
+      "lat": null,
+      "lon": null
     },
     {
       "slug": "sainte-ouine",
@@ -227,7 +248,10 @@
         "width": 1872,
         "height": 1053,
         "alt": "La Sainte-Ouine à Saint-Malo"
-      }
+      },
+      "address": null,
+      "lat": 48.6498,
+      "lon": -2.0195
     },
     {
       "slug": "apres-midi-jeux",
@@ -250,7 +274,10 @@
         "width": 1872,
         "height": 1053,
         "alt": "Le Fort National vu des remparts"
-      }
+      },
+      "address": null,
+      "lat": 48.64689,
+      "lon": -2.0072
     },
     {
       "slug": "concert-du-nouvel-an",
@@ -273,7 +300,10 @@
         "width": 1873,
         "height": 1054,
         "alt": "Vue sur Saint-Malo"
-      }
+      },
+      "address": null,
+      "lat": null,
+      "lon": null
     },
     {
       "slug": "nuit-des-conservatoires",
@@ -296,7 +326,10 @@
         "width": 1872,
         "height": 1054,
         "alt": "Les remparts de Saint-Malo"
-      }
+      },
+      "address": null,
+      "lat": null,
+      "lon": null
     },
     {
       "slug": "soiree-jeux",
@@ -319,7 +352,10 @@
         "width": 1872,
         "height": 1052,
         "alt": "La plage du Sillon"
-      }
+      },
+      "address": null,
+      "lat": 48.64689,
+      "lon": -2.0072
     },
     {
       "slug": "visite-batisseuses-du-moyen-age",
@@ -342,7 +378,10 @@
         "width": 1872,
         "height": 1052,
         "alt": "Une rue de Dinan"
-      }
+      },
+      "address": null,
+      "lat": 48.4536,
+      "lon": -2.0415
     },
     {
       "slug": "le-nautique-de-saint-malo",
@@ -360,7 +399,10 @@
       "url": "https://example.com/",
       "words": null,
       "articles": [],
-      "photo": null
+      "photo": null,
+      "address": null,
+      "lat": 48.6475,
+      "lon": -2.022
     },
     {
       "slug": "etonnants-voyageurs",
@@ -383,7 +425,10 @@
         "width": 1872,
         "height": 1053,
         "alt": "Les remparts de Saint-Malo"
-      }
+      },
+      "address": null,
+      "lat": 48.6513,
+      "lon": -2.0205
     }
   ]
 }

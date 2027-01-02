@@ -67,12 +67,12 @@ const places = coast.places.map((place) => ({ ...place, photo: place.post && fea
               </li>
             ))
           }
-          <li data-stagger style="--i:7">
+          <li data-stagger style={`--i:${town.links.length + 3}`}>
             <a href={town.all.href} class="cv-menu-all">{town.all.label}<Icon name="arrow" size={20} class="shrink-0" /></a>
           </li>
         </ul>
       </section>
-      <section data-stagger style="--i:8">
+      <section data-stagger style={`--i:${town.links.length + 4}`}>
         <h2 id="cv-menu-coast" class="cv-menu-title">{coast.title}</h2>
         <ul aria-labelledby="cv-menu-coast" class="-mx-4 mt-1 flex snap-x scroll-pl-4 gap-2 overflow-x-auto px-4 [scrollbar-width:none]">
           {
@@ -92,13 +92,13 @@ const places = coast.places.map((place) => ({ ...place, photo: place.post && fea
       </section>
       {
         site.ebook && (
-          <a href={site.ebook.href} data-stagger style="--i:9" class="flex items-center justify-between gap-4 rounded-md bg-vanille p-4 font-extrabold text-ink">
+          <a href={site.ebook.href} data-stagger style={`--i:${town.links.length + 5}`} class="flex items-center justify-between gap-4 rounded-md bg-vanille p-4 font-extrabold text-ink">
             <span>{t('nav.ebook')}</span>
             {price && <span>{price}</span>}
           </a>
         )
       }
-      <section data-stagger style="--i:10">
+      <section data-stagger style={`--i:${town.links.length + 6}`}>
         <h2 id="cv-menu-more" class="cv-menu-title">{t('nav.more')}</h2>
         <ul aria-labelledby="cv-menu-more" class="divide-y divide-line">
           {

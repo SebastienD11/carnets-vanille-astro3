@@ -1,0 +1,25 @@
+---
+// The map of Sarah's places and of the events, in French only. See docs/CARTE.md.
+// With too few places there is no page: getStaticPaths gives none.
+import '../../styles/map.css'
+import MapView from '../../components/map/MapView.astro'
+import Layout from '../../layouts/Layout.astro'
+import { buildDay, getAgenda } from '../../lib/agenda/source'
+import { mapSeo } from '../../lib/map/page'
+import { getPlaceList, getPlaces, hasMap } from '../../lib/map/source'
+
+export const getStaticPaths = async () => ((await hasMap()) ? [{ params: { index: undefined } }] : [])
+
+const places = await getPlaces()
+const today = buildDay()
+const events = (await getAgenda()).events.filter(({ end }) => end >= today)
+const { updatedAt } = await getPlaceList()
+---
+
+<Layout seo={{ yoast: mapSeo(places, updatedAt, places.find(({ photo }) => photo)?.photo ?? null), alternates: [] }} headerOverlay="vanille">
+  <MapView places={places} events={events} today={today} />
+</Layout>
+
+<script>
+  import '../../lib/map/app'
+</script>

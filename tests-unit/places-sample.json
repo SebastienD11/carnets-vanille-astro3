@@ -1,0 +1,2639 @@
+{
+ "version": 1,
+ "updatedAt": "2027-01-02T10:00:00.000Z",
+ "places": [
+  {
+   "id": "halles-de-la-concorde",
+   "name": "Halles de la Concorde",
+   "type": "boutique",
+   "sub": "marché",
+   "town": "Dinard",
+   "address": null,
+   "lat": 48.63204,
+   "lon": -2.05805,
+   "words": "vous y trouverez votre bonheur",
+   "articles": [
+    "/visiter-dinard/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "la-maison-du-sarrasin",
+   "name": "La maison du sarrasin",
+   "type": "boutique",
+   "sub": "boutique",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.64813,
+   "lon": -2.02546,
+   "words": "J’aime bien cette boutique car on y trouve des produits",
+   "articles": [
+    "/boutiques-saint-malo/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "ma-kibell",
+   "name": "Ma Kibell",
+   "type": "boutique",
+   "sub": "cosmétiques",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.649043,
+   "lon": -2.02545,
+   "words": "des cosmétiques faits à base de produits naturels et locaux",
+   "articles": [
+    "/visiter-saint-malo-intra-muros/",
+    "/boutiques-saint-malo/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2022/11/ma-kibell.jpg",
+    "alt": "ma kibell à saint-malo"
+   }
+  },
+  {
+   "id": "maree-haute-maree-basse",
+   "name": "Marée Haute Marée Basse",
+   "type": "boutique",
+   "sub": "décoration",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.6491,
+   "lon": -2.0268,
+   "words": "Vous y retrouverez des articles de décorations d’intérieur et plein d’idées cadeaux.",
+   "articles": [
+    "/visiter-saint-malo-intra-muros/",
+    "/route-du-rhum-saint-malo/",
+    "/boutiques-saint-malo/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2022/11/maree-haute-maree-basse2.jpg",
+    "alt": ""
+   }
+  },
+  {
+   "id": "hotel-restaurant-de-la-pointe-du-grouin",
+   "name": "Hôtel-restaurant de la Pointe du Grouin",
+   "type": "dormir",
+   "sub": "hôtel",
+   "town": "Cancale",
+   "address": null,
+   "lat": 48.70811,
+   "lon": -1.84556,
+   "words": "Vous pouvez simplement faire une pause pour boire un verre ou même y manger",
+   "articles": [
+    "/pointe-du-grouin-cancale/",
+    "/visiter-cancale/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "camping-des-chevrets",
+   "name": "Camping des Chevrets",
+   "type": "dormir",
+   "sub": "camping",
+   "town": "Saint-Coulomb",
+   "address": null,
+   "lat": 48.68993,
+   "lon": -1.94484,
+   "words": "au camping des Chevrets",
+   "articles": [
+    "/plages-saint-malo/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "camping-de-la-cite-d-alet",
+   "name": "Camping de la Cité d’Alet",
+   "type": "dormir",
+   "sub": "camping",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.63625,
+   "lon": -2.02871,
+   "words": "il est possible de louer un emplacement pour quelques jours",
+   "articles": [
+    "/cite-dalet-saint-malo/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "hotel-des-abers",
+   "name": "Hôtel des Abers",
+   "type": "dormir",
+   "sub": "hôtel",
+   "town": "Saint-Malo",
+   "address": "10 Rue de la Corne de Cerf",
+   "lat": 48.6505,
+   "lon": -2.02487,
+   "words": "un petit hôtel de charme à Saint-Malo qui me tient particulièrement à cœur",
+   "articles": [
+    "/hotel-des-abers-saint-malo/",
+    "/visiter-saint-malo-intra-muros/",
+    "/hebergements-saint-malo/",
+    "/route-du-rhum-saint-malo/",
+    "/cote-demeraude/",
+    "/plages-saint-malo/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2022/05/hotel-des-abers-2016.jpg",
+    "alt": "photo archive hotel des abers"
+   }
+  },
+  {
+   "id": "hotel-le-nautilus",
+   "name": "Hôtel le Nautilus",
+   "type": "dormir",
+   "sub": "hôtel",
+   "town": "Saint-Malo",
+   "address": "9 Rue de la Corne de Cerf",
+   "lat": 48.65073,
+   "lon": -2.02493,
+   "words": "Le Nautilus est un joli petit hôtel",
+   "articles": [
+    "/hebergements-saint-malo/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2024/02/2017-hotel-nautilus-chambre-2-lits-jumeux90cm.jpg",
+    "alt": "chambre de l'hôtel NAutilus a saint malo"
+   }
+  },
+  {
+   "id": "la-maison-des-armateurs",
+   "name": "La Maison des Armateurs",
+   "type": "dormir",
+   "sub": "hôtel",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.64909,
+   "lon": -2.02451,
+   "words": "Les chambres sont très chaleureuses et la décoration est soignée.",
+   "articles": [
+    "/hebergements-saint-malo/",
+    "/visiter-saint-malo-intra-muros/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2024/02/maison-des-armeteurs.jpg",
+    "alt": "chambre de la maison des armateurs à Saint-Malo"
+   }
+  },
+  {
+   "id": "le-grand-be-golden-tulip",
+   "name": "Le Grand Bé – Golden Tulip",
+   "type": "dormir",
+   "sub": "hôtel",
+   "town": "Saint-Malo",
+   "address": "1 Place des Frères Lamennais",
+   "lat": 48.64984,
+   "lon": -2.02721,
+   "words": "il y a un peu moins de charme, à mon goût",
+   "articles": [
+    "/hebergements-saint-malo/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "le-nouveau-monde",
+   "name": "Le Nouveau Monde",
+   "type": "dormir",
+   "sub": "hôtel spa",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.65347,
+   "lon": -2.01077,
+   "words": "une magnifique vue sur la mer et d’être vraiment proche de la vieille ville",
+   "articles": [
+    "/hebergements-saint-malo/",
+    "/route-du-rhum-saint-malo/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "les-charmettes",
+   "name": "Les Charmettes",
+   "type": "dormir",
+   "sub": "hôtel",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.65939,
+   "lon": -1.99639,
+   "words": "idéalement situé sur le Sillon et bénéficie d’une vue dégagée sur la mer",
+   "articles": [
+    "/hebergements-saint-malo/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2024/02/hotel-charmette-saint-malo.jpg",
+    "alt": "chambre à l'hotel des charmettes à Saint-Malo"
+   }
+  },
+  {
+   "id": "thermes-marins",
+   "name": "Thermes Marins",
+   "type": "dormir",
+   "sub": "hôtel thalasso",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.65822,
+   "lon": -1.99944,
+   "words": "C’est le seul hôtel 5 étoiles de Saint-Malo.",
+   "articles": [
+    "/hebergements-saint-malo/",
+    "/visiter-saint-malo-intra-muros/",
+    "/route-du-rhum-saint-malo/",
+    "/saint-malo-quand-il-pleut/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2024/02/hotel-des-thermes.jpg",
+    "alt": "hôtel des thermes marins à Saint-Malo"
+   }
+  },
+  {
+   "id": "dolibulle",
+   "name": "Dolibulle",
+   "type": "enfants",
+   "sub": "piscine",
+   "town": "Dol-de-Bretagne",
+   "address": null,
+   "lat": 48.54583,
+   "lon": -1.75693,
+   "words": "Dolibulle a une approche très familiale",
+   "articles": [
+    "/activites-interieures-enfants-saint-malo/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "l-odyssee",
+   "name": "L’Odyssée",
+   "type": "enfants",
+   "sub": "ludothèque",
+   "town": "Dol-de-Bretagne",
+   "address": null,
+   "lat": 48.54526,
+   "lon": -1.75511,
+   "words": "La ludothèque de Dol-de-Bretagne est vraiment très chouette",
+   "articles": [
+    "/activites-interieures-enfants-saint-malo/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "west-parc",
+   "name": "West Parc",
+   "type": "enfants",
+   "sub": "parc jeux",
+   "town": "La Richardais",
+   "address": null,
+   "lat": 48.61169,
+   "lon": -2.0479,
+   "words": "Il s’agit ici d’un parc multi-jeux.",
+   "articles": [
+    "/activites-interieures-enfants-saint-malo/",
+    "/saint-malo-quand-il-pleut/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "aquamalo",
+   "name": "Aquamalo",
+   "type": "enfants",
+   "sub": "piscine",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.60747,
+   "lon": -1.97462,
+   "words": "il y a aussi un véritable parc aquatique qui fera le bonheur de vos enfants",
+   "articles": [
+    "/saint-malo-en-famille/",
+    "/activites-interieures-enfants-saint-malo/",
+    "/saint-malo-quand-il-pleut/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "grand-aquarium",
+   "name": "Grand Aquarium",
+   "type": "enfants",
+   "sub": "aquarium",
+   "town": "Saint-Malo",
+   "address": "Rue du Général Patton",
+   "lat": 48.6194,
+   "lon": -1.99442,
+   "words": "Je n’ai jamais été déçue quand je l’ai visiter.",
+   "articles": [
+    "/saint-malo-en-famille/",
+    "/visiter-saint-malo-intra-muros/",
+    "/decouvrir-saint-malo-hiver-activites-incontournables/",
+    "/activites-interieures-enfants-saint-malo/",
+    "/saint-malo-quand-il-pleut/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "la-grande-passerelle",
+   "name": "La Grande Passerelle",
+   "type": "enfants",
+   "sub": "médiathèque",
+   "town": "Saint-Malo",
+   "address": "Esplanade de l'Europe",
+   "lat": 48.64689,
+   "lon": -2.0072,
+   "words": "L’architecture est belle, c’est chaud, lumineux et gratuit.",
+   "articles": [
+    "/activites-interieures-enfants-saint-malo/",
+    "/saint-malo-quand-il-pleut/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "la-potinerie",
+   "name": "La Potinerie",
+   "type": "enfants",
+   "sub": "café céramique",
+   "town": "Saint-Malo",
+   "address": "3 Place Gasnier-Duparc",
+   "lat": 48.64953,
+   "lon": -2.02658,
+   "words": "Ce café céramique est idéal pour les âmes créatives !",
+   "articles": [
+    "/activites-interieures-enfants-saint-malo/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "labyrinthe-de-mais",
+   "name": "Labyrinthe de maïs",
+   "type": "enfants",
+   "sub": "labyrinthe",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.61211,
+   "lon": -1.96408,
+   "words": "Si vos enfants aiment les chasses au trésor, passer quelques heures dans un labyrinthe",
+   "articles": [
+    "/saint-malo-en-famille/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "le-carrousel",
+   "name": "Le carrousel",
+   "type": "enfants",
+   "sub": "manège",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.65081,
+   "lon": -2.02274,
+   "words": "Ce manège fait le bonheur de mes cousins",
+   "articles": [
+    "/saint-malo-en-famille/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "l-etoile-du-roy",
+   "name": "L’Étoile du Roy",
+   "type": "enfants",
+   "sub": "bateau",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.65083,
+   "lon": -2.02094,
+   "words": "c’est toujours sympa d’aller l’observer de près, dans le port",
+   "articles": [
+    "/saint-malo-en-famille/",
+    "/visiter-saint-malo-intra-muros/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2023/06/Sortie_en_mer_sur_L_Etoile_du_Roy_-_St_Malo-SMBMSM-11298.jpg",
+    "alt": ""
+   }
+  },
+  {
+   "id": "micro-zoo",
+   "name": "Micro-zoo",
+   "type": "enfants",
+   "sub": "zoo",
+   "town": "Saint-Malo",
+   "address": "9 Place Vauban",
+   "lat": 48.65163,
+   "lon": -2.02409,
+   "words": "le micro-zoo [https://microzoo.fr/] est l’activité idéale pour les enfants",
+   "articles": [
+    "/saint-malo-en-famille/",
+    "/visiter-saint-malo-intra-muros/",
+    "/decouvrir-saint-malo-hiver-activites-incontournables/",
+    "/activites-interieures-enfants-saint-malo/",
+    "/saint-malo-quand-il-pleut/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2020/06/micro-zoo-saint-malo.jpg",
+    "alt": "microzoo de saint-malo"
+   }
+  },
+  {
+   "id": "p10-la-galere",
+   "name": "P10 La Galère",
+   "type": "garer",
+   "sub": "parking",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.65187,
+   "lon": -2.02175,
+   "words": "Ce parking se trouve juste à côté du château de Saint-Malo",
+   "articles": [
+    "/se-garer-saint-malo/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "p2-gare-maritime-1",
+   "name": "P2 Gare maritime 1",
+   "type": "garer",
+   "sub": "parking",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.64468,
+   "lon": -2.02385,
+   "words": "à proximité immédiate de la gare maritime de Saint-Malo",
+   "articles": [
+    "/se-garer-saint-malo/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "p3-gare-maritime-2",
+   "name": "P3 Gare maritime 2",
+   "type": "garer",
+   "sub": "parking",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.64523,
+   "lon": -2.02345,
+   "words": "Même chose que pour le P2.",
+   "articles": [
+    "/se-garer-saint-malo/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "p4-esplanade-de-la-bourse",
+   "name": "P4 Esplanade de la bourse",
+   "type": "garer",
+   "sub": "parking",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.64609,
+   "lon": -2.0247,
+   "words": "près du Môle des Noires et du départ des bateaux de croisière",
+   "articles": [
+    "/se-garer-saint-malo/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "p5-quai-saint-louis",
+   "name": "P5 Quai Saint-Louis",
+   "type": "garer",
+   "sub": "parking",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.64778,
+   "lon": -2.02331,
+   "words": "Ce parking longe le port et se trouve juste face à la vieille ville.",
+   "articles": [
+    "/se-garer-saint-malo/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "p6-remparts-2",
+   "name": "P6 Remparts 2",
+   "type": "garer",
+   "sub": "parking",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.648,
+   "lon": -2.02366,
+   "words": "juste à côté de la Porte Saint-Vincent, le long des remparts",
+   "articles": [
+    "/se-garer-saint-malo/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "p7-quai-saint-vincent",
+   "name": "P7 Quai Saint-Vincent",
+   "type": "garer",
+   "sub": "parking",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.64946,
+   "lon": -2.02285,
+   "words": "Ici on longe le port et le quai du même nom.",
+   "articles": [
+    "/se-garer-saint-malo/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "p8-remparts-1",
+   "name": "P8 Remparts 1",
+   "type": "garer",
+   "sub": "parking",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.64955,
+   "lon": -2.02335,
+   "words": "Vous pouvez accéder à Intra-Muros par la Grand Porte.",
+   "articles": [
+    "/se-garer-saint-malo/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "parking-paul-feval",
+   "name": "Parking Paul Féval",
+   "type": "garer",
+   "sub": "parking",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.64398,
+   "lon": -1.99324,
+   "words": "il est aussi beaucoup moins cher (3,30€ les 24h)",
+   "articles": [
+    "/visiter-saint-malo-intra-muros/",
+    "/route-du-rhum-saint-malo/",
+    "/se-garer-saint-malo/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2025/11/parking-paul-feval-saint-malo.jpg",
+    "alt": ""
+   }
+  },
+  {
+   "id": "parking-saint-vincent",
+   "name": "Parking Saint-Vincent",
+   "type": "garer",
+   "sub": "parking souterrain",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.65024,
+   "lon": -2.02171,
+   "words": "Il a l’avantage d’être surveillé",
+   "articles": [
+    "/se-garer-saint-malo/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "parking-de-rocabey",
+   "name": "Parking de Rocabey",
+   "type": "garer",
+   "sub": "parking",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.65132,
+   "lon": -2.00719,
+   "words": "vous pouvez vous garer gratuitement sur le Parking de Rocabey",
+   "articles": [
+    "/se-garer-saint-malo/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "la-mere-champlain",
+   "name": "La Mère Champlain",
+   "type": "manger",
+   "sub": "restaurant",
+   "town": "Cancale",
+   "address": "1 Quai de l'Administrateur-en-Chef Thomas",
+   "lat": 48.67112,
+   "lon": -1.85272,
+   "words": "ce restaurant est une institution à Cancale",
+   "articles": [
+    "/visiter-cancale/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "le-coquillage",
+   "name": "Le Coquillage",
+   "type": "manger",
+   "sub": "restaurant",
+   "town": "Cancale",
+   "address": "Le Buot",
+   "lat": 48.64304,
+   "lon": -1.87108,
+   "words": "Ça a été une expérience incroyable, du début à la fin",
+   "articles": [
+    "/restaurant-le-coquillage-cancale/",
+    "/restaurants-saint-malo-vue-sur-mer/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2024/09/Apero-le-coquillage-canale.jpg",
+    "alt": "apéro au restaurant le coquillage à Cancale"
+   }
+  },
+  {
+   "id": "marche-aux-huitres",
+   "name": "Marché aux huîtres",
+   "type": "manger",
+   "sub": "huîtres",
+   "town": "Cancale",
+   "address": null,
+   "lat": 48.6708,
+   "lon": -1.85129,
+   "words": "les déguster sur place, avec un jus de citron et un verre de vin blanc",
+   "articles": [
+    "/visiter-cancale/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "le-dol-mene-aux-saveurs",
+   "name": "Le Dol’Mène Aux Saveurs",
+   "type": "manger",
+   "sub": "crêperie",
+   "town": "Dol-de-Bretagne",
+   "address": "2 Rue des Perrons",
+   "lat": 48.54999,
+   "lon": -1.75447,
+   "words": "cette petite crêperie est vraiment une petite pépite",
+   "articles": [
+    "/dol-de-bretagne/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "l-eveche",
+   "name": "L’Évêché",
+   "type": "manger",
+   "sub": "restaurant",
+   "town": "Dol-de-Bretagne",
+   "address": null,
+   "lat": 48.55059,
+   "lon": -1.75499,
+   "words": "La décoration est très cosy et le restaurant bénéficie d’une terrasse chauffée !",
+   "articles": [
+    "/dol-de-bretagne/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "manoir-de-la-begaudiere",
+   "name": "Manoir de la Bégaudière",
+   "type": "manger",
+   "sub": "guinguette",
+   "town": "Dol-de-Bretagne",
+   "address": null,
+   "lat": 48.55514,
+   "lon": -1.76711,
+   "words": "on peut y déguster de bonnes galettes saucisses !",
+   "articles": [
+    "/dol-de-bretagne/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "duguesclin",
+   "name": "Duguesclin",
+   "type": "manger",
+   "sub": "restaurant",
+   "town": "Le Mont-Saint-Michel",
+   "address": "Grande Rue",
+   "lat": 48.63561,
+   "lon": -1.5099,
+   "words": "bénéficie d’une superbe vue sur la baie",
+   "articles": [
+    "/visite-mont-saint-michel-conseils/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "au-bouchot",
+   "name": "Au Bouchot",
+   "type": "manger",
+   "sub": "restaurant",
+   "town": "Le Vivier-sur-Mer",
+   "address": null,
+   "lat": 48.6023,
+   "lon": -1.77087,
+   "words": "les moules vont donc directement des bouchots à nos assiettes",
+   "articles": [
+    "/visiter-baie-mont-saint-michel/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "au-coup-de-canon",
+   "name": "Au Coup de Canon",
+   "type": "manger",
+   "sub": "brasserie",
+   "town": "Saint-Malo",
+   "address": "4 Rue des Orbettes",
+   "lat": 48.64943,
+   "lon": -2.02398,
+   "words": "le Coup de Canon est une véritable institution de la bonne bouffe française",
+   "articles": [
+    "/restaurants-saint-malo/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2023/02/coup-de-canon-saint-malo.jpg",
+    "alt": ""
+   }
+  },
+  {
+   "id": "bougeotte",
+   "name": "Bougeotte",
+   "type": "manger",
+   "sub": "brunch",
+   "town": "Saint-Malo",
+   "address": "5 Rue du Puits aux Braies",
+   "lat": 48.64877,
+   "lon": -2.02451,
+   "words": "ce petit café est géré par 2 mamans qui sont copines",
+   "articles": [
+    "/brunch-saint-malo/",
+    "/restaurants-saint-malo/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2024/02/bougeotte.jpg",
+    "alt": "brunch chez bougeotte à Saint-Malo"
+   }
+  },
+  {
+   "id": "creperie-gallo",
+   "name": "Crêperie Gallo",
+   "type": "manger",
+   "sub": "crêperie",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.64758,
+   "lon": -2.02645,
+   "words": "ce que j’aime vraiment, c’est leur cuisine ouverte",
+   "articles": [
+    "/creperies-saint-malo/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2023/07/creperie-gallo-saint-malo.jpg",
+    "alt": "galette complète à la crêperie gallo à Saint-Malo"
+   }
+  },
+  {
+   "id": "creperie-les-lutins",
+   "name": "Crêperie Les Lutins",
+   "type": "manger",
+   "sub": "crêperie",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.64918,
+   "lon": -2.02441,
+   "words": "On se croirait dans une petite forêt enchanté.",
+   "articles": [
+    "/creperies-saint-malo/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2023/07/creperie-les-lutins.jpg",
+    "alt": "crêprie les lutins à Saint-Malo"
+   }
+  },
+  {
+   "id": "deux-degres-ouest",
+   "name": "Deux Degrés Ouest",
+   "type": "manger",
+   "sub": "bistronomique",
+   "town": "Saint-Malo",
+   "address": "3 Rue de la Pie qui Boit",
+   "lat": 48.64792,
+   "lon": -2.02675,
+   "words": "Les repas sont raffinés et assez originaux.",
+   "articles": [
+    "/restaurants-saint-malo/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/05/deux-degres-ouest-st-malo.jpg",
+    "alt": "assiette chez deux degres ouest"
+   }
+  },
+  {
+   "id": "doma",
+   "name": "Doma",
+   "type": "manger",
+   "sub": "restaurant",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.64905,
+   "lon": -2.02429,
+   "words": "C’est fin, raffiné, gourmand. Un vrai plaisir pour les papilles !",
+   "articles": [
+    "/restaurants-saint-malo/",
+    "/restaurant-doma-saint-malo/",
+    "/visiter-saint-malo-intra-muros/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2023/02/plat-doma.jpg",
+    "alt": ""
+   }
+  },
+  {
+   "id": "fidelis",
+   "name": "Fidélis",
+   "type": "manger",
+   "sub": "bistronomique",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.64997,
+   "lon": -2.02347,
+   "words": "Si vous aimez le homard ou les huîtres, c’est l’endroit où aller.",
+   "articles": [
+    "/restaurants-saint-malo/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2023/02/fidelis-saint-malo.jpg",
+    "alt": ""
+   }
+  },
+  {
+   "id": "grain-noir",
+   "name": "Grain Noir",
+   "type": "manger",
+   "sub": "crêperie",
+   "town": "Saint-Malo",
+   "address": "16 Rue de la Herse",
+   "lat": 48.64819,
+   "lon": -2.02479,
+   "words": "J’ai vraiment adoré l’ambiance intimiste de l’endroit.",
+   "articles": [
+    "/restaurants-saint-malo/",
+    "/creperie-grain-noir-saint-malo/",
+    "/visiter-saint-malo-intra-muros/",
+    "/creperies-saint-malo/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2023/01/grain-noit-saint-malo-galette.jpg",
+    "alt": "galette complète à Saint-Malo"
+   }
+  },
+  {
+   "id": "hotel-porte-saint-pierre",
+   "name": "Hôtel Porte Saint-Pierre",
+   "type": "manger",
+   "sub": "brunch",
+   "town": "Saint-Malo",
+   "address": "1",
+   "lat": 48.64795,
+   "lon": -2.02821,
+   "words": "un brunch sous forme de buffet, particulièrement copieux",
+   "articles": [
+    "/brunch-saint-malo/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2025/01/hotel-stmalo-brucnh-2337445.jpg",
+    "alt": ""
+   }
+  },
+  {
+   "id": "la-bergamote",
+   "name": "La Bergamote",
+   "type": "manger",
+   "sub": "crêperie",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.64929,
+   "lon": -2.02632,
+   "words": "C’est bon, c’est frais et l’accueil est exceptionnel",
+   "articles": [
+    "/la-bergamote-saint-malo/",
+    "/restaurants-saint-malo/",
+    "/visiter-saint-malo-intra-muros/",
+    "/saint-malo-quand-il-pleut/",
+    "/creperies-saint-malo/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/05/la-bergamote-saint-malo.jpg",
+    "alt": "salade dans un restaurant à saint-malo la bergamote"
+   }
+  },
+  {
+   "id": "la-bouche-en-folie",
+   "name": "La Bouche en Folie",
+   "type": "manger",
+   "sub": "restaurant",
+   "town": "Saint-Malo",
+   "address": "14",
+   "lat": 48.64904,
+   "lon": -2.02789,
+   "words": "Le service est amical et chaleureux",
+   "articles": [
+    "/restaurants-saint-malo/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2023/02/bouche-en-folie-st-malo.jpg",
+    "alt": ""
+   }
+  },
+  {
+   "id": "la-brasserie-du-sillon",
+   "name": "La Brasserie du Sillon",
+   "type": "manger",
+   "sub": "brasserie",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.65428,
+   "lon": -2.00939,
+   "words": "Il est d’ailleurs directement le long de la plage.",
+   "articles": [
+    "/restaurants-saint-malo-vue-sur-mer/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "la-buvette-des-bains",
+   "name": "La Buvette des Bains",
+   "type": "manger",
+   "sub": "restaurant",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.65165,
+   "lon": -2.02352,
+   "words": "Gros coup de coeur pour la Buvette des Bains !",
+   "articles": [
+    "/restaurants-saint-malo/",
+    "/restaurants-saint-malo-vue-sur-mer/",
+    "/plages-saint-malo/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2024/04/buvette-des-bains-saint-malo.jpg",
+    "alt": ""
+   }
+  },
+  {
+   "id": "la-corderie",
+   "name": "La Corderie",
+   "type": "manger",
+   "sub": "restaurant",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.63484,
+   "lon": -2.02846,
+   "words": "Je garde un très bon souvenir de cette adresse.",
+   "articles": [
+    "/restaurants-saint-malo-vue-sur-mer/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2024/12/la-corderie-saint-malo.jpg",
+    "alt": ""
+   }
+  },
+  {
+   "id": "la-corniche",
+   "name": "La Corniche",
+   "type": "manger",
+   "sub": "restaurant",
+   "town": "Saint-Malo",
+   "address": "4 Chaussée du Sillon",
+   "lat": 48.65198,
+   "lon": -2.01829,
+   "words": "Mention spéciale à la sole qui est préparée devant vous !",
+   "articles": [
+    "/restaurants-saint-malo/",
+    "/la-corniche-saint-malo/",
+    "/restaurants-saint-malo-vue-sur-mer/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2023/09/salle-restaurant-la-corniche-st-malo.jpg",
+    "alt": "salle du restaurant la corniche à Saint-Malo"
+   }
+  },
+  {
+   "id": "la-touline",
+   "name": "La Touline",
+   "type": "manger",
+   "sub": "crêperie",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.64984,
+   "lon": -2.02424,
+   "words": "Les propriétaires sont absolument adorables !",
+   "articles": [
+    "/creperies-saint-malo/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2024/03/creperie-la-touline-saint-malo.jpg",
+    "alt": ""
+   }
+  },
+  {
+   "id": "le-benetin",
+   "name": "Le Bénétin",
+   "type": "manger",
+   "sub": "restaurant",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.6861,
+   "lon": -1.96763,
+   "words": "Si vous souhaitez organiser une petite soirée romantique, c’est l’endroit parfait.",
+   "articles": [
+    "/restaurants-saint-malo/",
+    "/plages-saint-malo/",
+    "/restaurants-saint-malo-vue-sur-mer/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2023/02/benetin-st-malo.jpg",
+    "alt": ""
+   }
+  },
+  {
+   "id": "le-cap-horn",
+   "name": "Le Cap Horn",
+   "type": "manger",
+   "sub": "restaurant",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.65804,
+   "lon": -1.99918,
+   "words": "La salle est très belle avec un cadre magnifique.",
+   "articles": [
+    "/restaurants-saint-malo/",
+    "/hebergements-saint-malo/",
+    "/visiter-saint-malo-intra-muros/",
+    "/restaurant-cap-horn-saint-malo/",
+    "/restaurants-saint-malo-vue-sur-mer/",
+    "/plages-saint-malo/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2023/05/salle-cap-horn-saint-malo.jpg",
+    "alt": "salle du restaurant le cap horn à Saint-Malo avec vue mer"
+   }
+  },
+  {
+   "id": "le-sainte-barbe",
+   "name": "Le Sainte Barbe",
+   "type": "manger",
+   "sub": "crêperie",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.65059,
+   "lon": -2.02459,
+   "words": "Cette petite crêperie de quartier est située en plein coeur de la Cité Corsaire.",
+   "articles": [
+    "/restaurants-saint-malo/",
+    "/creperies-saint-malo/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "le-tournesol",
+   "name": "Le Tournesol",
+   "type": "manger",
+   "sub": "crêperie",
+   "town": "Saint-Malo",
+   "address": "4 Rue des Marins",
+   "lat": 48.64905,
+   "lon": -2.02478,
+   "words": "Et bien je me suis régalée !",
+   "articles": [
+    "/creperies-saint-malo/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2024/03/creperie-le-tournesol.jpg",
+    "alt": ""
+   }
+  },
+  {
+   "id": "les-7-mers",
+   "name": "Les 7 mers",
+   "type": "manger",
+   "sub": "restaurant",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.65352,
+   "lon": -2.011,
+   "words": "Le restaurant Les 7 mers qui s’y trouve est réputé",
+   "articles": [
+    "/hebergements-saint-malo/",
+    "/restaurants-saint-malo-vue-sur-mer/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "les-delices-du-gouverneur",
+   "name": "Les délices du gouverneur",
+   "type": "manger",
+   "sub": "kouign amann",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.64925,
+   "lon": -2.02519,
+   "words": "La boutique Les délices du gouverneur est facilement reconnaissable",
+   "articles": [
+    "/boutiques-saint-malo/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2022/11/kouign-amann-st-malo.jpg",
+    "alt": "kouign amann a saint malo"
+   }
+  },
+  {
+   "id": "lion-d-or",
+   "name": "Lion d’Or",
+   "type": "manger",
+   "sub": "brasserie",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.65067,
+   "lon": -2.02334,
+   "words": "si vous souhaitez un repas de type brasserie",
+   "articles": [
+    "/visiter-saint-malo-intra-muros/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "l-o-de-mer",
+   "name": "L’Ô de mer",
+   "type": "manger",
+   "sub": "bistronomique",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.64929,
+   "lon": -2.02389,
+   "words": "on trouve une décoration très soignée qui aide à passer un bon moment",
+   "articles": [
+    "/restaurants-saint-malo/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "ti-nevez",
+   "name": "Ti Nevez",
+   "type": "manger",
+   "sub": "crêperie",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.6487,
+   "lon": -2.0262,
+   "words": "Ti Nevez est ma dernière découverte et un énorme coup de coeur.",
+   "articles": [
+    "/creperies-saint-malo/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2024/03/creperie-ti-nevez.jpg",
+    "alt": ""
+   }
+  },
+  {
+   "id": "timothy",
+   "name": "Timothy",
+   "type": "manger",
+   "sub": "brasserie",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.64862,
+   "lon": -2.02548,
+   "words": "Le restaurant est idéalement situé, en haut de la Rue Porcon",
+   "articles": [
+    "/timothy-saint-malo-enormes-gateaux/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2020/07/facade-timothy-saint-malo.jpg",
+    "alt": ""
+   }
+  },
+  {
+   "id": "chez-cloclo",
+   "name": "Chez Cloclo",
+   "type": "manger",
+   "sub": "foodtruck",
+   "town": "Saint-Suliac",
+   "address": null,
+   "lat": 48.56827,
+   "lon": -1.97352,
+   "words": "au bout de la digue, pour profiter du paysage",
+   "articles": [
+    "/visiter-saint-suliac/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "plage-du-verger",
+   "name": "Plage du Verger",
+   "type": "plage",
+   "sub": "plage",
+   "town": "Cancale",
+   "address": null,
+   "lat": 48.69637,
+   "lon": -1.87623,
+   "words": "de vrais bijoux se trouvent à proximité",
+   "articles": [
+    "/visiter-cancale/",
+    "/plages-saint-malo/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/02/plage-du-verger.jpg",
+    "alt": "plage du verger"
+   }
+  },
+  {
+   "id": "plage-de-l-ecluse",
+   "name": "Plage de l’Écluse",
+   "type": "plage",
+   "sub": "plage",
+   "town": "Dinard",
+   "address": null,
+   "lat": 48.63648,
+   "lon": -2.05434,
+   "words": "ses célèbres petites cabines de plage à rayures bleues et blanches",
+   "articles": [
+    "/visiter-dinard/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/12/plage-ecluse-dinard.jpg",
+    "alt": "plage de l'écluse à dinard"
+   }
+  },
+  {
+   "id": "anse-du-guesclin",
+   "name": "Anse du Guesclin",
+   "type": "plage",
+   "sub": "plage",
+   "town": "Saint-Coulomb",
+   "address": null,
+   "lat": 48.69356,
+   "lon": -1.89913,
+   "words": "de vrais bijoux se trouvent à proximité",
+   "articles": [
+    "/visiter-cancale/",
+    "/plages-saint-malo/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/05/anse-duguesclin.jpg",
+    "alt": "anse duguesclin saint malo"
+   }
+  },
+  {
+   "id": "plage-de-la-touesse",
+   "name": "Plage de la Touesse",
+   "type": "plage",
+   "sub": "plage",
+   "town": "Saint-Coulomb",
+   "address": null,
+   "lat": 48.69289,
+   "lon": -1.92322,
+   "words": "on y trouve la maison où Colette a écrit le “Blé en herbe”",
+   "articles": [
+    "/plages-saint-malo/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "plage-des-chevrets",
+   "name": "Plage des Chevrets",
+   "type": "plage",
+   "sub": "plage",
+   "town": "Saint-Coulomb",
+   "address": null,
+   "lat": 48.69261,
+   "lon": -1.9466,
+   "words": "qui est clairement ma plage préférée à Saint-Malo",
+   "articles": [
+    "/gr34-cote-demeraude/",
+    "/plages-saint-malo/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/05/plage-chevrets.jpg",
+    "alt": "plage des chevrets cote d'emeraude"
+   }
+  },
+  {
+   "id": "anse-saint-pere",
+   "name": "Anse Saint-Père",
+   "type": "plage",
+   "sub": "plage",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.6338,
+   "lon": -2.02746,
+   "words": "C’est une plage qui est assez secrète, connue principalement par les locaux.",
+   "articles": [
+    "/plages-saint-malo/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "anse-solidor",
+   "name": "Anse Solidor",
+   "type": "plage",
+   "sub": "plage",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.634,
+   "lon": -2.02283,
+   "words": "La plage est surtout constituée de vases",
+   "articles": [
+    "/plages-saint-malo/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/02/plage-solidor-Depositphotos.jpg",
+    "alt": "plage solidor à Saint-Servan"
+   }
+  },
+  {
+   "id": "la-guimorais",
+   "name": "La Guimorais",
+   "type": "plage",
+   "sub": "plage",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.6901,
+   "lon": -1.95035,
+   "words": "la plage de mon enfance",
+   "articles": [
+    "/excursion-blackemroad/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "plage-de-bon-secours",
+   "name": "Plage de Bon Secours",
+   "type": "plage",
+   "sub": "plage",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.64871,
+   "lon": -2.02969,
+   "words": "la plage de Bon Secours et sa piscine d’eau salée",
+   "articles": [
+    "/remparts-saint-malo/",
+    "/visiter-saint-malo-intra-muros/",
+    "/grand-be-saint-malo/",
+    "/plages-saint-malo/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/05/plage-bon-secours.jpg",
+    "alt": "plage de bon secours saint malo"
+   }
+  },
+  {
+   "id": "plage-de-rochebonne",
+   "name": "Plage de Rochebonne",
+   "type": "plage",
+   "sub": "plage",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.66611,
+   "lon": -1.99282,
+   "words": "Elle est particulièrement appréciée des sportifs",
+   "articles": [
+    "/plages-saint-malo/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/05/plage-rochebonne.jpg",
+    "alt": "plage de rochebonne saint malo"
+   }
+  },
+  {
+   "id": "plage-de-la-hoguette",
+   "name": "Plage de la Hoguette",
+   "type": "plage",
+   "sub": "plage",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.66159,
+   "lon": -2.00021,
+   "words": "Cette section de plage se trouve juste devant les Thermes Marins",
+   "articles": [
+    "/plages-saint-malo/",
+    "/cote-demeraude/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/02/plage-hoguette-saint-malo.jpg",
+    "alt": "plage de la hoguette"
+   }
+  },
+  {
+   "id": "plage-de-la-varde",
+   "name": "Plage de la Varde",
+   "type": "plage",
+   "sub": "plage",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.68194,
+   "lon": -1.98574,
+   "words": "la plage de la Varde est faite pour vous",
+   "articles": [
+    "/plages-saint-malo/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "plage-de-l-eventail",
+   "name": "Plage de l’Éventail",
+   "type": "plage",
+   "sub": "plage",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.6528,
+   "lon": -2.02282,
+   "words": "l’Eventail, qui devient le Sillon, est beaucoup plus grande",
+   "articles": [
+    "/visiter-saint-malo-intra-muros/",
+    "/plages-saint-malo/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/05/plage-eventail.jpg",
+    "alt": "plage de l'Eventail saint malo"
+   }
+  },
+  {
+   "id": "plage-des-bas-sablons",
+   "name": "Plage des Bas Sablons",
+   "type": "plage",
+   "sub": "plage",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.63829,
+   "lon": -2.02034,
+   "words": "elle est donc idéale pour les jeunes enfants",
+   "articles": [
+    "/plages-saint-malo/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "plage-des-corbieres",
+   "name": "Plage des Corbières",
+   "type": "plage",
+   "sub": "plage",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.63097,
+   "lon": -2.02042,
+   "words": "on a l’impression d’être dans les Caraïbes",
+   "articles": [
+    "/plages-saint-malo/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "plage-des-fours-a-chaux",
+   "name": "Plage des Fours à Chaux",
+   "type": "plage",
+   "sub": "plage",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.62724,
+   "lon": -2.01394,
+   "words": "Celle des Fours à Chaux est vraiment très agréable.",
+   "articles": [
+    "/plages-saint-malo/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "plage-du-havre",
+   "name": "Plage du Havre",
+   "type": "plage",
+   "sub": "plage",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.68102,
+   "lon": -1.95782,
+   "words": "Cette plage est très protégée des vents",
+   "articles": [
+    "/plages-saint-malo/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "plage-du-minihic",
+   "name": "Plage du Minihic",
+   "type": "plage",
+   "sub": "plage",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.67056,
+   "lon": -1.9888,
+   "words": "Cette plage est un peu plus sauvage",
+   "articles": [
+    "/plages-saint-malo/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "plage-du-mole",
+   "name": "Plage du Môle",
+   "type": "plage",
+   "sub": "plage",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.64509,
+   "lon": -2.0314,
+   "words": "Les plages de Bon secours et du Môle sont plus abritées du vent",
+   "articles": [
+    "/visiter-saint-malo-intra-muros/",
+    "/plages-saint-malo/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/05/mole-des-noires-saint-malo.jpg",
+    "alt": "mole des noires saint-malo"
+   }
+  },
+  {
+   "id": "plage-du-nicet",
+   "name": "Plage du Nicet",
+   "type": "plage",
+   "sub": "plage",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.6836,
+   "lon": -1.97903,
+   "words": "la plage du Nicet ressemble à une petite crique",
+   "articles": [
+    "/plages-saint-malo/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "plage-du-pont",
+   "name": "Plage du Pont",
+   "type": "plage",
+   "sub": "plage",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.67471,
+   "lon": -1.98507,
+   "words": "La plage du Pont est bien abritée",
+   "articles": [
+    "/plages-saint-malo/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/05/plage-du-pont.jpg",
+    "alt": "plage du pont saint malo"
+   }
+  },
+  {
+   "id": "plage-du-rosais",
+   "name": "Plage du Rosais",
+   "type": "plage",
+   "sub": "plage",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.62439,
+   "lon": -2.01348,
+   "words": "c’est l’idéal pour les promenades",
+   "articles": [
+    "/plages-saint-malo/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "plage-du-sillon",
+   "name": "Plage du Sillon",
+   "type": "plage",
+   "sub": "plage",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.65663,
+   "lon": -2.01333,
+   "words": "la plage du Sillon, la grande plage de la ville",
+   "articles": [
+    "/gr34-cote-demeraude/",
+    "/remparts-saint-malo/",
+    "/visiter-saint-malo-intra-muros/",
+    "/plages-saint-malo/",
+    "/cote-demeraude/",
+    "/se-garer-saint-malo/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/12/vue-sur-fort-national-remparts.jpg",
+    "alt": "fort national à saint-malo"
+   }
+  },
+  {
+   "id": "plage-du-val",
+   "name": "Plage du Val",
+   "type": "plage",
+   "sub": "plage",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.68412,
+   "lon": -1.97375,
+   "words": "la mer ne descend jamais très bas, même lors des marées basses",
+   "articles": [
+    "/plages-saint-malo/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2023/05/Plage_du_Val_-_St_Malo-SMBMSM-12614.jpg",
+    "alt": ""
+   }
+  },
+  {
+   "id": "chapelle-du-verger",
+   "name": "Chapelle du Verger",
+   "type": "voir",
+   "sub": "chapelle",
+   "town": "Cancale",
+   "address": null,
+   "lat": 48.69381,
+   "lon": -1.88031,
+   "words": "C’est une véritable chapelle de bord de mer",
+   "articles": [
+    "/visiter-cancale/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "ferme-marine-de-cancale",
+   "name": "Ferme Marine de Cancale",
+   "type": "voir",
+   "sub": "ferme ostréicole",
+   "town": "Cancale",
+   "address": null,
+   "lat": 48.66208,
+   "lon": -1.86505,
+   "words": "chaque visite se termine par une petite dégustation d’huitres !",
+   "articles": [
+    "/visiter-cancale/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "pointe-des-crolles",
+   "name": "Pointe des Crolles",
+   "type": "voir",
+   "sub": "point de vue",
+   "town": "Cancale",
+   "address": null,
+   "lat": 48.67139,
+   "lon": -1.85178,
+   "words": "La Pointe des Crolles domine les parcs à huitres et le port",
+   "articles": [
+    "/visiter-cancale/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "pointe-du-grouin",
+   "name": "Pointe du Grouin",
+   "type": "voir",
+   "sub": "point de vue",
+   "town": "Cancale",
+   "address": null,
+   "lat": 48.70973,
+   "lon": -1.84417,
+   "words": "La Pointe du Grouin est l’un de mes endroits préférés sur la Côte d’Émeraude",
+   "articles": [
+    "/pointe-du-grouin-cancale/",
+    "/visiter-baie-mont-saint-michel/",
+    "/gr34-cote-demeraude/",
+    "/visiter-cancale/",
+    "/route-du-rhum-saint-malo/",
+    "/excursion-blackemroad/",
+    "/visiter-saint-malo-intra-muros/",
+    "/cote-demeraude/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/05/pointe-du-grouin.jpg",
+    "alt": "pointe du grouin a cancale"
+   }
+  },
+  {
+   "id": "ile-des-landes",
+   "name": "Île des Landes",
+   "type": "voir",
+   "sub": "réserve",
+   "town": "Cancale",
+   "address": null,
+   "lat": 48.7108,
+   "lon": -1.83789,
+   "words": "Cet îlot est en réalité une réserve ornithologique et botanique.",
+   "articles": [
+    "/pointe-du-grouin-cancale/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2024/07/pointe-du-grouin-bretagne.jpg",
+    "alt": "rocher des landes à cancale face à la pointe du grouin"
+   }
+  },
+  {
+   "id": "chateau-de-dinan",
+   "name": "Château de Dinan",
+   "type": "voir",
+   "sub": "château",
+   "town": "Dinan",
+   "address": null,
+   "lat": 48.45029,
+   "lon": -2.04492,
+   "words": "on en prend plein la vue en admirant ses différentes tours",
+   "articles": [
+    "/visiter-dinan/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2024/04/chateau-dinan_Depositphotos.jpg",
+    "alt": ""
+   }
+  },
+  {
+   "id": "tour-de-l-horloge",
+   "name": "Tour de l’Horloge",
+   "type": "voir",
+   "sub": "tour",
+   "town": "Dinan",
+   "address": null,
+   "lat": 48.45319,
+   "lon": -2.04353,
+   "words": "La Tour de l’Horloge domine la ville avec ses 45 mètres de hauteur !",
+   "articles": [
+    "/visiter-dinan/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "promenade-du-clair-de-lune",
+   "name": "Promenade du Clair de Lune",
+   "type": "voir",
+   "sub": "promenade",
+   "town": "Dinard",
+   "address": null,
+   "lat": 48.63277,
+   "lon": -2.05095,
+   "words": "C’est le meilleur point de vue pour observer la Côte d’Émeraude",
+   "articles": [
+    "/visiter-dinard/",
+    "/visiter-saint-malo-intra-muros/",
+    "/cote-demeraude/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/12/promenade-clair-de-lune-dinard.jpg",
+    "alt": "promenade du clair de lune à dinard"
+   }
+  },
+  {
+   "id": "statue-d-alfred-hitchcock",
+   "name": "Statue d’Alfred Hitchcock",
+   "type": "voir",
+   "sub": "statue",
+   "town": "Dinard",
+   "address": null,
+   "lat": 48.63547,
+   "lon": -2.05475,
+   "words": "une statue d’Alfred Hitchcock a été érigée face à la plage de Dinard",
+   "articles": [
+    "/evenements-saint-malo/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "villa-les-roches-brunes",
+   "name": "Villa Les Roches Brunes",
+   "type": "voir",
+   "sub": "villa",
+   "town": "Dinard",
+   "address": null,
+   "lat": 48.63995,
+   "lon": -2.0572,
+   "words": "un véritable emblème de Dinard",
+   "articles": [
+    "/visiter-dinard/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "cathedrale-saint-samson",
+   "name": "Cathédrale Saint-Samson",
+   "type": "voir",
+   "sub": "cathédrale",
+   "town": "Dol-de-Bretagne",
+   "address": null,
+   "lat": 48.5509,
+   "lon": -1.75561,
+   "words": "La cathédrale de Dol est vraiment magnifique !",
+   "articles": [
+    "/dol-de-bretagne/",
+    "/cote-demeraude/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2024/04/dol-de-bretagne3.jpg",
+    "alt": "cathédrale saint samson à dol-de-bretagne"
+   }
+  },
+  {
+   "id": "cathedraloscope",
+   "name": "Cathédraloscope",
+   "type": "voir",
+   "sub": "musée",
+   "town": "Dol-de-Bretagne",
+   "address": "4 Place de la Cathédrale",
+   "lat": 48.55004,
+   "lon": -1.75601,
+   "words": "C’est une visite sympathique",
+   "articles": [
+    "/dol-de-bretagne/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2024/04/dol-de-bretagne-cathedraloscope.jpg",
+    "alt": "cathedraloscope à dol-de-bretagne"
+   }
+  },
+  {
+   "id": "maison-des-petits-palets",
+   "name": "Maison des Petits Palets",
+   "type": "voir",
+   "sub": "maison médiévale",
+   "town": "Dol-de-Bretagne",
+   "address": null,
+   "lat": 48.5496,
+   "lon": -1.75434,
+   "words": "qui est l’une des plus vieilles de Bretagne !",
+   "articles": [
+    "/dol-de-bretagne/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "menhir-du-champ-dolent",
+   "name": "Menhir du Champ Dolent",
+   "type": "voir",
+   "sub": "menhir",
+   "town": "Dol-de-Bretagne",
+   "address": null,
+   "lat": 48.53532,
+   "lon": -1.73933,
+   "words": "un lieu très sympathique pour déjeuner au grand air",
+   "articles": [
+    "/dol-de-bretagne/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "baie-du-mont-saint-michel",
+   "name": "Baie du Mont Saint-Michel",
+   "type": "voir",
+   "sub": "baie",
+   "town": "Le Mont-Saint-Michel",
+   "address": null,
+   "lat": 48.673,
+   "lon": -1.61241,
+   "words": "la baie du Mont Saint-Michel peut être dangereuse",
+   "articles": [
+    "/visite-mont-saint-michel-conseils/",
+    "/grandes-marees-saint-malo/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2020/09/baie-mont-saint-michel.jpg",
+    "alt": "baie du mont saint michel"
+   }
+  },
+  {
+   "id": "barrage-du-mont",
+   "name": "Barrage du Mont",
+   "type": "voir",
+   "sub": "barrage",
+   "town": "Le Mont-Saint-Michel",
+   "address": null,
+   "lat": 48.61754,
+   "lon": -1.51135,
+   "words": "ça peut être un joli spectacle pour découvrir le Mont autrement",
+   "articles": [
+    "/visite-mont-saint-michel-conseils/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "chapelle-saint-aubert",
+   "name": "Chapelle Saint-Aubert",
+   "type": "voir",
+   "sub": "chapelle",
+   "town": "Le Mont-Saint-Michel",
+   "address": null,
+   "lat": 48.6365,
+   "lon": -1.51323,
+   "words": "il est donc facile de la manquer",
+   "articles": [
+    "/visite-mont-saint-michel-conseils/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2023/05/chappelle-saint-aubert-deposit-photos.jpg",
+    "alt": "chapelle Saint-Aubert au Mont Saint-Michel"
+   }
+  },
+  {
+   "id": "logis-tiphaine",
+   "name": "Logis Tiphaine",
+   "type": "voir",
+   "sub": "musée",
+   "town": "Le Mont-Saint-Michel",
+   "address": null,
+   "lat": 48.63628,
+   "lon": -1.51028,
+   "words": "la visite est tellement rapide qu’on a vite fait le tour",
+   "articles": [
+    "/visite-mont-saint-michel-conseils/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "mont-saint-michel",
+   "name": "Mont Saint-Michel",
+   "type": "voir",
+   "sub": "monument",
+   "town": "Le Mont-Saint-Michel",
+   "address": null,
+   "lat": 48.63597,
+   "lon": -1.5114,
+   "words": "Véritable Merveille, ce village historique redevient une île lors des plus grandes marées.",
+   "articles": [
+    "/visiter-baie-mont-saint-michel/",
+    "/gr34-cote-demeraude/",
+    "/pointe-du-grouin-cancale/",
+    "/visiter-saint-malo-intra-muros/",
+    "/visite-mont-saint-michel-conseils/",
+    "/cote-demeraude/",
+    "/grandes-marees-saint-malo/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2020/09/mont-st-michel.jpg",
+    "alt": "visiter le mont saint michel"
+   }
+  },
+  {
+   "id": "tombelaine",
+   "name": "Tombelaine",
+   "type": "voir",
+   "sub": "île",
+   "town": "Le Mont-Saint-Michel",
+   "address": null,
+   "lat": 48.66025,
+   "lon": -1.5132,
+   "words": "On surnomme souvent Tombelaine “le petit frère du Mont”.",
+   "articles": [
+    "/visiter-baie-mont-saint-michel/",
+    "/visite-mont-saint-michel-conseils/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2025/04/Depositphotos_648732528_XL_tombelaine.jpg",
+    "alt": ""
+   }
+  },
+  {
+   "id": "maison-de-la-baie",
+   "name": "Maison de la Baie",
+   "type": "voir",
+   "sub": "exposition",
+   "town": "Le Vivier-sur-Mer",
+   "address": null,
+   "lat": 48.60352,
+   "lon": -1.76703,
+   "words": "On y trouve une exposition permanente et des sorties dans les parcs à moules sont organisées.",
+   "articles": [
+    "/visiter-baie-mont-saint-michel/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "domaine-de-montmarin",
+   "name": "Domaine de Montmarin",
+   "type": "voir",
+   "sub": "jardin",
+   "town": "Pleurtuit",
+   "address": null,
+   "lat": 48.59974,
+   "lon": -2.02739,
+   "words": "quelques malouinières qui ont une vue sur la mer",
+   "articles": [
+    "/malouinieres-saint-malo/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "cap-frehel",
+   "name": "Cap Fréhel",
+   "type": "voir",
+   "sub": "point de vue",
+   "town": "Plévenon",
+   "address": null,
+   "lat": 48.6872,
+   "lon": -2.31726,
+   "words": "Les falaises de plus de 70m de hauteur deviennent impressionnantes !",
+   "articles": [
+    "/gr34-cote-demeraude/",
+    "/pointe-du-grouin-cancale/",
+    "/cap-frehel/",
+    "/route-du-rhum-saint-malo/",
+    "/visiter-saint-malo-intra-muros/",
+    "/cote-demeraude/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2024/07/pointe-du-grouin-2024.jpg",
+    "alt": "cote d'emeraude le long de la poitne du grouin à cancale"
+   }
+  },
+  {
+   "id": "fort-la-latte",
+   "name": "Fort La Latte",
+   "type": "voir",
+   "sub": "fort",
+   "town": "Plévenon",
+   "address": null,
+   "lat": 48.6678,
+   "lon": -2.28602,
+   "words": "L’entrée est payante, mais vaut vraiment le coup !",
+   "articles": [
+    "/gr34-cote-demeraude/",
+    "/pointe-du-grouin-cancale/",
+    "/cap-frehel/",
+    "/visiter-saint-malo-intra-muros/",
+    "/cote-demeraude/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2022/08/fort-lalatte-deposit-photo.jpg",
+    "alt": "fort la latte vue du ciel"
+   }
+  },
+  {
+   "id": "phare-du-cap-frehel",
+   "name": "Phare du Cap Fréhel",
+   "type": "voir",
+   "sub": "phare",
+   "town": "Plévenon",
+   "address": null,
+   "lat": 48.6841,
+   "lon": -2.31876,
+   "words": "Attention, il faudra gravir 145 marches ! Mais la vue vaut le détour.",
+   "articles": [
+    "/cap-frehel/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2022/04/Depositphotos_cap-derquy.jpg",
+    "alt": "cap d'erquy vue du ciel avec gr34"
+   }
+  },
+  {
+   "id": "baie-de-la-fresnaye",
+   "name": "Baie de la Fresnaye",
+   "type": "voir",
+   "sub": "baie",
+   "town": "Saint-Cast-le-Guildo",
+   "address": null,
+   "lat": 48.63014,
+   "lon": -2.30393,
+   "words": "Un entremêlement d’eaux douces et d’eaux salées",
+   "articles": [
+    "/gr34-cote-demeraude/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "chateau-du-guildo",
+   "name": "Château du Guildo",
+   "type": "voir",
+   "sub": "château",
+   "town": "Saint-Cast-le-Guildo",
+   "address": null,
+   "lat": 48.57467,
+   "lon": -2.20651,
+   "words": "Si vous aimez les ruines, ne manquez pas de faire un détour",
+   "articles": [
+    "/cote-demeraude/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "pointe-de-l-isle",
+   "name": "Pointe de l’Isle",
+   "type": "voir",
+   "sub": "point de vue",
+   "town": "Saint-Cast-le-Guildo",
+   "address": null,
+   "lat": 48.64455,
+   "lon": -2.2433,
+   "words": "observer le panorama depuis la Pointe de l’Isle",
+   "articles": [
+    "/cap-frehel/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "fort-du-guesclin",
+   "name": "Fort Du Guesclin",
+   "type": "voir",
+   "sub": "fort",
+   "town": "Saint-Coulomb",
+   "address": null,
+   "lat": 48.69677,
+   "lon": -1.89592,
+   "words": "c’est devenu un lieu d’habitation comme un autre",
+   "articles": [
+    "/forts-saint-malo/",
+    "/plages-saint-malo/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2023/10/fort-duguesclin-Depositphotos.jpg",
+    "alt": "fort duguesclin à Saint-Malo"
+   }
+  },
+  {
+   "id": "malouiniere-de-la-ville-bague",
+   "name": "Malouinière de la Ville Bague",
+   "type": "voir",
+   "sub": "malouinière",
+   "town": "Saint-Coulomb",
+   "address": null,
+   "lat": 48.67962,
+   "lon": -1.92204,
+   "words": "se trouve en plein cœur d’un grand parc à la française de plus de 4 hectares",
+   "articles": [
+    "/malouinieres-saint-malo/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2025/01/Exterieurs_-_Malouiniere_de_La_Ville_Bague_-_Saint-Coulomb-SMBMSM-6225.jpg",
+    "alt": "©SMBMSM - La Ville Bague - Saint-Coulomb"
+   }
+  },
+  {
+   "id": "archipel-des-ebihens",
+   "name": "Archipel des Ébihens",
+   "type": "voir",
+   "sub": "île",
+   "town": "Saint-Jacut-de-la-Mer",
+   "address": null,
+   "lat": 48.62292,
+   "lon": -2.19114,
+   "words": "explorer l’île, qui est de toute beauté",
+   "articles": [
+    "/gr34-cote-demeraude/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "bastion-saint-philippe",
+   "name": "Bastion Saint-Philippe",
+   "type": "voir",
+   "sub": "point de vue",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.64591,
+   "lon": -2.02779,
+   "words": "le Bastion Saint-Philippe est l’endroit idéal",
+   "articles": [
+    "/remparts-saint-malo/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/12/mole-des-noires-saint-malo.jpg",
+    "alt": "mole des noires"
+   }
+  },
+  {
+   "id": "bastion-de-la-hollande",
+   "name": "Bastion de la Hollande",
+   "type": "voir",
+   "sub": "point de vue",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.64729,
+   "lon": -2.02874,
+   "words": "C’est probablement mon endroit préféré sur les remparts.",
+   "articles": [
+    "/remparts-saint-malo/",
+    "/visiter-saint-malo-intra-muros/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "cathedrale-saint-pierre-d-aleth",
+   "name": "Cathédrale Saint-Pierre d’Aleth",
+   "type": "voir",
+   "sub": "ruines",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.63585,
+   "lon": -2.02694,
+   "words": "est l’un des plus vieux lieux de culte du christianisme de la région",
+   "articles": [
+    "/cite-dalet-saint-malo/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "cathedrale-saint-vincent",
+   "name": "Cathédrale Saint-Vincent",
+   "type": "voir",
+   "sub": "cathédrale",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.64949,
+   "lon": -2.02553,
+   "words": "c’est la rosace en vitrail qui m’émerveille",
+   "articles": [
+    "/visiter-saint-malo-intra-muros/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2020/06/cathedrale-st-malo.jpg",
+    "alt": "cathedrale saint-vincent à Saint-Malo"
+   }
+  },
+  {
+   "id": "chateau-de-saint-malo",
+   "name": "Château de Saint-Malo",
+   "type": "voir",
+   "sub": "château",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.65142,
+   "lon": -2.02261,
+   "words": "le bâtiment reste tout de même impressionnant",
+   "articles": [
+    "/remparts-saint-malo/",
+    "/visiter-saint-malo-intra-muros/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/12/saint-malo-vue-remparts.jpg",
+    "alt": "vue sur saint-malo depuis les remparts"
+   }
+  },
+  {
+   "id": "cite-d-alet",
+   "name": "Cité d’Alet",
+   "type": "voir",
+   "sub": "promenade",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.63576,
+   "lon": -2.02712,
+   "words": "la Cité d’Aleth est l’endroit idéal",
+   "articles": [
+    "/cite-dalet-saint-malo/",
+    "/visiter-saint-malo-intra-muros/",
+    "/plages-saint-malo/",
+    "/cote-demeraude/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/05/cite-aleth.jpg",
+    "alt": "côte d'émeraude à saint-malo"
+   }
+  },
+  {
+   "id": "fort-harbour",
+   "name": "Fort Harbour",
+   "type": "voir",
+   "sub": "fort",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.65274,
+   "lon": -2.06945,
+   "words": "Il n’est pas possible de visiter Fort Harbour de nos jours.",
+   "articles": [
+    "/forts-saint-malo/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "fort-national",
+   "name": "Fort National",
+   "type": "voir",
+   "sub": "fort",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.65487,
+   "lon": -2.02328,
+   "words": "vous aurez une superbe vue sur le Fort National",
+   "articles": [
+    "/remparts-saint-malo/",
+    "/forts-saint-malo/",
+    "/visiter-saint-malo-intra-muros/",
+    "/plages-saint-malo/",
+    "/grandes-marees-saint-malo/",
+    "/cote-demeraude/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/12/vue-sur-fort-national-remparts.jpg",
+    "alt": "fort national à saint-malo"
+   }
+  },
+  {
+   "id": "fort-de-la-conchee",
+   "name": "Fort de la Conchée",
+   "type": "voir",
+   "sub": "fort",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.68372,
+   "lon": -2.04411,
+   "words": "Ce fort est plus imposant que les 2 précédents.",
+   "articles": [
+    "/forts-saint-malo/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2023/11/Fort_de_la_Conchee__Baie_de_St_Malo-SMBMSM-9117.jpg",
+    "alt": ""
+   }
+  },
+  {
+   "id": "fort-du-petit-be",
+   "name": "Fort du Petit Bé",
+   "type": "voir",
+   "sub": "fort",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.65254,
+   "lon": -2.03848,
+   "words": "Le Fort du Petit Bé peut se visiter à marée basse",
+   "articles": [
+    "/forts-saint-malo/",
+    "/grand-be-saint-malo/",
+    "/visiter-saint-malo-intra-muros/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2023/10/fort-petit-be.jpg",
+    "alt": "fort du petit bé à marée haute"
+   }
+  },
+  {
+   "id": "grand-be",
+   "name": "Grand Bé",
+   "type": "voir",
+   "sub": "île",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.65226,
+   "lon": -2.03331,
+   "words": "Depuis sa terrasse, vous aurez un point de vue dégagé sur le Grand Bé",
+   "articles": [
+    "/remparts-saint-malo/",
+    "/grand-be-saint-malo/",
+    "/visiter-saint-malo-intra-muros/",
+    "/plages-saint-malo/",
+    "/grandes-marees-saint-malo/",
+    "/cote-demeraude/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/12/bon-secours-remparts.jpg",
+    "alt": ""
+   }
+  },
+  {
+   "id": "la-demeure-du-corsaire",
+   "name": "La Demeure du Corsaire",
+   "type": "voir",
+   "sub": "musée",
+   "town": "Saint-Malo",
+   "address": "5 Rue d'Asfeld",
+   "lat": 48.64694,
+   "lon": -2.0241,
+   "words": "c’est un bâtiment historique qui vaut le coup d’œil",
+   "articles": [
+    "/saint-malo-en-famille/",
+    "/visiter-saint-malo-intra-muros/",
+    "/saint-malo-quand-il-pleut/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/05/demeure-du-corsaire-saint-malo.jpg",
+    "alt": "demeure du corsaire à saint-malo"
+   }
+  },
+  {
+   "id": "maison-du-quebec",
+   "name": "Maison du Québec",
+   "type": "voir",
+   "sub": "exposition",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.65032,
+   "lon": -2.02761,
+   "words": "je vous encourage grandement à visiter ce lieu dont toutes les activités sont gratuites",
+   "articles": [
+    "/evenements-saint-malo/",
+    "/visiter-saint-malo-intra-muros/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/05/maison-du-quebec-saint-malo.jpg",
+    "alt": "maison du quebec à saint-malo"
+   }
+  },
+  {
+   "id": "malouiniere-de-la-chipaudiere",
+   "name": "Malouinière de la Chipaudière",
+   "type": "voir",
+   "sub": "malouinière",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.6367,
+   "lon": -1.957,
+   "words": "reconnaissable grâce à sa rotonde centrale orientée sud et ses grandes cheminées",
+   "articles": [
+    "/malouinieres-saint-malo/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2020/06/Depositphotos_malouiniere-st-malo.jpg",
+    "alt": "Malouinière de la chipaudiere à saint-malo"
+   }
+  },
+  {
+   "id": "musee-jacques-cartier",
+   "name": "Musée Jacques Cartier",
+   "type": "voir",
+   "sub": "musée",
+   "town": "Saint-Malo",
+   "address": "Rue David MacDonald Stewart",
+   "lat": 48.67399,
+   "lon": -1.96606,
+   "words": "cette demeure est la dernière maison de Jacques Cartier",
+   "articles": [
+    "/saint-malo-quand-il-pleut/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "musee-des-terre-neuvas",
+   "name": "Musée des Terre Neuvas",
+   "type": "voir",
+   "sub": "musée",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.65139,
+   "lon": -2.00253,
+   "words": "en apprendre davantage sur la vie des pêcheurs français",
+   "articles": [
+    "/saint-malo-quand-il-pleut/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "memorial-39-45",
+   "name": "Mémorial 39-45",
+   "type": "voir",
+   "sub": "musée",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.63702,
+   "lon": -2.0296,
+   "words": "Ce mémorial est installé dans un blockhaus.",
+   "articles": [
+    "/cite-dalet-saint-malo/",
+    "/evenements-saint-malo/",
+    "/saint-malo-quand-il-pleut/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2021/05/blockhaus-cite-aleth.jpg",
+    "alt": "blockhaus memorial 39-45 cité d'Aleth"
+   }
+  },
+  {
+   "id": "porte-de-dinan",
+   "name": "Porte de Dinan",
+   "type": "voir",
+   "sub": "point de vue",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.6462,
+   "lon": -2.02621,
+   "words": "Une des plus belles vues sur la cité intra-muros",
+   "articles": [
+    "/remparts-saint-malo/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "rochers-sculptes",
+   "name": "Rochers Sculptés",
+   "type": "voir",
+   "sub": "sculptures",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.68673,
+   "lon": -1.96823,
+   "words": "un site où l’on trouve des personnages sculptés dans la pierre",
+   "articles": [
+    "/plages-saint-malo/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "tour-bidouane",
+   "name": "Tour Bidouane",
+   "type": "voir",
+   "sub": "point de vue",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.65064,
+   "lon": -2.02867,
+   "words": "Depuis sa terrasse, vous aurez un point de vue dégagé sur le Grand Bé",
+   "articles": [
+    "/remparts-saint-malo/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "tour-solidor",
+   "name": "Tour Solidor",
+   "type": "voir",
+   "sub": "tour",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.63403,
+   "lon": -2.02607,
+   "words": "Cette tour, qui abritait un musée il y a quelques temps encore, est face à la mer.",
+   "articles": [
+    "/cite-dalet-saint-malo/",
+    "/visiter-saint-malo-intra-muros/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "usine-maremotrice-de-la-rance",
+   "name": "Usine marémotrice de la Rance",
+   "type": "voir",
+   "sub": "barrage",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.61759,
+   "lon": -2.02814,
+   "words": "une usine marémotrice fonctionne au rythme des marées",
+   "articles": [
+    "/visiter-saint-suliac/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "ile-cezembre",
+   "name": "Île Cézembre",
+   "type": "voir",
+   "sub": "île",
+   "town": "Saint-Malo",
+   "address": null,
+   "lat": 48.6769,
+   "lon": -2.07143,
+   "words": "permet de s’arrêter sur l’île pour profiter de la plage quelques heures",
+   "articles": [
+    "/saint-malo-en-famille/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "dent-de-gargantua",
+   "name": "Dent de Gargantua",
+   "type": "voir",
+   "sub": "menhir",
+   "town": "Saint-Suliac",
+   "address": null,
+   "lat": 48.56546,
+   "lon": -1.95406,
+   "words": "le menhir de la Dent de Gargantua est un gros bloc de quartz",
+   "articles": [
+    "/visiter-saint-suliac/"
+   ],
+   "photo": {
+    "url": "https://content.carnetsvanille.com/wp-content/uploads/2022/06/plage-saint-suliac.jpg",
+    "alt": "plage de saint-suliac"
+   }
+  },
+  {
+   "id": "mont-garrot",
+   "name": "Mont Garrot",
+   "type": "voir",
+   "sub": "panorama",
+   "town": "Saint-Suliac",
+   "address": null,
+   "lat": 48.56318,
+   "lon": -1.96504,
+   "words": "un petit mont d’où l’on a une vue panoramique sur la Rance",
+   "articles": [
+    "/visiter-saint-suliac/",
+    "/cote-demeraude/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "oratoire-de-grainfollet",
+   "name": "Oratoire de Grainfollet",
+   "type": "voir",
+   "sub": "oratoire",
+   "town": "Saint-Suliac",
+   "address": null,
+   "lat": 48.57187,
+   "lon": -1.98041,
+   "words": "On y trouve également un très joli point de vue sur la région et le village.",
+   "articles": [
+    "/visiter-saint-suliac/"
+   ],
+   "photo": null
+  },
+  {
+   "id": "eglise-de-saint-suliac",
+   "name": "Église de Saint-Suliac",
+   "type": "voir",
+   "sub": "église",
+   "town": "Saint-Suliac",
+   "address": null,
+   "lat": 48.5698,
+   "lon": -1.97331,
+   "words": "dispose d’une très jolie église",
+   "articles": [
+    "/visiter-saint-suliac/"
+   ],
+   "photo": null
+  }
+ ]
+}

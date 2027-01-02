@@ -3,6 +3,8 @@ import { getImage } from 'astro:assets'
 import { AGENDA } from '../agenda/page'
 import { getAgenda } from '../agenda/source'
 import { decode } from 'html-entities'
+import { MAP } from '../map/page'
+import { getPlaces } from '../map/source'
 import { featuredPhoto, type Photo } from '../content'
 import { EVENTS_POST_ID, getSite, type SearchTopic } from '../site'
 import { getSnapshot, type Post } from '../wordpress'
@@ -51,6 +53,24 @@ async function calendar(snapshot: Snapshot): Promise<SearchSource> {
   }
 }
 
+/** Nor is the map. Nothing when it has no page. */
+async function placesMap(): Promise<SearchSource[]> {
+  const places = await getPlaces()
+  if (places.length === 0) return []
+  return [
+    {
+      title: MAP.name,
+      href: MAP.path,
+      topic: 'Saint-Malo et autour',
+      ...(await photoFiles(places.find(({ photo }) => photo)?.photo ?? null)),
+      boost: 1,
+      headings: places.map(({ name }) => name),
+      labels: ['carte, plan, adresses'],
+      text: places.map(({ sub, town, address }) => [sub, town, address].filter(Boolean).join(' ')).join(' ')
+    }
+  ]
+}
+
 export async function getSearchSources(lang: string): Promise<SearchSource[]> {
   const snapshot = await getSnapshot(lang)
   const site = getSite(lang)
@@ -93,5 +113,5 @@ export async function getSearchSources(lang: string): Promise<SearchSource[]> {
         text: decode(page.yoast_head_json?.description ?? '')
       })
     )
-  return [...(await Promise.all(posts)), ...pages, ...(lang === 'fr' ? [await calendar(snapshot)] : [])]
+  return [...(await Promise.all(posts)), ...pages, ...(lang === 'fr' ? [await calendar(snapshot), ...(await placesMap())] : [])]
 }
