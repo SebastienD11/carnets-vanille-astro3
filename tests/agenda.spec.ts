@@ -104,6 +104,24 @@ test('the cards of a line have the same height, and their buttons stand on one l
   }
 })
 
+test('a card alone on its line has its photo beside the words, which keep 300px', async ({ page }) => {
+  for (const width of [640, 768, 1000]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto(PAGE)
+    const alone = (await cards(page).evaluateAll((all) =>
+      all.filter((card) => card.querySelector('.ag-photo') && card.getBoundingClientRect().width > 600).map((card) => {
+        const [photo, name] = ['.ag-photo', '.ag-name'].map((part) => card.querySelector(part)!.getBoundingClientRect())
+        return { beside: photo.right < name.left, full: Math.round(photo.height - card.getBoundingClientRect().height), text: name.width }
+      })
+    ))
+    expect(alone.length).toBeGreaterThan(0)
+    for (const { beside, full, text } of alone) {
+      expect({ beside, full }, `${width}px`).toEqual({ beside: true, full: 0 })
+      expect(text, `${width}px`).toBeGreaterThanOrEqual(300)
+    }
+  }
+})
+
 test('a row opens smoothly in its list, and the page does not scroll', async ({ page }) => {
   await page.goto(PAGE)
   for (const row of await rows(page).all()) {

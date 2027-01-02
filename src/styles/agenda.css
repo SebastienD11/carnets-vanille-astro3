@@ -263,25 +263,26 @@
   }
 }
 
-/* Alone on its line: a photo on top that leaves room for the words, or beside them and as tall as they are. */
-@container (min-width: 640px) {
-  .ag-event > .ag-photo {
-    aspect-ratio: 2 / 1;
-  }
-}
-
-@container (min-width: 760px) {
+/* Alone on its line: the photo beside the words, as tall as they are. It leaves them 300px at least. */
+@container (min-width: 600px) {
   .ag-event > .ag-photo {
     position: absolute;
     inset: 0 auto 0 0;
-    width: 50%;
+    width: min(50%, 100% - 348px);
     height: 100%;
     aspect-ratio: auto;
   }
 
   .ag-event > .ag-photo + .ag-event-body {
     min-height: 360px;
-    margin-left: 50%;
+    margin-left: min(50%, 100% - 348px);
+  }
+}
+
+/* Both buttons do not fit beside that photo yet. */
+@container (min-width: 600px) and (max-width: 799px) {
+  .ag-event > .ag-photo + .ag-event-body > .ag-actions {
+    flex-direction: column;
   }
 }
 

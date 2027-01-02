@@ -34,15 +34,18 @@ const at = (day: string, from: string, to: string | null, lang: string) =>
   sayIn(lang)(to ? 'event.when.range' : 'event.when.from', { day, from: hour(from, lang), ...(to && { to: hour(to, lang) }) })
 
 export type When = { text: string } | { rows: { days: string; hours: string }[] }
-/** Null when only the day is known: the page already says it beside the name. */
-export function whenOf({ start, end, startTime, endTime, hours: table }: AgendaEvent, lang: string): When | null {
+/**
+ * Null when only the day is known: the page already says it beside the name. `dated`: it says there the first hour too,
+ * "Samedi 9 janvier, 10h30", so an event of one day only adds its last hour, "De 10h30 à 12h".
+ */
+export function whenOf({ start, end, startTime, endTime, hours: table }: AgendaEvent, lang: string, dated = false): When | null {
+  if (dated && startTime && start === end)
+    return endTime ? { text: sayIn(lang)('event.when.between', { from: hour(startTime, lang), to: hour(endTime, lang) }) } : null
   if (startTime && start === end) return { text: at(capital(fullDay(start, lang)), startTime, endTime, lang) }
   if (!table) return null
   if (table.length === 1) return { text: at(daysIn(table[0], lang), table[0].from, table[0].to, lang) }
   return { rows: table.map((row) => ({ days: daysIn(row, lang), hours: hours(row.from, row.to, lang) })) }
 }
-/** "Samedi 9 janvier, 10h30" beside the name already says it all: only a last hour or a table adds something. */
-export const isSaidByItsDate = ({ start, end, startTime, endTime }: AgendaEvent) => start === end && !!startTime && !endTime
 
 /** "2 rue Nicolas Bouvier, Saint-Malo": the postcode is for letters. */
 const withoutPostcode = (address: string) => address.replace(/\b\d{5}\s+/, '')

@@ -1,7 +1,7 @@
 ---
 // What is known of an event, one line for each thing. Nothing at all when nothing is known.
 import type { AgendaEvent } from '../../lib/agenda/data'
-import { ageOf, isSaidByItsDate, priceOf, settingOf, venueOf, whenOf } from '../../lib/agenda/facts'
+import { ageOf, priceOf, settingOf, venueOf, whenOf } from '../../lib/agenda/facts'
 import { langOfSource, sayIn } from '../../i18n/say'
 import { MAP_PATHS } from '../../lib/map/path'
 import { hasMap } from '../../lib/map/source'
@@ -16,7 +16,7 @@ type Props = {
 
 const { event, dated } = Astro.props
 const lang = Astro.currentLocale as string
-const when = dated && isSaidByItsDate(event) ? null : whenOf(event, lang)
+const when = whenOf(event, lang, dated)
 const venue = venueOf(event)
 const price = priceOf(event, lang)
 const age = ageOf(event, lang)

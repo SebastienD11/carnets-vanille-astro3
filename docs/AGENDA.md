@@ -25,8 +25,8 @@ A change in Edito shows after the next build, at night.
   remove one.
 - A row that opens in place (`EventRow.astro`, `open.ts`): the months, and the bars under the cards of the weekend.
 
-`/agenda/#event` leads to its card, or opens its row. The clock line is left out of a card when the yellow label
-already says the day and the hour (`isSaidByItsDate`).
+`/agenda/#event` leads to its card, or opens its row. The yellow label of a card says the day and the first hour, so its
+clock line only adds the last one (`whenOf`, `dated`), or is left out.
 
 One line for each thing known: hours, place, price, age, inside or outside (`src/lib/agenda/facts.ts` writes them,
 `EventFacts.astro` shows them, the event's data for search engines and its calendar file say the same). What Edito

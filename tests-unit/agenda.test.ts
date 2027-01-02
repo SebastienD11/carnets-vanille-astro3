@@ -255,6 +255,10 @@ test('hours that change with the day, in both languages', () => {
   const day = open({ start: '2027-01-09', end: '2027-01-09', startTime: '10:30', endTime: '11:15' })
   assert.deepEqual([whenOf(day, 'fr'), whenOf(day, 'en')], [{ text: 'Samedi 9 janvier, de 10h30 à 11h15' }, { text: 'Saturday 9 January, 10:30am to 11:15am' }])
   assert.equal(whenOf(open({ startTime: null }), 'fr'), null)
+  // On a card, the yellow label already says "Samedi 9 janvier, 10h30".
+  assert.deepEqual([whenOf(day, 'fr', true), whenOf(day, 'en', true)], [{ text: 'De 10h30 à 11h15' }, { text: '10:30am to 11:15am' }])
+  assert.equal(whenOf({ ...day, endTime: null }, 'fr', true), null)
+  assert.deepEqual(whenOf(market, 'fr', true), whenOf(market, 'fr'))
 })
 
 test('price, booking, age and venue: what is unknown has no line', () => {
