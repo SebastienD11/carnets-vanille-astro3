@@ -9,7 +9,7 @@ import { sayIn } from '../src/i18n/say.ts'
 import { numberPlaces, numbersIn, titleOf, writeNumbers } from '../src/lib/map/article.ts'
 import { findPlaces, searchable } from '../src/lib/map/find.ts'
 import { frameFor, FRAMES } from '../src/lib/map/frame.ts'
-import { arrange, arrangeEvents, datesOf, RADIUS, type Box, type Mark } from '../src/lib/map/layout.ts'
+import { arrange, arrangeEvents, labelOf, datesOf, RADIUS, type Box, type Mark } from '../src/lib/map/layout.ts'
 import { ENOUGH, hasEnough, listToShow, parsePlaces, wayTo, type Place } from '../src/lib/map/places.ts'
 import { readState, writeState } from '../src/lib/map/state.ts'
 import { placeIn } from '../src/lib/map/translate.ts'
@@ -155,11 +155,36 @@ test('a name is never cut by what stands over the map', () => {
   const panel = { left: 0, right: 200, top: 0, bottom: 400 }
   const above = { left: 200, right: 400, top: 0, bottom: 75 }
   const below = { left: 200, right: 400, top: 130, bottom: 400 }
-  const nameAt = (x: number, covers: Box[]) => arrange([mark(x)], null, true, 'right', covers).get('a')!.name
+  const nameAt = (x: number, covers: Box[]) => arrange([mark(x)], null, true, undefined, covers).get('a')!.name
   assert.equal(nameAt(240, [panel]), 'right')
   assert.equal(nameAt(300, [panel]), 'below')
   assert.equal(nameAt(300, [panel, below]), 'above')
   assert.equal(nameAt(240, [panel, above, below, { left: 300, right: 400, top: 0, bottom: 400 }]), null)
+})
+
+test('the name of the open place is never cut, whatever it is, on the narrowest phone', () => {
+  const widthOf = (text: string) => text.length * 8.6
+  const names = ['Le Môle', 'La Buvette des Bains', 'Hôtel-restaurant de la Pointe du Grouin', 'Le petit restaurant de la plage de l’Éventail au pied des remparts de Saint-Malo']
+  for (const [width, height] of [[320, 180], [390, 330], [1000, 800]]) {
+    const edges = [
+      { left: -1e5, right: 0, top: -1e5, bottom: 1e5 },
+      { left: width, right: 1e5, top: -1e5, bottom: 1e5 },
+      { left: -1e5, right: 1e5, top: height, bottom: 1e5 }
+    ]
+    for (const name of names) {
+      const label = labelOf(name, widthOf, Math.min(260, width - 24))
+      assert.ok(label.width <= Math.min(260, width - 24), name)
+      // Every word has its place on the lines that were counted.
+      assert.ok(((label.height - 14) / 20) * (label.width - 31) >= widthOf(name.replaceAll(' ', '')), name)
+      for (const x of [40, width / 2, width - 40]) {
+        const spot = arrange([{ id: 'a', x, y: 150, hasPhoto: false, nameWidth: 90 }], 'a', true, label, edges).get('a')!
+        const half = label.width / 2
+        const [left, right] = spot.name === 'right' ? [x + 29, x + 29 + label.width] : spot.name === 'left' ? [x - 29 - label.width, x - 29] : [x - half + spot.shift!, x + half + spot.shift!]
+        assert.ok(left >= 0 && right <= width, `${name}: ${spot.name}, ${width}px, at ${x}`)
+      }
+    }
+  }
+  assert.equal(labelOf('Le Môle', widthOf, 260).height, 34)
 })
 
 test('on a small map, a name takes any free side before it is left out', () => {

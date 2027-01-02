@@ -361,18 +361,34 @@
   translate: -100% 0;
 }
 
+/* lib/map/layout.ts chooses its side and its width, and knows its padding. */
 .mp-pin[data-level='open'] .mp-pin-name {
-  top: -47px;
-  max-width: 220px;
-  overflow: hidden;
-  padding: 6px 15px;
-  border-radius: var(--radius-pill);
+  top: -31px;
+  width: var(--label);
+  margin: 0;
+  padding: 7px 15.5px;
+  border-radius: 17px;
   background: var(--cv-page);
   box-shadow: var(--mp-float);
   font-size: 15px;
   line-height: 20px;
-  text-overflow: ellipsis;
+  text-align: center;
   text-shadow: none;
+  translate: calc(25px + 4px) -50%;
+  white-space: normal;
+}
+
+.mp-pin[data-level='open'][data-name='left'] .mp-pin-name {
+  translate: calc(-100% - 25px - 4px) -50%;
+}
+
+.mp-pin[data-level='open'][data-name='above'] .mp-pin-name {
+  translate: calc(-50% + var(--shift)) calc(-100% - 25px - 4px);
+}
+
+.mp-pin[data-level='open'][data-name='below'] .mp-pin-name {
+  top: 6px;
+  translate: calc(-50% + var(--shift)) 0;
 }
 
 .mp-pin-town {

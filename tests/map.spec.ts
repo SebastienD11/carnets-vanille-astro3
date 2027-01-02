@@ -175,3 +175,27 @@ test('in an article, the numbers of the small map lead to the headings with the 
   const map = page.locator('.cv-map')
   await expect(map.getByRole('link', { name: '© OpenStreetMap' })).toBeVisible()
 })
+
+for (const address of [PAGE, '/en/map/']) {
+  test(`on a phone, the name of an opened place is never cut, on ${address}`, async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ ...phone, baseURL })
+    const page = await context.newPage()
+    await open(page, address)
+    const named = await page.locator('.mp-place').evaluateAll((all) => all.map((place) => ({ id: (place as HTMLElement).dataset.id!, length: place.querySelector('.mp-name')!.textContent!.trim().length })))
+    const longest = [...named].sort((a, b) => b.length - a.length).slice(0, 3).map(({ id }) => id)
+    // The one that was cut, when the list has it.
+    const ids = [...named.map(({ id }) => id).filter((id) => id === 'la-buvette-des-bains'), ...longest]
+    for (const id of ids) {
+      await open(page, `${address}?lieu=${id}`)
+      const label = page.locator(`.mp-pin[data-id="${id}"][data-level="open"] .mp-pin-name`)
+      await expect(label).toBeVisible()
+      await expect
+        .poll(() => label.evaluate((element) => {
+          const box = element.getBoundingClientRect()
+          return box.left >= 0 && box.right <= innerWidth && element.scrollWidth <= element.clientWidth
+        }), id)
+        .toBe(true)
+    }
+    await context.close()
+  })
+}

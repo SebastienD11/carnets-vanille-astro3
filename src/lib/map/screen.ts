@@ -4,7 +4,7 @@ import type { Say } from '../../i18n/fill.ts'
 import { parisDay } from '../agenda/dates.ts'
 import type { ListedEvent, ListedPlace } from './app.ts'
 import { CanvasTiles } from './canvas.ts'
-import { arrange, arrangeEvents, datesOf, isCut, type Box, type EventMark, type Spot } from './layout.ts'
+import { arrange, arrangeEvents, datesOf, isCut, labelOf, type Box, type EventMark, type Label, type Spot } from './layout.ts'
 import { distance } from './places.ts'
 import { TOWNS } from './towns.ts'
 
@@ -126,13 +126,10 @@ export function makeScreen(root: HTMLElement, places: ListedPlace[], calls: Call
         const { x, y } = at(place)
         return { id: place.id, x: x + (zoom >= CLOSE ? (aside.get(place.id) ?? 0) : 0), y, hasPhoto: !!place.photo, nameWidth: pin.width }
       })
-    // The name of the open place goes to the side that has room.
-    const open = current.open && pins.get(current.open.id)
-    const openX = open ? map.latLngToContainerPoint(open.marker.getLatLng()).x : 0
-    const openSide = open && openX + 75 + open.width * 1.16 > stage.clientWidth ? 'left' : 'right'
+    const label = current.open ? labelOf(current.open.name, (text) => widthOf(text, 15), Math.min(260, stage.clientWidth - 24)) : undefined
     const covers = covered()
-    const spots = arrange(marks, current.open?.id ?? null, zoom >= NAMES_FROM, openSide, covers)
-    for (const { place, marker } of pins.values()) setPin(place, marker, spots.get(place.id) ?? { level: 'hidden', name: null }, zoom)
+    const spots = arrange(marks, current.open?.id ?? null, zoom >= NAMES_FROM, label, covers)
+    for (const { place, marker } of pins.values()) setPin(place, marker, spots.get(place.id) ?? { level: 'hidden', name: null }, zoom, label)
 
     for (const label of labels) label.remove()
     const dated: EventMark[] = current.events.flatMap(({ id, start, end, position }) => (position ? [{ id, start, end, ...position, ...pointAt(at(position)) }] : []))
@@ -186,7 +183,7 @@ export function makeScreen(root: HTMLElement, places: ListedPlace[], calls: Call
   }
   const pointAt = ({ x, y }: Point) => ({ x, y })
 
-  function setPin(place: ListedPlace, marker: Marker, { level, name }: Spot, zoom: number) {
+  function setPin(place: ListedPlace, marker: Marker, { level, name, shift = 0 }: Spot, zoom: number, label?: Label) {
     if (level === 'hidden') {
       marker.remove()
       return
@@ -198,6 +195,10 @@ export function makeScreen(root: HTMLElement, places: ListedPlace[], calls: Call
     element.dataset.level = level
     element.dataset.name = name ?? ''
     element.style.setProperty('--aside', `${zoom >= CLOSE ? (aside.get(place.id) ?? 0) : 0}px`)
+    if (level === 'open') {
+      element.style.setProperty('--shift', `${shift}px`)
+      element.style.setProperty('--label', `${label!.width}px`)
+    }
     const circle = element.querySelector('.mp-dot')!
     // The same small file as in the list, asked for only when it shows.
     if (level === 'photo' && !circle.querySelector('img')) {

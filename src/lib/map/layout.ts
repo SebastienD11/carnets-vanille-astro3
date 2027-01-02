@@ -10,9 +10,11 @@ const overlap = (a: Box, b: Box, gap = 0) => a.left < b.right + gap && b.left < 
 export type Level = 'open' | 'photo' | 'icon' | 'dot' | 'hidden'
 export type Side = 'below' | 'right' | 'left' | 'above'
 export type Mark = { id: string; x: number; y: number; hasPhoto: boolean; nameWidth: number }
-export type Spot = { level: Level; name: Side | null }
+/** `shift` moves the name of the open place sideways, to stay on the screen. */
+export type Spot = { level: Level; name: Side | null; shift?: number }
+export type Label = { width: number; height: number }
 
-/** Half the width of each kind of mark, its outline included. The size itself is in styles/map.css. */
+/** Half the width of each kind of mark, its ring included. The size itself is in styles/map.css. */
 export const RADIUS = { open: 25, photo: 29, icon: 17, dot: 7 }
 /** The open place stands on a point: its circle is this much higher than the place itself. */
 export const OPEN_LIFT = 31
@@ -29,11 +31,45 @@ const nameBox = ({ x, y, nameWidth }: Mark, radius: number, side: Side): Box => 
   return { left, right: left + nameWidth, top: y - NAME_HEIGHT / 2, bottom: y + NAME_HEIGHT / 2 }
 }
 
-/** The name of the open place, a pill beside its circle. Its padding and outline are in styles/map.css. */
-const openName = ({ x, y, nameWidth }: Mark, side: 'left' | 'right'): Box => {
-  const width = Math.min(220, nameWidth * 1.16 + 31)
-  const left = side === 'right' ? x + RADIUS.open + 4 : x - RADIUS.open - 4 - width
-  return { left, right: left + width, top: y - OPEN_LIFT - 17, bottom: y - OPEN_LIFT + 17 }
+/** Padding and line of the label of the open place, also in styles/map.css. */
+const LABEL = { side: 15.5, top: 7, line: 20 }
+/** The name of the open place is never cut: over `limit`, it takes one more line. `widthOf` measures a text. */
+export function labelOf(name: string, widthOf: (text: string) => number, limit: number): Label {
+  const words = name.split(' ')
+  const room = limit - 2 * LABEL.side
+  const linesIn = (width: number) => {
+    let [count, line] = [1, '']
+    for (const word of words) {
+      const longer = line ? `${line} ${word}` : word
+      if (!line || widthOf(longer) <= width) line = longer
+      else [count, line] = [count + 1, word]
+    }
+    return count
+  }
+  // Every width a line can have, the narrowest first.
+  const widths = words.flatMap((_, from) => words.slice(from).map((_, count) => widthOf(words.slice(from, from + count + 1).join(' ')))).sort((a, b) => a - b)
+  const lines = linesIn(Math.max(room, ...words.map(widthOf)))
+  const width = widths.find((width) => width >= Math.max(...words.map(widthOf)) && linesIn(width) <= lines)!
+  return { width: Math.ceil(width) + 1 + 2 * LABEL.side, height: lines * LABEL.line + 2 * LABEL.top }
+}
+
+/** Where the label goes: beside the circle, or over or under it when a side has no room. */
+function placeLabel(mark: Mark, { width, height }: Label, covers: Box[]): { side: Side; shift: number; box: Box } {
+  const { x, y } = mark
+  const middle = y - OPEN_LIFT
+  const gap = RADIUS.open + 4
+  // What is past the edges is a cover too, and the nearest one on each side says how far a name can go.
+  const left = Math.max(-Infinity, ...covers.filter((cover) => cover.right <= x && cover.bottom - cover.top > 1e4).map(({ right }) => right + 8))
+  const right = Math.min(Infinity, ...covers.filter((cover) => cover.left >= x && cover.bottom - cover.top > 1e4).map(({ left }) => left - 8))
+  const shift = Math.round(Math.max(left - (x - width / 2), Math.min(0, right - (x + width / 2))))
+  const at = (side: Side) => {
+    const beside = side === 'right' || side === 'left'
+    const from = side === 'right' ? x + gap : side === 'left' ? x - gap - width : x - width / 2 + shift
+    const top = beside ? middle - height / 2 : side === 'above' ? middle - gap - height : y + 6
+    return { side, shift: beside ? 0 : shift, box: { left: from, right: from + width, top, bottom: top + height } }
+  }
+  const spots = (['right', 'left', 'above', 'below'] as const).map(at)
+  return spots.find(({ box }) => !isCut(box, mark, covers)) ?? spots[2]
 }
 
 /** True when a part of `box` is under what stands over the map. Nobody sees what is under it with its own mark. */
@@ -41,10 +77,11 @@ export const isCut = (box: Box, { x, y }: { x: number; y: number }, covers: Box[
   covers.some((cover) => overlap(box, cover, 4) && !(x > cover.left && x < cover.right && y > cover.top && y < cover.bottom && box.left >= cover.left && box.right <= cover.right && box.top >= cover.top && box.bottom <= cover.bottom))
 
 /** `marks` are in the order of the list, the best first. `names` also names the places that only have an icon.
- *  `covers` is what stands over the map: the panel, the buttons. */
-export function arrange(marks: Mark[], open: string | null, names: boolean, openSide: 'left' | 'right' = 'right', covers: Box[] = []): Map<string, Spot> {
+ *  `label` is the size of the open place's. `covers` is what stands over the map: the panel, the buttons, the edges. */
+export function arrange(marks: Mark[], open: string | null, names: boolean, label: Label = { width: 0, height: 0 }, covers: Box[] = []): Map<string, Spot> {
   const opened = marks.find(({ id }) => id === open)
-  const pill = opened && openName(opened, openSide)
+  const openName = opened && placeLabel(opened, label, covers)
+  const pill = openName?.box
   const placed: { mark: Mark; level: Exclude<Level, 'hidden'>; x: number; y: number; radius: number }[] = []
   const free = (x: number, y: number, radius: number, gap: number) =>
     placed.every((other) => Math.hypot(other.x - x, other.y - y) >= other.radius + radius + gap) &&
@@ -71,7 +108,7 @@ export function arrange(marks: Mark[], open: string | null, names: boolean, open
   const written: Box[] = pill ? [pill] : []
   const spots = new Map<string, Spot>(marks.map(({ id }) => [id, { level: 'hidden', name: null }]))
   placed.forEach(({ mark, level, radius }, index) => {
-    const spot: Spot = { level, name: level === 'open' ? openSide : null }
+    const spot: Spot = level === 'open' ? { level, name: openName!.side, shift: openName!.shift } : { level, name: null }
     const sides: Side[] = level === 'photo' ? ['below', 'above', 'right', 'left'] : level === 'icon' && names ? ['right', 'left', 'below', 'above'] : []
     for (const side of sides) {
       const box = nameBox(mark, radius, side)
